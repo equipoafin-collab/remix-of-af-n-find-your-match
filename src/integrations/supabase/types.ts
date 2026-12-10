@@ -24,6 +24,7 @@ export type Database = {
           token: string
           usado_at: string | null
         }
+        ComputedFields: never
         Insert: {
           caduca_at?: string
           created_at?: string
@@ -73,6 +74,7 @@ export type Database = {
           sugerencia_id: string | null
           tipo: Database["public"]["Enums"]["alerta_tipo"]
         }
+        ComputedFields: never
         Insert: {
           clave_unica?: string | null
           created_at?: string
@@ -140,6 +142,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accion: string
           created_at?: string
@@ -166,6 +169,7 @@ export type Database = {
           motivo: string
           perfil_id: string
         }
+        ComputedFields: never
         Insert: {
           encolado_at?: string
           motivo: string
@@ -196,15 +200,16 @@ export type Database = {
       configuracion: {
         Row: {
           clave: string
-          valor: Json
+          valor: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           clave: string
-          valor: Json
+          valor: NonNullable<Json>
         }
         Update: {
           clave?: string
-          valor?: Json
+          valor?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -242,6 +247,7 @@ export type Database = {
           weakness_2: string | null
           weakness_3: string | null
         }
+        ComputedFields: never
         Insert: {
           compatibility_tip_1?: string | null
           compatibility_tip_2?: string | null
@@ -319,6 +325,7 @@ export type Database = {
           perfil_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           caduca_at?: string
           created_at?: string
@@ -357,7 +364,7 @@ export type Database = {
           calculado_at: string
           candidato_id: string
           decidido_at: string | null
-          desglose: Json
+          desglose: NonNullable<Json>
           estado: Database["public"]["Enums"]["sugerencia_estado"]
           id: string
           motivo_decision: string | null
@@ -369,11 +376,12 @@ export type Database = {
           score_reglas: number
           version_algoritmo: string
         }
+        ComputedFields: never
         Insert: {
           calculado_at?: string
           candidato_id: string
           decidido_at?: string | null
-          desglose?: Json
+          desglose?: NonNullable<Json>
           estado?: Database["public"]["Enums"]["sugerencia_estado"]
           id?: string
           motivo_decision?: string | null
@@ -389,7 +397,7 @@ export type Database = {
           calculado_at?: string
           candidato_id?: string
           decidido_at?: string | null
-          desglose?: Json
+          desglose?: NonNullable<Json>
           estado?: Database["public"]["Enums"]["sugerencia_estado"]
           id?: string
           motivo_decision?: string | null
@@ -456,6 +464,7 @@ export type Database = {
           valoracion_a: number | null
           valoracion_b: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
@@ -550,6 +559,7 @@ export type Database = {
           perfil_id: string
           sesion_id: string | null
         }
+        ComputedFields: never
         Insert: {
           automatica?: boolean
           contenido: string
@@ -614,6 +624,7 @@ export type Database = {
           stripe_payment_intent: string | null
           telefono: string | null
         }
+        ComputedFields: never
         Insert: {
           caduca_at?: string | null
           created_at?: string
@@ -676,23 +687,24 @@ export type Database = {
       perfil_aprendizaje: {
         Row: {
           actualizado_at: string
-          ajustes_pesos: Json
+          ajustes_pesos: NonNullable<Json>
           perfil_id: string
-          preferencias: Json
+          preferencias: NonNullable<Json>
           resumen_contexto: string | null
         }
+        ComputedFields: never
         Insert: {
           actualizado_at?: string
-          ajustes_pesos?: Json
+          ajustes_pesos?: NonNullable<Json>
           perfil_id: string
-          preferencias?: Json
+          preferencias?: NonNullable<Json>
           resumen_contexto?: string | null
         }
         Update: {
           actualizado_at?: string
-          ajustes_pesos?: Json
+          ajustes_pesos?: NonNullable<Json>
           perfil_id?: string
-          preferencias?: Json
+          preferencias?: NonNullable<Json>
           resumen_contexto?: string | null
         }
         Relationships: [
@@ -777,6 +789,7 @@ export type Database = {
           video_presentacion_path: string | null
           zona: string | null
         }
+        ComputedFields: never
         Insert: {
           acepta_otras_zonas?: boolean
           alcohol?: string | null
@@ -926,13 +939,78 @@ export type Database = {
           elegido_id: string | null
           enviada_at: string
           estado: string
-          frases: Json
+          frases: NonNullable<Json>
           id: string
           motivo: string | null
           ninguno: boolean
           perfil_id: string
           respondida_at: string | null
+          ronda_visible: {
+            acepta_otras_zonas: boolean
+            alcohol: string | null
+            ambicion_profesional: number
+            aprendizaje_ultima_relacion: string
+            busca_genero: string | null
+            ciudad: string
+            conflicto: string[] | null
+            consentimiento_at: string | null
+            consentimiento_version: string | null
+            created_at: string
+            desea_casarse: string | null
+            deseo_familia: number
+            disc_perfil: string | null
+            disc_respuestas: Json | null
+            disc_result_id: string | null
+            edad: number
+            edad_max_busca: number | null
+            edad_min_busca: number | null
+            email: string | null
+            estado_cambiado_at: string
+            estado_cliente: Database["public"]["Enums"]["estado_cliente"]
+            estatura: number | null
+            estilo_vestir: string | null
+            estilo_vestir_pareja: string | null
+            estilo_vida_activo: number
+            fin_de_semana: string | null
+            foto_url: string | null
+            genero: string | null
+            hijos: string
+            hobbies: string | null
+            id: string
+            ideologia: string | null
+            importa_politica: boolean | null
+            importa_religion: boolean | null
+            importa_vestir: boolean | null
+            mostrar_en_propuestas: boolean
+            mostrar_en_propuestas_at: string | null
+            necesidad_independencia: number
+            nivel_social: number
+            nombre_completo: string
+            peso: number | null
+            plan: Database["public"]["Enums"]["plan_tipo"] | null
+            plan_fin: string | null
+            plan_inicio: string | null
+            politica_pareja: string | null
+            relacion_sana: string
+            religion: string | null
+            religion_pareja: string | null
+            revisado: boolean
+            sentirse_querido: string[] | null
+            sesiones_contratadas: number
+            tabaco: string
+            tatuajes_pareja: string | null
+            telefono: string | null
+            tiene_tatuajes: boolean | null
+            tipo_relacion: string
+            ultimo_seguimiento_at: string | null
+            user_id: string | null
+            valores_importantes: string[]
+            vida_en_10_anios: string
+            video_presentacion_path: string | null
+            zona: string | null
+          } | null
         }
+        ComputedFields: "ronda_visible"
         Insert: {
           caduca_at?: string
           candidatos: string[]
@@ -943,7 +1021,7 @@ export type Database = {
           elegido_id?: string | null
           enviada_at?: string
           estado?: string
-          frases?: Json
+          frases?: NonNullable<Json>
           id?: string
           motivo?: string | null
           ninguno?: boolean
@@ -960,7 +1038,7 @@ export type Database = {
           elegido_id?: string | null
           enviada_at?: string
           estado?: string
-          frases?: Json
+          frases?: NonNullable<Json>
           id?: string
           motivo?: string | null
           ninguno?: boolean
@@ -1003,6 +1081,7 @@ export type Database = {
           clave: string
           valor: string
         }
+        ComputedFields: never
         Insert: {
           clave: string
           valor: string
@@ -1029,6 +1108,7 @@ export type Database = {
           tipo: Database["public"]["Enums"]["sesion_tipo"]
           video_path: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duracion_min?: number
@@ -1091,6 +1171,7 @@ export type Database = {
           titulo: string
           vence_at: string | null
         }
+        ComputedFields: never
         Insert: {
           clave_unica?: string | null
           completada_at?: string | null
@@ -1149,6 +1230,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1173,6 +1255,7 @@ export type Database = {
           texto: string | null
           tipo: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_clientes: {
@@ -1248,6 +1331,7 @@ export type Database = {
           video_presentacion_path: string | null
           zona: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "perfiles_disc_result_id_fkey"
@@ -1278,7 +1362,7 @@ export type Database = {
         Args: { _checkout_id: string; _payment_intent: string }
         Returns: Json
       }
-      dashboard_resumen: { Args: never; Returns: Json }
+      dashboard_resumen: { Args: Record<PropertyKey, never>; Returns: Json }
       dejar_feedback: {
         Args: {
           _comentario: string
@@ -1289,7 +1373,7 @@ export type Database = {
         Returns: undefined
       }
       estado_automatizaciones: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           activa: boolean
           detalle: string
@@ -1349,14 +1433,14 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      mi_area: { Args: never; Returns: Json }
-      mi_perfil: { Args: never; Returns: Json }
-      mi_perfil_id: { Args: never; Returns: string }
-      mi_ronda: { Args: never; Returns: Json }
-      mis_citas: { Args: never; Returns: Json }
-      mis_matches: { Args: never; Returns: Json }
+      mi_area: { Args: Record<PropertyKey, never>; Returns: Json }
+      mi_perfil: { Args: Record<PropertyKey, never>; Returns: Json }
+      mi_perfil_id: { Args: Record<PropertyKey, never>; Returns: string }
+      mi_ronda: { Args: Record<PropertyKey, never>; Returns: Json }
+      mis_citas: { Args: Record<PropertyKey, never>; Returns: Json }
+      mis_matches: { Args: Record<PropertyKey, never>; Returns: Json }
       pedir_a_psicologa: { Args: { _tipo: string }; Returns: boolean }
-      pedir_renovacion: { Args: never; Returns: boolean }
+      pedir_renovacion: { Args: Record<PropertyKey, never>; Returns: boolean }
       perfil_cambiado_por_cliente: {
         Args: { _matching: boolean; _perfil_id: string; _que: string }
         Returns: undefined
@@ -1393,7 +1477,10 @@ export type Database = {
       }
       ronda_visible: {
         Args: {
-          _ronda: Database["public"]["Tables"]["propuestas_rondas"]["Row"]
+          _ronda: Omit<
+            Database["public"]["Tables"]["propuestas_rondas"]["Row"],
+            Database["public"]["Tables"]["propuestas_rondas"]["ComputedFields"]
+          >
         }
         Returns: {
           acepta_otras_zonas: boolean
@@ -1467,7 +1554,7 @@ export type Database = {
         }
       }
       suprimir_cliente: { Args: { _perfil_id: string }; Returns: Json }
-      tiene_area: { Args: never; Returns: boolean }
+      tiene_area: { Args: Record<PropertyKey, never>; Returns: boolean }
       usuario_por_email: { Args: { _email: string }; Returns: string }
     }
     Enums: {
