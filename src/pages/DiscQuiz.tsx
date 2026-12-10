@@ -151,6 +151,7 @@ const cardItem = {
 };
 
 const DiscQuiz = () => {
+  // El quiz arranca en la portada: el enlace abre esa pantalla directamente.
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [answers, setAnswers] = useState<Record<number, DiscType>>({});
