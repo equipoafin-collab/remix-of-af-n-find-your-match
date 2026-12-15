@@ -1368,7 +1368,10 @@ export type Database = {
       }
     }
     Functions: {
-      aceptar_cita: { Args: { _franja: string; _match_id: string }; Returns: undefined }
+      aceptar_cita: {
+        Args: { _franja: string; _match_id: string }
+        Returns: undefined
+      }
       actualizar_mi_perfil: { Args: { _cambios: Json }; Returns: string[] }
       anotar_lectura: {
         Args: { _accion: string; _perfil_ids: string[] }
@@ -1456,6 +1459,41 @@ export type Database = {
           to: "sesiones"
           isOneToOne: false
           isSetofReturn: true
+        }
+      }
+      match_para_agendar: {
+        Args: { _match_id: string; _perfil_id: string }
+        Returns: {
+          created_at: string
+          estado: Database["public"]["Enums"]["match_estado"]
+          fecha_cita: string | null
+          feedback_a: string | null
+          feedback_a_cliente: boolean
+          feedback_at: string | null
+          feedback_b: string | null
+          feedback_b_cliente: boolean
+          id: string
+          informe: Json | null
+          informe_enviado_at: string | null
+          lugar: string | null
+          motivos_cliente: string[]
+          perfil_a: string
+          perfil_b: string
+          presentado_at: string | null
+          propuesta_franjas: string[]
+          propuesta_lugar: string | null
+          propuesta_por: string | null
+          quiere_repetir_a: boolean | null
+          quiere_repetir_b: boolean | null
+          sugerencia_id: string | null
+          valoracion_a: number | null
+          valoracion_b: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "matches"
+          isOneToOne: true
+          isSetofReturn: false
         }
       }
       mi_area: { Args: Record<PropertyKey, never>; Returns: Json }
