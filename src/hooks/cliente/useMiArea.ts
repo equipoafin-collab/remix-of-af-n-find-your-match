@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Cita, MiArea, MiMatch, TipoSolicitud } from "@/lib/areaCliente";
@@ -124,6 +124,37 @@ export function useMisMatches(userId: string | undefined) {
       return data as unknown as MiMatch[];
     },
     enabled: !!userId,
+  });
+}
+
+// La cita acordada sale también en su calendario.
+const invalidarCitas = (queryClient: QueryClient) => Promise.all([
+  queryClient.invalidateQueries({ queryKey: ["mis-matches"] }),
+  queryClient.invalidateQueries({ queryKey: ["mis-citas"] }),
+]);
+
+/** F3.2 · Propone hasta 3 días y horas (ISO) y un sitio para la cita con un match; sustituye a la propuesta anterior. */
+export function useProponerCita() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (p: { matchId: string; franjas: string[]; lugar: string }) => {
+      const { error } = await supabase.rpc("proponer_cita", { _match_id: p.matchId, _franjas: p.franjas, _lugar: p.lugar });
+      if (error) throw error;
+    },
+    onSuccess: () => invalidarCitas(queryClient),
+  });
+}
+
+/** F3.2 · Elige una de las horas que le han propuesto: la cita queda agendada. */
+export function useAceptarCita() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (p: { matchId: string; franja: string }) => {
+      const { error } = await supabase.rpc("aceptar_cita", { _match_id: p.matchId, _franja: p.franja });
+      if (error) throw error;
+    },
+    // También si falla: lo normal es que la propuesta haya cambiado, y así ve la última.
+    onSettled: () => invalidarCitas(queryClient),
   });
 }
 

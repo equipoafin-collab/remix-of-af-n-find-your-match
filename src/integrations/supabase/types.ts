@@ -458,6 +458,9 @@ export type Database = {
           perfil_a: string
           perfil_b: string
           presentado_at: string | null
+          propuesta_franjas: string[]
+          propuesta_lugar: string | null
+          propuesta_por: string | null
           quiere_repetir_a: boolean | null
           quiere_repetir_b: boolean | null
           sugerencia_id: string | null
@@ -482,6 +485,9 @@ export type Database = {
           perfil_a: string
           perfil_b: string
           presentado_at?: string | null
+          propuesta_franjas?: string[]
+          propuesta_lugar?: string | null
+          propuesta_por?: string | null
           quiere_repetir_a?: boolean | null
           quiere_repetir_b?: boolean | null
           sugerencia_id?: string | null
@@ -505,6 +511,9 @@ export type Database = {
           perfil_a?: string
           perfil_b?: string
           presentado_at?: string | null
+          propuesta_franjas?: string[]
+          propuesta_lugar?: string | null
+          propuesta_por?: string | null
           quiere_repetir_a?: boolean | null
           quiere_repetir_b?: boolean | null
           sugerencia_id?: string | null
@@ -1359,6 +1368,7 @@ export type Database = {
       }
     }
     Functions: {
+      aceptar_cita: { Args: { _franja: string; _match_id: string }; Returns: undefined }
       actualizar_mi_perfil: { Args: { _cambios: Json }; Returns: string[] }
       anotar_lectura: {
         Args: { _accion: string; _perfil_ids: string[] }
@@ -1461,6 +1471,10 @@ export type Database = {
         Returns: undefined
       }
       perfil_tiene_area: { Args: { _perfil_id: string }; Returns: boolean }
+      proponer_cita: {
+        Args: { _franjas: string[]; _lugar: string; _match_id: string }
+        Returns: undefined
+      }
       puede_ver_foto: { Args: { _ruta: string }; Returns: boolean }
       reembolsar_pago_stripe: {
         Args: { _payment_intent: string }

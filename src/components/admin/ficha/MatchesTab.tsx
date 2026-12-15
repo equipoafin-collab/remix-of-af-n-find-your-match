@@ -7,7 +7,7 @@ import FotoPerfil from "@/components/admin/FotoPerfil";
 import { PlanBadge } from "@/components/admin/Badges";
 import { useActualizarMatch, useMatches, type MatchConPersonas } from "@/hooks/admin/useMatches";
 import type { MatchEstado, Perfil } from "@/types/admin";
-import { ESTADO_MATCH as ESTADO } from "@/lib/matches";
+import { aLocal, ESTADO_MATCH as ESTADO } from "@/lib/matches";
 import PanelInforme from "./PanelInforme";
 import PanelFeedback from "./PanelFeedback";
 import PresentarMatch from "./PresentarMatch";
@@ -20,11 +20,6 @@ const onError = (error: Error) => toast({ title: "Error", description: error.mes
 
 const fechaCita = (iso: string) =>
   new Date(iso).toLocaleString("es-ES", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-/** ISO → valor de <input type="datetime-local"> en hora local. */
-const aLocal = (iso: string) => {
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-};
 
 const FormCita = ({ match, cerrar, faltaInforme }: { match: MatchConPersonas; cerrar: () => void; faltaInforme: boolean }) => {
   const actualizar = useActualizarMatch();
@@ -162,6 +157,11 @@ export const FilaMatch = ({ match, perfilId }: { match: MatchConPersonas; perfil
           {Constants.public.Enums.match_estado.map((e) => <option key={e} value={e}>{ESTADO[e].label}</option>)}
         </select>
       </div>
+      {match.propuesta_por && (
+        <p className="font-body text-xs text-amber-700 mt-2">
+          {(match.propuesta_por === match.perfil_a ? match.a : match.b)?.nombre_completo} propone {match.propuesta_franjas.map(fechaCita).join(" · ")}, en {match.propuesta_lugar}. Falta que {(match.propuesta_por === match.perfil_a ? match.b : match.a)?.nombre_completo} elija.
+        </p>
+      )}
       {editandoCita && <FormCita match={match} faltaInforme={faltaInforme} cerrar={() => setEditandoCita(false)} />}
       {verInforme && <PanelInforme match={match} />}
       {verFeedback && <PanelFeedback match={match} />}

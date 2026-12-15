@@ -51,6 +51,12 @@ export function nuevoMatchManual(m: { perfilA: string; perfilB: string; motivos:
   };
 }
 
+/** ISO → valor de <input type="datetime-local"> en hora local. */
+export const aLocal = (iso: string) => {
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};
+
 /** T6.6 · Aviso al cliente de su match nuevo. Sin el nombre del otro ni nada sensible: un correo lo puede leer cualquiera. */
 export function avisoNuevoMatch(nombreCompleto: string, enlace: string, conCita: boolean) {
   const nombre = nombreCompleto.trim().split(/\s+/)[0];
