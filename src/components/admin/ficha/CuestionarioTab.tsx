@@ -1,6 +1,7 @@
 import { User, Heart, Cigarette, Briefcase, Sparkles, ShieldAlert } from "lucide-react";
 import type { Perfil } from "@/types/admin";
 import { Field, Scale, Section } from "./Campos";
+import HistorialDisc from "./HistorialDisc";
 import { describirCondiciones } from "@/lib/condiciones";
 
 const CuestionarioTab = ({ perfil: p }: { perfil: Perfil }) => (
@@ -49,6 +50,8 @@ const CuestionarioTab = ({ perfil: p }: { perfil: Perfil }) => (
       <Scale label="Necesidad independencia" value={p.necesidad_independencia} />
       <Field label="Perfil DISC" value={p.disc_perfil} />
     </Section>
+
+    <HistorialDisc perfil={p} />
 
     <Section title="Filtros excluyentes (no aceptaría)" icon={ShieldAlert}>
       <Field label="Condiciones de pareja" value={describirCondiciones(p.condiciones).join(" · ") || "Ninguna marcada"} />

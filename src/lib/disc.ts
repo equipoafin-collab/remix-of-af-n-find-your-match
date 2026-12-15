@@ -47,6 +47,23 @@ export const DISC_META: Record<DiscType, { title: string; emoji: string; descrip
     comunicacion: "Te van las conversaciones con sentido y con lógica.", actividades: "Museos, lectura compartida, planificación de viajes detallados." },
 };
 
+export interface DiscResult {
+  respuestas: Record<number, DiscType>;
+  perfil: string;
+  scores: Record<DiscType, number>;
+}
+
+/** Puntuación y tipo principal a partir de las respuestas del cuestionario (/perfil). Empates en el orden D, I, S, C. */
+export function calculateDisc(answers: Record<number, DiscType>): DiscResult {
+  const scores: Record<DiscType, number> = { D: 0, I: 0, S: 0, C: 0 };
+  Object.values(answers).forEach((d) => {
+    scores[d]++;
+  });
+  const dominant = (Object.entries(scores) as [DiscType, number][])
+    .sort((a, b) => b[1] - a[1])[0][0];
+  return { respuestas: answers, perfil: dominant, scores };
+}
+
 /**
  * Tipo principal, secundario y porcentaje de cada uno a partir de las puntuaciones (respuestas de cada letra).
  * Empates en el orden D, I, S, C (como calculateDisc). Sin puntuaciones: D e I al 0 %.

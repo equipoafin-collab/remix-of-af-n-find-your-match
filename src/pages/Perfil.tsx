@@ -14,6 +14,7 @@ import { calculateDisc, type DiscResult } from "@/components/DiscSurvey";
 import { HIJOS, MAX_VALORES, PROVINCIAS, TIPO_RELACION, VALORES_IMPORTANTES } from "@/lib/preguntasClave";
 import { VERSION_CONSENTIMIENTO } from "@/lib/rgpd";
 import { enlaceReserva, RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
+import { pasoSiguiente } from "@/lib/flujoCuestionario";
 import {
   CLAVES_CUESTIONARIO, IMPORTANCIAS, MASCOTAS, PREGUNTAS_CONDICION, errorCondiciones, normalizarCondiciones,
   type ClaveCondicion, type Condiciones, type Importancia,
@@ -143,6 +144,7 @@ interface FormData {
   vida_en_10_anios: string;
   fin_de_semana: string;
   hobbies: string;
+  disc_previo: "" | "si" | "no";
   disc_answers: Record<number, DiscType>;
   importa_vestir: string;
   estilo_vestir: string;
@@ -168,7 +170,7 @@ const initialForm: FormData = {
   deseo_familia: 3, ambicion_profesional: 3, nivel_social: 3, estilo_vida_activo: 3, necesidad_independencia: 3,
   valores_importantes: [], conflicto: [], sentirse_querido: [],
   relacion_sana: "", aprendizaje_ultima_relacion: "", vida_en_10_anios: "", fin_de_semana: "", hobbies: "",
-  disc_answers: {},
+  disc_previo: "", disc_answers: {},
   importa_vestir: "", estilo_vestir: "", estilo_vestir_pareja: "",
   importa_politica: "", politica_pareja: "",
   tiene_tatuajes: "", tatuajes_pareja: "",
@@ -205,6 +207,7 @@ const pageVariants = {
 
 const Perfil = () => {
   const [step, setStep] = useState(0);
+  const [sinExplicar, setSinExplicar] = useState(false); // F2.3: en la entrada dijo que aún no le han explicado Afín
   const [direction, setDirection] = useState(1);
   const [form, setForm] = useState<FormData>(initialForm);
   const [fotoPreview, setFotoPreview] = useState("");
@@ -225,8 +228,10 @@ const Perfil = () => {
     });
   };
 
-  const goNext = useCallback(() => { setDirection(1); setStep((s) => Math.min(s + 1, TOTAL_STEPS)); }, []);
-  const goBack = useCallback(() => { setDirection(-1); setStep((s) => Math.max(s - 1, 0)); }, []);
+  // F2.2: quien ya hizo el test DISC de /quiz no repite esas preguntas (pasos 7 y 8).
+  const discHecho = form.disc_previo === "si";
+  const goNext = useCallback(() => { setDirection(1); setStep((s) => pasoSiguiente(s, 1, discHecho, TOTAL_STEPS)); }, [discHecho]);
+  const goBack = useCallback(() => { setDirection(-1); setStep((s) => pasoSiguiente(s, -1, discHecho, TOTAL_STEPS)); }, [discHecho]);
 
   const validateStep = (): string | null => {
     switch (step) {
@@ -240,6 +245,7 @@ const Perfil = () => {
         if (!form.ciudad.trim()) return "La ciudad es obligatoria";
         if (!form.zona) return "Selecciona tu provincia";
         if (!form.genero) return "Selecciona tu género";
+        if (!form.disc_previo) return "Indica si ya has hecho nuestro test DISC";
         return null;
       }
       case 2: {
@@ -308,7 +314,7 @@ const Perfil = () => {
       return;
     }
     setSubmitting(true);
-    const disc = calculateDisc(form.disc_answers);
+    const disc = discHecho ? null : calculateDisc(form.disc_answers);
     const { error: dbError } = await supabase.from("perfiles").insert({
       nombre_completo: form.nombre_completo.trim(),
       email: form.email.trim(),
@@ -355,8 +361,9 @@ const Perfil = () => {
       foto_url: form.foto_url || null,
       mascotas: form.mascotas || null,
       condiciones: normalizarCondiciones(form.condiciones),
-      disc_respuestas: disc.respuestas,
-      disc_perfil: disc.perfil,
+      disc_respuestas: disc?.respuestas ?? null,
+      disc_perfil: disc?.perfil ?? null, // sin él, la BD pone el del test de su email
+      disc_previo: discHecho,
       consentimiento_version: VERSION_CONSENTIMIENTO, // T9.3: qué texto aceptó (la fecha la pone la BD)
     });
     setSubmitting(false);
@@ -430,34 +437,45 @@ const Perfil = () => {
                     </p>
                   </div>
 
-                  <div className="bg-foreground rounded-2xl border border-border/60 p-5 text-left space-y-4 max-w-sm mx-auto">
-                    <p className="font-body text-sm text-background leading-relaxed">
-                      Sabemos que este cuestionario requiere un poquito de tu tiempo, <span className="font-semibold">¡pero vale totalmente la pena!</span>
-                    </p>
-                    <p className="font-body text-sm text-background leading-relaxed">
-                      Queremos acercarnos lo máximo posible a tu perfil ideal, y para eso necesitamos <span className="font-semibold">respuestas sinceras y dedicación</span>.
-                    </p>
-                    <p className="font-body text-sm text-background leading-relaxed font-semibold">
-                      Relájate, disfrútalo y recuerda: cada respuesta nos acerca más a la persona que buscas.
-                    </p>
-                    <p className="font-body text-sm text-background leading-relaxed font-bold mt-2">
-                      🙏 ¡Por favor, ten paciencia al responderlo!
-                    </p>
-                  </div>
-
-                  <div className="space-y-4">
-                    <button
-                      onClick={goNext}
-                      className="group inline-flex items-center gap-3 px-10 py-4 rounded-full bg-gradient-to-r from-gold-vivid to-gold text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      Comenzar <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
-                    </button>
-                    <div className="flex items-center justify-center gap-6 text-xs font-body text-muted-foreground">
-                      <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />5 min</span>
-                      <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />9 secciones</span>
-                      <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />Confidencial</span>
+                  {sinExplicar ? <ExplicacionAfin onVolver={() => setSinExplicar(false)} /> : <>
+                    <div className="bg-foreground rounded-2xl border border-border/60 p-5 text-left space-y-4 max-w-sm mx-auto">
+                      <p className="font-body text-sm text-background leading-relaxed">
+                        Sabemos que este cuestionario requiere un poquito de tu tiempo, <span className="font-semibold">¡pero vale totalmente la pena!</span>
+                      </p>
+                      <p className="font-body text-sm text-background leading-relaxed">
+                        Queremos acercarnos lo máximo posible a tu perfil ideal, y para eso necesitamos <span className="font-semibold">respuestas sinceras y dedicación</span>.
+                      </p>
+                      <p className="font-body text-sm text-background leading-relaxed font-semibold">
+                        Relájate, disfrútalo y recuerda: cada respuesta nos acerca más a la persona que buscas.
+                      </p>
+                      <p className="font-body text-sm text-background leading-relaxed font-bold mt-2">
+                        🙏 ¡Por favor, ten paciencia al responderlo!
+                      </p>
                     </div>
-                  </div>
+
+                    <div className="space-y-4">
+                      <p className="font-body text-base font-semibold text-foreground">¿Ya te han explicado cómo funciona Afín?</p>
+                      <div className="flex flex-col items-center gap-3">
+                        <button
+                          onClick={goNext}
+                          className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-gold-vivid to-gold text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                        >
+                          Sí, empezar el cuestionario <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                        </button>
+                        <button
+                          onClick={() => setSinExplicar(true)}
+                          className="px-8 py-3 rounded-full border border-border bg-card text-foreground font-body font-medium text-sm hover:bg-muted transition-colors"
+                        >
+                          No, todavía no
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-center gap-6 text-xs font-body text-muted-foreground">
+                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />5 min</span>
+                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />9 secciones</span>
+                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />Confidencial</span>
+                      </div>
+                    </div>
+                  </>}
                 </div>
               </StepWrapper>
             )}
@@ -473,6 +491,12 @@ const Perfil = () => {
                   <FieldGroup label="Email *">
                     <Input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} maxLength={255} placeholder="tu@email.com" className="rounded-xl h-12 bg-card" />
                   </FieldGroup>
+                  <div className="space-y-2">
+                    <PillSelector label="¿Has hecho ya nuestro test DISC (con este mismo email)? *" options={["Sí", "No"]} value={form.disc_previo === "si" ? "Sí" : form.disc_previo === "no" ? "No" : ""} onChange={(v) => update("disc_previo", v === "Sí" ? "si" : "no")} />
+                    {discHecho && (
+                      <p className="font-body text-xs text-muted-foreground">No te repetiremos esas preguntas: usaremos el resultado de tu test.</p>
+                    )}
+                  </div>
                   <FieldGroup label="Teléfono *">
                     <Input type="tel" value={form.telefono} onChange={(e) => update("telefono", e.target.value)} maxLength={20} placeholder="+34 600 000 000" className="rounded-xl h-12 bg-card" />
                   </FieldGroup>
@@ -748,7 +772,7 @@ const Perfil = () => {
                       <SummaryItem label="Edad" value={form.edad} />
                       <SummaryItem label="Ciudad" value={form.ciudad} />
                       <SummaryItem label="Relación" value={form.tipo_relacion} />
-                      <SummaryItem label="Preguntas DISC" value={`${Object.keys(form.disc_answers).length}/8`} />
+                      <SummaryItem label="Preguntas DISC" value={discHecho ? "Ya hechas" : `${Object.keys(form.disc_answers).length}/8`} />
                     </div>
                   </div>
 
@@ -825,8 +849,15 @@ const Perfil = () => {
               return (
               <StepWrapper key="success" direction={direction}>
                 <div className="space-y-5 py-4">
-                  {/* Compact success header + DISC badge */}
-                  <motion.div
+                  {/* Compact success header + DISC badge. Si ya hizo el test (F2.2) no hay resultado que enseñar aquí. */}
+                  {!discResult && (
+                    <div className="rounded-2xl p-6 text-center bg-card border-2 border-gold/30 space-y-1">
+                      <Check className="w-8 h-8 text-gold mx-auto" />
+                      <h2 className="font-display text-xl font-bold text-foreground">¡Perfil enviado!</h2>
+                      <p className="font-body text-sm text-muted-foreground">Lo completaremos con el resultado del test DISC que ya hiciste.</p>
+                    </div>
+                  )}
+                  {discResult && <motion.div
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ type: "spring" as const, stiffness: 200, delay: 0.1 }}
@@ -856,15 +887,15 @@ const Perfil = () => {
                         );
                       })}
                     </div>
-                  </motion.div>
+                  </motion.div>}
 
                   {/* Tabs */}
                   <Tabs defaultValue="planes" className="w-full">
-                    <TabsList className="w-full grid grid-cols-3 h-10 rounded-xl bg-muted">
+                    {discResult && <TabsList className="w-full grid grid-cols-3 h-10 rounded-xl bg-muted">
                       <TabsTrigger value="planes" className="rounded-lg text-xs font-body font-medium">Planes</TabsTrigger>
                       <TabsTrigger value="perfil" className="rounded-lg text-xs font-body font-medium">👆 Perfil</TabsTrigger>
                       <TabsTrigger value="relacion" className="rounded-lg text-xs font-body font-medium">👆 Relación</TabsTrigger>
-                    </TabsList>
+                    </TabsList>}
 
                     {/* TAB: Perfil */}
                     <TabsContent value="perfil" className="space-y-4 mt-4">
@@ -990,7 +1021,7 @@ const Perfil = () => {
 
                   {/* Compact action row */}
                   <div className="flex gap-2 pt-1">
-                    <button
+                    {discResult && <button
                       onClick={() => {
                         generateDiscPdf({
                           userName,
@@ -1004,7 +1035,7 @@ const Perfil = () => {
                       className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full bg-gradient-to-r from-gold to-warm text-white font-body font-semibold text-xs shadow-md hover:shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
                     >
                       <Download className="w-3.5 h-3.5" /> PDF
-                    </button>
+                    </button>}
                     <button onClick={() => navigate("/")} className="flex-1 inline-flex items-center justify-center px-4 py-3 rounded-full border border-border bg-card text-foreground font-body font-medium text-xs hover:bg-muted transition-colors">
                       Inicio
                     </button>
@@ -1022,6 +1053,31 @@ const Perfil = () => {
 };
 
 // ——— Sub-components ———
+
+/** F2.3 · Para quien llega sin que le hayan explicado Afín: cómo funciona, en corto, y la reserva de la sesión gratuita. */
+const ExplicacionAfin = ({ onVolver }: { onVolver: () => void }) => (
+  <div className="space-y-6 max-w-sm mx-auto">
+    <div className="bg-card rounded-2xl border border-border p-5 text-left space-y-3">
+      <h2 className="font-display text-lg font-bold text-foreground">Así funciona Afín</h2>
+      <ol className="list-decimal pl-4 space-y-2 font-body text-sm text-muted-foreground leading-relaxed">
+        <li>Hablas con un especialista en una <strong className="text-foreground">sesión gratuita</strong>: te lo contamos todo y resolvemos tus dudas.</li>
+        <li>Rellenas este cuestionario y, si eliges un plan, empiezas las sesiones con tu psicóloga.</li>
+        <li>Te presentamos a personas compatibles contigo. Una persona del equipo revisa siempre cada propuesta.</li>
+      </ol>
+    </div>
+    <div className="flex flex-col items-center gap-4">
+      <a
+        href={RESERVA_DESCUBRIMIENTO}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center px-8 py-4 rounded-full bg-gradient-to-r from-gold-vivid to-gold text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+      >
+        Reservar mi sesión gratuita
+      </a>
+      <button onClick={onVolver} className="font-body text-sm text-muted-foreground underline hover:text-foreground">Volver</button>
+    </div>
+  </div>
+);
 
 const StepWrapper = ({ children, direction }: { children: React.ReactNode; direction: number; }) => (
   <motion.div

@@ -64,7 +64,7 @@ const descargar = (contenido: string, nombre: string) => {
 };
 
 /** El test DISC vinculado y los hechos con el mismo email (como borra suprimir_cliente). */
-async function testsDisc(perfil: Perfil) {
+export async function testsDisc(perfil: Perfil) {
   // ilike sin comodines: % y _ escapados para que sea una comparación exacta sin distinguir mayúsculas.
   const email = perfil.email?.trim().replace(/[\\%_]/g, "\\$&");
   const [porId, porEmail] = await Promise.all([

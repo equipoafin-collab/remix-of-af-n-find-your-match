@@ -98,22 +98,6 @@ const DISC_QUESTIONS: Question[] = [
 
 const LETTER_LABELS = ["A", "B", "C", "D"];
 
-export interface DiscResult {
-  respuestas: Record<number, DiscType>;
-  perfil: string;
-  scores: Record<DiscType, number>;
-}
-
-function calculateDisc(answers: Record<number, DiscType>): DiscResult {
-  const scores: Record<DiscType, number> = { D: 0, I: 0, S: 0, C: 0 };
-  Object.values(answers).forEach((d) => {
-    scores[d]++;
-  });
-  const dominant = (Object.entries(scores) as [DiscType, number][])
-    .sort((a, b) => b[1] - a[1])[0][0];
-  return { respuestas: answers, perfil: dominant, scores };
-}
-
 interface DiscSurveyProps {
   value: Record<number, DiscType>;
   onChange: (answers: Record<number, DiscType>) => void;
@@ -174,5 +158,5 @@ const DiscSurvey = ({ value, onChange }: DiscSurveyProps) => {
   );
 };
 
-export { calculateDisc };
+export { calculateDisc, type DiscResult } from "@/lib/disc";
 export default DiscSurvey;
