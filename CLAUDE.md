@@ -6,6 +6,7 @@ Backend: **Lovable Cloud** (Supabase gestionado por Lovable, project_id en `supa
 
 ## Plan de trabajo (LEER SIEMPRE)
 - La hoja de ruta es `docs/PLAN_BACKOFFICE.md`. Lee su **sección 0** antes de tocar nada.
+- El trabajo actual (flujo de cliente: condiciones obligatorias, DISC y dos caminos, citas entre dos personas, valoración) sigue `docs/PLAN_FLUJO_CLIENTE.md`, con las mismas reglas. Sus tareas se llaman F1.1, F2.1… Al terminar una, marca su casilla y añade una línea a **su** registro de cambios (y una en el de `PLAN_BACKOFFICE.md`).
 - Implementa **una sola tarea por petición** (ej. `T0.1`), en el orden del plan. Si una dependencia no está marcada `[x]`, para y avisa.
 - Al terminar una tarea:
   1. `npm run build`, `npm run typecheck`, `npm run lint` y `npm test` deben pasar (`vite build` no comprueba tipos; por eso existe `typecheck`).
