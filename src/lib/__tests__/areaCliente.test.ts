@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Constants } from "@/integrations/supabase/types";
-import { avisarFinPlan, cuandoCita, diasHastaFin, ESTADO_MATCH_CLIENTE, fechaLarga, puedeDejarFeedback, separarCitas, SOLICITUDES, solicitudesDisponibles, type Cita } from "../areaCliente";
+import { avisarFinPlan, cuandoCita, DIAS_FRANJAS, diasHastaFin, errorPropuestaCita, ESTADO_MATCH_CLIENTE, fechaLarga, MAX_FRANJAS, puedeAgendar, puedeDejarFeedback, separarCitas, SOLICITUDES, solicitudesDisponibles, type Cita } from "../areaCliente";
 
 const hoy = new Date(2026, 9, 20, 23, 30); // 20/10/2026 por la noche, hora local
 
@@ -97,5 +97,41 @@ describe("puedeDejarFeedback (T18.3)", () => {
     const { readFileSync } = await import("node:fs");
     const sql = readFileSync("supabase/migrations/20261020260000_t18_3_feedback_cliente.sql", "utf8");
     expect(sql).toContain("_m.estado = 'cita_realizada' OR (_m.estado = 'cita_agendada' AND _m.fecha_cita <= now())");
+  });
+});
+
+describe("agendar la cita entre los dos (F3.2)", () => {
+  const ahora = new Date("2026-12-15T10:00:00Z");
+  const [a, b, c, d] = ["2026-12-18T18:00:00Z", "2026-12-19T12:00:00Z", "2026-12-20T18:00:00Z", "2026-12-21T18:00:00Z"];
+
+  it("se puede hasta que pasa la cita", () => {
+    expect(puedeAgendar({ estado: "propuesto", fecha_cita: null }, ahora)).toBe(true);
+    expect(puedeAgendar({ estado: "informe_enviado", fecha_cita: null }, ahora)).toBe(true);
+    expect(puedeAgendar({ estado: "cita_agendada", fecha_cita: a }, ahora)).toBe(true);
+    expect(puedeAgendar({ estado: "cita_agendada", fecha_cita: "2026-12-14T18:00:00Z" }, ahora)).toBe(false);
+    for (const estado of ["cita_realizada", "feedback_registrado", "continuan", "cerrado"] as const) {
+      expect(puedeAgendar({ estado, fecha_cita: a }, ahora)).toBe(false);
+    }
+  });
+
+  it("de 1 a 3 horas distintas, futuras y cercanas, y con sitio", () => {
+    expect(errorPropuestaCita([a], "Café Comercial", ahora)).toBeNull();
+    expect(errorPropuestaCita([a, b, c], "Café Comercial", ahora)).toBeNull();
+    expect(errorPropuestaCita([], "Café Comercial", ahora)).toMatch(/de 1 a 3/);
+    expect(errorPropuestaCita([a, b, c, d], "Café Comercial", ahora)).toMatch(/de 1 a 3/);
+    expect(errorPropuestaCita([a, a], "Café Comercial", ahora)).toMatch(/repetido/);
+    expect(errorPropuestaCita(["2026-12-15T09:00:00Z"], "Café Comercial", ahora)).toMatch(/a partir de ahora/);
+    expect(errorPropuestaCita(["2027-06-01T09:00:00Z"], "Café Comercial", ahora)).toMatch(/90 días/);
+    expect(errorPropuestaCita(["nada"], "Café Comercial", ahora)).toMatch(/a partir de ahora/);
+    expect(errorPropuestaCita([a], "  ", ahora)).toMatch(/dónde/);
+  });
+
+  it("la migración usa las mismas reglas", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync("supabase/migrations/20261215170000_f3_2_cita_entre_dos.sql", "utf8");
+    expect(sql).toContain("_m.estado IN ('propuesto', 'informe_enviado') OR (_m.estado = 'cita_agendada' AND _m.fecha_cita > now())");
+    expect(sql).toContain(`NOT BETWEEN 1 AND ${MAX_FRANJAS}`);
+    expect(sql).toContain(`cardinality(propuesta_franjas) <= ${MAX_FRANJAS}`);
+    expect(sql).toContain(`interval '${DIAS_FRANJAS} days'`);
   });
 });

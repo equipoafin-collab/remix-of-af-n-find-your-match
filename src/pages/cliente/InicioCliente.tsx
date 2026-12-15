@@ -3,7 +3,7 @@ import { CalendarClock, ChevronRight, Loader2 } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { useMiRonda, useMisMatches, usePedirRenovacion } from "@/hooks/cliente/useMiArea";
 import { diasParaCaducar } from "@/lib/propuestas";
-import { avisarFinPlan, cuandoCita, ESTADO_MATCH_CLIENTE, fechaLarga, type ContextoArea, type MiAreaAbierta, type MiMatch } from "@/lib/areaCliente";
+import { avisarFinPlan, cuandoCita, ESTADO_MATCH_CLIENTE, fechaLarga, puedeAgendar, type ContextoArea, type MiAreaAbierta, type MiMatch } from "@/lib/areaCliente";
 import { botonDorado, rotulo, rotuloClaro } from "@/components/cliente/estilos";
 
 const tarjeta = "bg-card border border-border rounded-2xl p-4";
@@ -43,6 +43,15 @@ const PropuestaNueva = ({ personas, caducaAt, deEjemplo }: { personas: number; c
   );
 };
 
+/** F3.2 · Un match le ha propuesto cita y falta que elija. */
+const CitaPropuesta = ({ match }: { match: MiMatch }) => (
+  <section className="rounded-2xl border border-gold bg-cream/60 p-4 space-y-2">
+    <p className="font-display text-lg font-bold text-foreground">{match.otra.nombre} te propone una cita</p>
+    <p className="font-body text-sm text-muted-foreground">Elige el día que mejor te vaya o propón otro.</p>
+    <Link to="/mi-area/matches" className={`${botonDorado} w-full`}>Elegir día</Link>
+  </section>
+);
+
 /** T18.2 · Su último match presentado, con la cita si la hay. */
 const UltimoMatch = ({ match }: { match: MiMatch }) => (
   <Link to="/mi-area/matches" className={`${tarjeta} flex items-center gap-3 hover:bg-muted/40 transition-colors`}>
@@ -58,10 +67,11 @@ const UltimoMatch = ({ match }: { match: MiMatch }) => (
   </Link>
 );
 
-/** T15.2 · Inicio del área: saludo, próxima sesión, sesiones que quedan, fin del plan, propuesta nueva (T19.3) y su último match (T18.2). */
+/** T15.2 · Inicio del área: saludo, próxima sesión, sesiones que quedan, fin del plan, propuesta nueva (T19.3), citas por elegir (F3.2) y su último match (T18.2). */
 const InicioCliente = () => {
   const { area, userId } = useOutletContext<ContextoArea>();
-  const ultimo = useMisMatches(userId).data?.[0];
+  const matches = useMisMatches(userId).data ?? [];
+  const ultimo = matches[0];
   const ronda = useMiRonda(userId).data;
   const cita = area.proxima_sesion;
 
@@ -80,6 +90,8 @@ const InicioCliente = () => {
 
       {avisarFinPlan(area.plan_fin) && <FinDelPlan area={area} />}
       {ronda?.estado === "abierta" && ronda.personas.length > 0 && <PropuestaNueva personas={ronda.personas.length} caducaAt={ronda.caduca_at} deEjemplo={!!ronda.de_ejemplo} />}
+
+      {matches.filter((m) => m.propuesta && !m.propuesta.mia && puedeAgendar(m)).map((m) => <CitaPropuesta key={m.id} match={m} />)}
 
       <div className="grid grid-cols-2 gap-3">
         <section className={tarjeta}>

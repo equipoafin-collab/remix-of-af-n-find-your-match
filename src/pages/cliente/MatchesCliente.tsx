@@ -1,6 +1,7 @@
 import { useOutletContext } from "react-router-dom";
 import { CalendarPlus, Check, ChevronDown, Loader2, MapPin } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
+import AgendarCita from "@/components/cliente/AgendarCita";
 import FeedbackCita from "@/components/cliente/FeedbackCita";
 import { rotuloClaro } from "@/components/cliente/estilos";
 import { useMisMatches } from "@/hooks/cliente/useMiArea";
@@ -118,6 +119,7 @@ const TarjetaMatch = ({ match }: { match: MiMatch }) => {
         </div>
       )}
 
+      <AgendarCita match={match} />
       <FeedbackCita match={match} />
       {match.informe && <Informe informe={match.informe} />}
     </article>

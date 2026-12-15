@@ -107,6 +107,8 @@ export interface MiMatch {
   presentado_at: string;
   fecha_cita: string | null;
   lugar: string | null;
+  /** F3.2 · Propuesta de cita pendiente de respuesta: solo las horas que no han pasado. */
+  propuesta: { mia: boolean; franjas: string[]; lugar: string } | null;
   motivos: string[];
   otra: { nombre: string; edad: number; zona: string | null; aficiones: string | null; foto_url: string | null };
   /** Solo si es Premium y la psicóloga ya lo envió. */
@@ -118,6 +120,25 @@ export interface MiMatch {
 /** T18.3 · ¿Puede dejar (o cambiar) su feedback? Desde que pasa la cita hasta que la psicóloga lo da por registrado. */
 export const puedeDejarFeedback = (m: Pick<MiMatch, "estado" | "fecha_cita">, ahora = new Date()) =>
   m.estado === "cita_realizada" || (m.estado === "cita_agendada" && !!m.fecha_cita && new Date(m.fecha_cita) <= ahora);
+
+/** F3.2 · ¿Se puede proponer o aceptar una cita? Sin cita todavía, o para cambiar una que aún no ha pasado. */
+export const puedeAgendar = (m: Pick<MiMatch, "estado" | "fecha_cita">, ahora = new Date()) =>
+  m.estado === "propuesto" || m.estado === "informe_enviado" || (m.estado === "cita_agendada" && !!m.fecha_cita && new Date(m.fecha_cita) > ahora);
+
+/** F3.2 · Una propuesta de cita: hasta MAX_FRANJAS días y horas, en los próximos DIAS_FRANJAS días. */
+export const MAX_FRANJAS = 3;
+export const DIAS_FRANJAS = 90;
+
+/** El primer problema de la propuesta (horas en ISO), con las mismas reglas que proponer_cita; null si vale. */
+export function errorPropuestaCita(franjas: string[], lugar: string, ahora = new Date()): string | null {
+  const horas = franjas.map((f) => new Date(f).getTime());
+  const limite = ahora.getTime() + DIAS_FRANJAS * 86_400_000;
+  if (!horas.length || horas.length > MAX_FRANJAS) return `Propón de 1 a ${MAX_FRANJAS} días y horas`;
+  if (new Set(horas).size < horas.length) return "Has repetido el mismo día y hora";
+  if (!horas.every((h) => h > ahora.getTime() && h <= limite)) return `Elige días y horas a partir de ahora y en los próximos ${DIAS_FRANJAS} días`;
+  const largo = lugar.trim().length;
+  return largo < 3 || largo > 200 ? "Di dónde podríais quedar (hasta 200 caracteres)" : null;
+}
 
 /** El estado del match en palabras del cliente y en qué paso va (1 presentado, 2 cita, 3 tras la cita). */
 export const ESTADO_MATCH_CLIENTE: Record<MatchEstado, { texto: string; paso: 1 | 2 | 3 }> = {

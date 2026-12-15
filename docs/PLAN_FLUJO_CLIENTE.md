@@ -24,7 +24,7 @@
 | 1 | Condiciones obligatorias ("ni de coña un fumador") | **Hecho en F1.** |
 | 2 | Test largo con dos caminos (explicado / no explicado) | **Hecho en F2.3.** |
 | 3 | Preguntar en el test si ya hizo el DISC | **Hecho en F2.1 y F2.2.** |
-| 4 | Calendario común cuando dos personas hacen match | Por hacer (F3). Hoy cada match tiene fecha y lugar apuntados y aparece en el calendario de cada cliente, pero nadie elige hora con la otra persona. |
+| 4 | Calendario común cuando dos personas hacen match | **Hecho en F3.2:** uno propone días y sitio y el otro elige; la cita sale en el calendario de los dos. Faltan los avisos por email (F3.3). |
 | 5 | Recordatorios y valoración automática por email | Falta el envío de emails (Fase 12 del plan del backoffice). |
 
 ## 3. Decisiones
@@ -32,10 +32,10 @@
 | # | Decisión | Estado |
 |---|---|---|
 | D1 | ¿Qué preguntas pueden ser "imprescindibles"? | **Aprobado (15/12):** tabaco, hijos, alcohol, religión, política y mascotas. |
-| D2 | ¿Quién fija la cita entre dos personas? | Propuesta: primero a mano (la psicóloga); luego proponer 3 franjas y que la otra persona elija. |
+| D2 | ¿Quién fija la cita entre dos personas? | **Decidido (15/12):** la acuerdan ellos desde su área. La psicóloga recibe un aviso y puede poner o cambiar la fecha. |
 | D3 | ¿Cuánto se conservan los datos de una baja? | A validar con la asesoría legal (ya hay `suprimir_cliente` para borrar a petición). |
 | D4 | ¿Cómo se sabe quién tiene la app explicada? | **Decidido (15/12):** lo dice la propia persona al empezar el cuestionario. |
-| D5 | Automatización de valoración: ¿la actual es externa? | Pendiente de la jefa. |
+| D5 | Automatización de valoración: ¿la actual es externa? | **Decidido (15/12):** no hay nada externo, es la de la app (T18.3). |
 
 ## 4. Tareas (en orden)
 
@@ -73,13 +73,14 @@ Estado de partida (comprobado el 15/12): cada test DISC de `/quiz` es una fila n
 
 ### F3 · Cita entre dos personas (M-L)
 
-- [ ] **F3.1** Versión simple: ya existe (fecha y lugar en el match). Solo hay que confirmar que ambos la ven en su calendario.
-- [ ] **F3.2** Versión con elección: tras el match presentado, uno propone 3 franjas y el otro elige desde su área. Depende de D2.
+- [x] **F3.1** Versión simple: ya existe (fecha y lugar en el match). Confirmado el 15/12 en una base local: `mis_citas()` la devuelve a los dos.
+- [x] **F3.2** Versión con elección: tras el match presentado, uno propone hasta 3 franjas y un sitio, y el otro elige desde su área.
+  > Nota de implementación (15/12/2026): migración `20261215170000_f3_2_cita_entre_dos.sql`, que hay que aplicar en Lovable **antes** de publicar. Una propuesta por match en `matches.propuesta_*`; `proponer_cita` (cualquiera de los dos, y sustituye a la anterior) y `aceptar_cita` (solo el otro). Sirve también para cambiar una cita que aún no ha pasado: la actual sigue en pie hasta que se acepta otra. Un trigger borra la propuesta si la psicóloga pone la fecha o el match se cierra. Ella recibe un aviso al proponer (para que avise al otro: aún no hay emails) y al aceptar; si el otro no tiene el área activa, el aviso le pide que ponga ella la fecha. Pantalla: `AgendarCita.tsx` en Matches y tarjeta en Inicio. Probada en Postgres local con las 66 migraciones.
 - [ ] **F3.3** Avisos por email de la propuesta y la confirmación (depende de la Fase 12).
 
 ### F4 · Valoración de la cita (S-M)
 
-- [ ] **F4.1** Confirmar con la jefa si la "automatización" que ya tienen es la de T18.3 o una externa (D5), y enlazarla al match para que alimente el aprendizaje.
+- [x] **F4.1** Confirmar con la jefa si la "automatización" que ya tienen es la de T18.3 o una externa (D5), y enlazarla al match para que alimente el aprendizaje. Es la de la app: se guarda en el match y ya entra en el contexto del aprendizaje (`_shared/contexto.ts`). Sin cambios.
 - [ ] **F4.2** Recordatorio por email a los X días (T12.4).
 
 ### F5 · Lo que bloquea y no es código
@@ -104,3 +105,4 @@ F1 → F2 → F4 → F3. Y en paralelo, F5 (son tareas de la jefa y la asesoría
 | 15/12/2026 | F2.2 hecha: quien ya hizo el test DISC no repite esas preguntas y su ficha toma el estilo de ese test. |
 | 15/12/2026 | F2.3 hecha: el cuestionario empieza preguntando si ya le han explicado Afín; si no, lo explica en corto y ofrece la sesión gratuita. F2 completa. Migración de F2.2 aplicada en producción. |
 | 15/12/2026 | F1.6 hecha: el cliente cambia sus condiciones de pareja desde Mi perfil. Migración aplicada en producción. |
+| 15/12/2026 | D2 y D5 decididas. F3.1 y F4.1 confirmadas; F3.2 hecha: los dos acuerdan la cita desde su área. Falta aplicar su migración. F3.3 y F4.2 esperan al envío de emails (T12.0, T12.1). |
