@@ -14,7 +14,7 @@ const CONSECUENCIAS: Record<EstadoCliente, string> = {
   pausado:
     "Deja de aparecer en nuevos matches y caducan las sugerencias pendientes donde es candidato. Conserva sus tareas y su historial, y se puede reactivar cuando quieras.",
   baja:
-    "Sale del matching: se cancelan sus tareas pendientes, caducan sus sugerencias y se cierran sus alertas. No se borra nada: sesiones, notas y matches se conservan y se puede reactivar.",
+    "Sale del matching: se cancelan sus tareas pendientes, caducan sus sugerencias y se cierran sus alertas. También se cierran sus matches que aún no han tenido la cita, y te avisamos para que se lo digas a la otra persona. No se borra nada: sesiones, notas y matches se conservan y se puede reactivar.",
   finalizado:
     "Plan terminado o pareja encontrada. Igual que Pausado a efectos de matching y no genera alertas. Conserva tareas e historial.",
 };

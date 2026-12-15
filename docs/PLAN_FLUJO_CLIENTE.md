@@ -36,6 +36,8 @@
 | D3 | ¿Cuánto se conservan los datos de una baja? | A validar con la asesoría legal (ya hay `suprimir_cliente` para borrar a petición). |
 | D4 | ¿Cómo se sabe quién tiene la app explicada? | **Decidido (15/12):** lo dice la propia persona al empezar el cuestionario. |
 | D5 | Automatización de valoración: ¿la actual es externa? | **Decidido (15/12):** no hay nada externo, es la de la app (T18.3). |
+| D6 | ¿Cuánto dura la primera sesión gratuita? La web dice 20 minutos y cal.com reserva 30. | Pendiente. |
+| D7 | Al dar de baja a alguien, ¿se cierran solos sus matches y se avisa al crear uno a mano? | **Decidido (15/12):** sí a las dos cosas (F6.1). |
 
 ## 4. Tareas (en orden)
 
@@ -89,6 +91,12 @@ Estado de partida (comprobado el 15/12): cada test DISC de `/quiz` es una fila n
 - [ ] Textos legales de la asesoría (T10.4) → desbloquea el paso a producción de Stripe (T11.5) y las rondas de propuestas (T19.1).
 - [ ] Dominio y cuenta de envío de emails (T12.0).
 
+### F6 · Bajas (S) — hecha
+
+- [x] **F6.1** Al dar de baja a alguien se cierran solos sus matches que aún no han tenido la cita, con aviso a la psicóloga, y la app avisa al crear un match a mano con alguien que no está activo (D7).
+  > Nota de implementación (15/12/2026): migración `20261215180000_f6_baja_cierra_matches.sql`, que hay que aplicar en Lovable **antes** de publicar (el diálogo de baja ya lo cuenta). `cambiar_estado_cliente` cierra los `propuesto`, `informe_enviado` y `cita_agendada` sin pasar; los que ya tuvieron la cita o continúan no se tocan. Alerta `match_baja:<match>` en la ficha de la otra persona si ya sabía del match, urgente si había cita. No se reabren al volver (los ids quedan en la auditoría). Pausado y Finalizado no cierran nada. El aviso del match a mano es `avisoPersona` (`src/lib/matches.ts`) y no bloquea. En el área del cliente, un match cerrado con fecha futura dice "Cita cancelada".
+- Aceptación: nadie conserva una cita por delante con una persona dada de baja, y la psicóloga sabe a quién avisar.
+
 ## 5. Orden recomendado
 
 F1 → F2 → F4 → F3. Y en paralelo, F5 (son tareas de la jefa y la asesoría, no de código).
@@ -106,3 +114,4 @@ F1 → F2 → F4 → F3. Y en paralelo, F5 (son tareas de la jefa y la asesoría
 | 15/12/2026 | F2.3 hecha: el cuestionario empieza preguntando si ya le han explicado Afín; si no, lo explica en corto y ofrece la sesión gratuita. F2 completa. Migración de F2.2 aplicada en producción. |
 | 15/12/2026 | F1.6 hecha: el cliente cambia sus condiciones de pareja desde Mi perfil. Migración aplicada en producción. |
 | 15/12/2026 | D2 y D5 decididas. F3.1 y F4.1 confirmadas; F3.2 hecha: los dos acuerdan la cita desde su área. Migración aplicada en producción. F3.3 y F4.2 esperan al envío de emails (T12.0, T12.1). |
+| 15/12/2026 | D7 decidida y F6.1 hecha: la baja cierra los matches que no han tenido la cita y avisa; aviso al crear un match a mano. Falta aplicar su migración. |
