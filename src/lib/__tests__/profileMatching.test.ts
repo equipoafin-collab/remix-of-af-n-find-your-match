@@ -136,7 +136,7 @@ describe("v3 · estado y exclusiones", () => {
   });
 
   it("expone la versión del algoritmo", () => {
-    expect(VERSION_ALGORITMO).toBe("v3");
+    expect(VERSION_ALGORITMO).toBe("v3.1");
   });
 });
 

@@ -12,6 +12,7 @@
  *   - Hijos: incompatible si uno NO quiere y otro tiene/quiere
  *   - Religión: si uno marca "importa" y la del otro no coincide → excluir
  *   - Política: si uno marca "importa" y la del otro no coincide → excluir
+ *   - Condiciones "imprescindible" (tabaco, alcohol, hijos, mascotas, religión, política; condiciones.ts), en los dos sentidos
  *   Si entra en conflicto cualquiera → score = 0 (descartado).
  *
  * FASE 2 (puntuación 0-100, pesos por defecto; inyectables con `pesos` y `ajustes`):
@@ -23,7 +24,9 @@
  *   10% Preferencias        (vestir, tatuajes)
  */
 
-export const VERSION_ALGORITMO = "v3";
+import { etiquetaCondicion, incumplidas } from "./condiciones.ts";
+
+export const VERSION_ALGORITMO = "v3.1";
 
 export interface PerfilForMatching {
   id: string;
@@ -65,6 +68,9 @@ export interface PerfilForMatching {
   tiene_tatuajes: boolean | null;
   tatuajes_pareja: string | null;
   foto_url?: string | null;
+  /** F1: { tabaco: { importancia, acepta[] }, ... } (perfiles.condiciones). */
+  condiciones?: unknown;
+  mascotas?: string | null;
 }
 
 /** Columnas de perfiles que necesita el algoritmo, para leer solo eso desde las Edge Functions. */
@@ -74,7 +80,7 @@ export const COLUMNAS_MATCHING = [
   "desea_casarse", "religion", "religion_pareja", "importa_religion", "ideologia", "deseo_familia", "ambicion_profesional",
   "nivel_social", "estilo_vida_activo", "necesidad_independencia", "fin_de_semana", "conflicto", "sentirse_querido",
   "disc_perfil", "importa_vestir", "estilo_vestir", "estilo_vestir_pareja", "importa_politica", "politica_pareja",
-  "tiene_tatuajes", "tatuajes_pareja",
+  "tiene_tatuajes", "tatuajes_pareja", "condiciones", "mascotas",
 ];
 
 export interface MatchSuggestion {
@@ -169,6 +175,12 @@ function hardFilterReason(a: PerfilForMatching, b: PerfilForMatching, excluirIds
     return `Ideología incompatible (A requiere ${a.politica_pareja})`;
   if (b.importa_politica && b.politica_pareja && a.ideologia && b.politica_pareja !== a.ideologia)
     return `Ideología incompatible (B requiere ${b.politica_pareja})`;
+
+  // Condiciones imprescindibles (F1): lo que A exige de B y lo que B exige de A.
+  const deA = incumplidas(a, b, "imprescindible").fallan[0];
+  if (deA) return `No cumple una condición imprescindible de A: ${deA.etiqueta.toLowerCase()} (${deA.valor})`;
+  const deB = incumplidas(b, a, "imprescindible").fallan[0];
+  if (deB) return `No cumple una condición imprescindible de B: ${deB.etiqueta.toLowerCase()} (${deB.valor})`;
 
   return null;
 }
@@ -290,6 +302,12 @@ function scorePreferencias(a: PerfilForMatching, b: PerfilForMatching): number {
     else if ((a.tatuajes_pareja === "Sí" && b.tiene_tatuajes) || (a.tatuajes_pareja === "No" && !b.tiene_tatuajes)) p += 20;
     else p += 5;
   }
+  // Condiciones "preferible" (F1): 25 puntos por cada una, en los dos sentidos, si el otro la cumple.
+  for (const [quien, otro] of [[a, b], [b, a]] as const) {
+    const { fallan, cumplen } = incumplidas(quien, otro, "preferible");
+    max += 25 * (fallan.length + cumplen.length);
+    p += 25 * cumplen.length;
+  }
   return max > 0 ? Math.round((p / max) * 100) : 70;
 }
 
@@ -315,6 +333,15 @@ function buildInsights(a: PerfilForMatching, b: PerfilForMatching, bd: MatchSugg
   if (a.tabaco !== b.tabaco) warnings.push("Diferente relación con el tabaco");
   if (Math.abs(a.edad - b.edad) > 10) warnings.push(`Diferencia de edad notable (${Math.abs(a.edad - b.edad)} años)`);
   if (bd.geografia < 50) warnings.push("Ciudades distintas");
+
+  // Condiciones (F1): preferencias cumplidas o no, y condiciones que no se pueden comprobar por falta de datos.
+  for (const [quien, otro, nombre] of [[a, b, "A"], [b, a, "B"]] as const) {
+    const pref = incumplidas(quien, otro, "preferible");
+    for (const f of pref.fallan) warnings.push(`No cumple lo que ${nombre} prefiere en ${f.etiqueta.toLowerCase()} (${f.valor})`);
+    if (pref.cumplen.length) highlights.push(`Cumple lo que ${nombre} prefiere en ${pref.cumplen.map(etiquetaCondicion).join(", ").toLowerCase()}`);
+    const sinDato = [...incumplidas(quien, otro, "imprescindible").sinDato, ...pref.sinDato];
+    if (sinDato.length) warnings.push(`Sin dato para comprobar lo que pide ${nombre}: ${sinDato.map(etiquetaCondicion).join(", ").toLowerCase()}`);
+  }
   return { highlights, warnings };
 }
 
@@ -358,6 +385,20 @@ export function findMatchesFor(target: PerfilForMatching, pool: PerfilForMatchin
     .filter((m) => !m.excluded)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
+}
+
+/** Por debajo de esta cifra de candidatos posibles, las condiciones imprescindibles del cliente generan un aviso (F1.5). */
+export const UMBRAL_POCOS_CANDIDATOS = 5;
+
+/**
+ * Cuántos candidatos pasan los filtros con las condiciones del cliente y cuántos pasarían sin ellas (F1.5).
+ * `aviso` es true si sus condiciones dejan menos de UMBRAL_POCOS_CANDIDATOS y son ellas las que recortan.
+ */
+export function efectoCondiciones(target: PerfilForMatching, pool: PerfilForMatching[], opciones: OpcionesMatching = {}) {
+  const pasan = (t: PerfilForMatching) => pool.filter((p) => p.id !== t.id && !matchProfiles(t, p, opciones).excluded).length;
+  const con = pasan(target);
+  const sin = pasan({ ...target, condiciones: {} });
+  return { con, sin, aviso: con < UMBRAL_POCOS_CANDIDATOS && sin > con };
 }
 
 /** Compatibilidad cruzada entre todos los perfiles (descartados excluidos). */

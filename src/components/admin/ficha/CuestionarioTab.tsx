@@ -1,6 +1,7 @@
 import { User, Heart, Cigarette, Briefcase, Sparkles, ShieldAlert } from "lucide-react";
 import type { Perfil } from "@/types/admin";
 import { Field, Scale, Section } from "./Campos";
+import { describirCondiciones } from "@/lib/condiciones";
 
 const CuestionarioTab = ({ perfil: p }: { perfil: Perfil }) => (
   <div className="space-y-6">
@@ -19,6 +20,7 @@ const CuestionarioTab = ({ perfil: p }: { perfil: Perfil }) => (
     <Section title="Estilo de vida" icon={Cigarette}>
       <Field label="Tabaco" value={p.tabaco} />
       <Field label="Alcohol" value={p.alcohol} />
+      <Field label="Mascotas" value={p.mascotas} />
       <Field label="Fin de semana" value={p.fin_de_semana} />
       <Field label="Hobbies" value={p.hobbies} />
     </Section>
@@ -49,6 +51,7 @@ const CuestionarioTab = ({ perfil: p }: { perfil: Perfil }) => (
     </Section>
 
     <Section title="Filtros excluyentes (no aceptaría)" icon={ShieldAlert}>
+      <Field label="Condiciones de pareja" value={describirCondiciones(p.condiciones).join(" · ") || "Ninguna marcada"} />
       <Field label="Hijos" value={p.hijos === "No quiero tener" ? "❌ Personas con hijos / que quieran" : "Sin restricción"} />
       <Field label="Religión" value={p.importa_religion ? `Solo ${p.religion_pareja}` : "Sin restricción"} />
       <Field label="Política" value={p.importa_politica ? `Solo ${p.politica_pareja}` : "Sin restricción"} />

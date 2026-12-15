@@ -14,6 +14,10 @@ import { calculateDisc, type DiscResult } from "@/components/DiscSurvey";
 import { HIJOS, MAX_VALORES, PROVINCIAS, TIPO_RELACION, VALORES_IMPORTANTES } from "@/lib/preguntasClave";
 import { VERSION_CONSENTIMIENTO } from "@/lib/rgpd";
 import { enlaceReserva, RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
+import {
+  CLAVES_CUESTIONARIO, IMPORTANCIAS, MASCOTAS, PREGUNTAS_CONDICION, errorCondiciones, normalizarCondiciones,
+  type ClaveCondicion, type Condiciones, type Importancia,
+} from "@/lib/condiciones";
 
 type DiscType = "D" | "I" | "S" | "C";
 
@@ -154,6 +158,8 @@ interface FormData {
   alcohol: string;
   desea_casarse: string;
   foto_url: string;
+  mascotas: string;
+  condiciones: Condiciones;
 }
 
 const initialForm: FormData = {
@@ -168,6 +174,7 @@ const initialForm: FormData = {
   tiene_tatuajes: "", tatuajes_pareja: "",
   religion: "", importa_religion: "", religion_pareja: "",
   ideologia: "", alcohol: "", desea_casarse: "", foto_url: "",
+  mascotas: "", condiciones: {},
 };
 
 const RELIGION_OPTIONS = ["Cristianismo", "Catolicismo", "Islam", "Judaísmo", "Budismo", "Hinduismo", "Agnóstico", "Ateo", "Espiritual", "Otra"];
@@ -208,7 +215,7 @@ const Perfil = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const update = (field: keyof FormData, value: string | number | boolean) =>
+  const update = <K extends keyof FormData>(field: K, value: FormData[K]) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const toggleMulti = (field: "valores_importantes" | "conflicto" | "sentirse_querido", value: string) => {
@@ -254,7 +261,8 @@ const Perfil = () => {
         if (form.importa_politica === "si" && !form.politica_pareja) return "Selecciona la ideología que prefieres";
         if (!form.tiene_tatuajes) return "Indica si tienes tatuajes";
         if (form.tiene_tatuajes === "no" && !form.tatuajes_pareja) return "Indica tu preferencia sobre tatuajes en tu pareja";
-        return null;
+        if (!form.mascotas) return "Indica tu relación con las mascotas";
+        return errorCondiciones(form.condiciones);
       case 4:
         if (form.valores_importantes.length === 0) return "Elige al menos un valor importante";
         return null;
@@ -345,6 +353,8 @@ const Perfil = () => {
       alcohol: form.alcohol || null,
       desea_casarse: form.desea_casarse || null,
       foto_url: form.foto_url || null,
+      mascotas: form.mascotas || null,
+      condiciones: normalizarCondiciones(form.condiciones),
       disc_respuestas: disc.respuestas,
       disc_perfil: disc.perfil,
       consentimiento_version: VERSION_CONSENTIMIENTO, // T9.3: qué texto aceptó (la fecha la pone la BD)
@@ -613,6 +623,30 @@ const Perfil = () => {
                   <div className="bg-card rounded-2xl p-5 border border-border shadow-sm space-y-4">
                     <p className="font-body text-sm font-semibold text-foreground">7. Matrimonio</p>
                     <PillSelector label="¿Deseas casarte?" options={CASARSE_OPTIONS} value={form.desea_casarse} onChange={(v) => update("desea_casarse", v)} />
+                  </div>
+
+                  {/* Bloque 8: Mascotas */}
+                  <div className="bg-card rounded-2xl p-5 border border-border shadow-sm space-y-4">
+                    <p className="font-body text-sm font-semibold text-foreground">8. Mascotas</p>
+                    <PillSelector label="¿Cuál es tu relación con las mascotas? *" options={MASCOTAS} value={form.mascotas} onChange={(v) => update("mascotas", v)} />
+                  </div>
+
+                  {/* Bloque 9: Condiciones (F1) */}
+                  <div className="bg-card rounded-2xl p-5 border border-border shadow-sm space-y-5">
+                    <div>
+                      <p className="font-body text-sm font-semibold text-foreground">9. Lo que es imprescindible para ti</p>
+                      <p className="font-body text-xs text-muted-foreground mt-1">
+                        Lo <strong>imprescindible</strong> lo cumplirá siempre la persona que te presentemos. Lo <strong>preferible</strong> lo tendremos en cuenta, pero sin cerrar puertas. Marca como imprescindible solo lo que de verdad no aceptarías.
+                      </p>
+                    </div>
+                    {CLAVES_CUESTIONARIO.map((clave) => (
+                      <CondicionSelector
+                        key={clave}
+                        clave={clave}
+                        valor={form.condiciones[clave]}
+                        onChange={(c) => update("condiciones", { ...form.condiciones, [clave]: c })}
+                      />
+                    ))}
                   </div>
                 </div>
                 <NextButton onClick={handleNext} />
@@ -1044,6 +1078,36 @@ const PillSelector = ({ label, options, value, onChange }: { label: string; opti
     </div>
   </div>
 );
+
+/** F1 · Importancia de una condición y, si cuenta, qué acepta en su pareja. */
+const CondicionSelector = ({ clave, valor, onChange }: {
+  clave: ClaveCondicion;
+  valor: Condiciones[ClaveCondicion];
+  onChange: (c: { importancia: Importancia; acepta: string[] }) => void;
+}) => {
+  const pregunta = PREGUNTAS_CONDICION.find((p) => p.clave === clave)!;
+  const importancia = valor?.importancia;
+  const acepta = valor?.acepta ?? [];
+  const etiquetaImportancia = IMPORTANCIAS.find((i) => i.valor === importancia)?.etiqueta ?? "";
+  return (
+    <div className="space-y-3 border-t border-border pt-4 first:border-t-0 first:pt-0">
+      <PillSelector
+        label={`${pregunta.etiqueta}: ¿cuánto te importa? *`}
+        options={IMPORTANCIAS.map((i) => i.etiqueta)}
+        value={etiquetaImportancia}
+        onChange={(v) => onChange({ importancia: IMPORTANCIAS.find((i) => i.etiqueta === v)!.valor, acepta })}
+      />
+      {importancia && importancia !== "igual" && (
+        <MultiPillSelector
+          label={pregunta.pregunta}
+          options={pregunta.opciones}
+          selected={acepta}
+          onToggle={(op) => onChange({ importancia, acepta: acepta.includes(op) ? acepta.filter((x) => x !== op) : [...acepta, op] })}
+        />
+      )}
+    </div>
+  );
+};
 
 const MultiPillSelector = ({ label, options, selected, onToggle, max }: { label: string; options: string[]; selected: string[]; onToggle: (v: string) => void; max?: number }) => (
   <div>

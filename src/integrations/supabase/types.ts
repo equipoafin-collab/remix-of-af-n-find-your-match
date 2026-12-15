@@ -777,6 +777,8 @@ export type Database = {
           revisado: boolean
           sentirse_querido: string[] | null
           sesiones_contratadas: number
+          condiciones: Json
+          mascotas: string | null
           tabaco: string
           tatuajes_pareja: string | null
           telefono: string | null
@@ -842,6 +844,8 @@ export type Database = {
           revisado?: boolean
           sentirse_querido?: string[] | null
           sesiones_contratadas?: number
+          condiciones?: Json
+          mascotas?: string | null
           tabaco: string
           tatuajes_pareja?: string | null
           telefono?: string | null
@@ -906,6 +910,8 @@ export type Database = {
           revisado?: boolean
           sentirse_querido?: string[] | null
           sesiones_contratadas?: number
+          condiciones?: Json
+          mascotas?: string | null
           tabaco?: string
           tatuajes_pareja?: string | null
           telefono?: string | null
@@ -1318,6 +1324,8 @@ export type Database = {
           sesiones_pendientes: number | null
           sesiones_realizadas: number | null
           sugerencias_pendientes: number | null
+          condiciones: Json | null
+          mascotas: string | null
           tabaco: string | null
           tareas_pendientes: number | null
           tatuajes_pareja: string | null

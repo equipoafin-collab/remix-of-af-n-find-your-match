@@ -65,7 +65,7 @@ describe("filaSugerencia", () => {
       score_reglas: m.score,
       score_ia: null,
       estado: "pendiente",
-      version_algoritmo: "v3",
+      version_algoritmo: VERSION_ALGORITMO,
       calculado_at: "2026-10-07T10:00:00Z",
     });
     expect(fila.motivos).toEqual(m.highlights);

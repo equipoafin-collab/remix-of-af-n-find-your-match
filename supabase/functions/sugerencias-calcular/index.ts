@@ -4,7 +4,7 @@ import { exigirAdmin } from "../_shared/auth.ts";
 import { leerConfiguracion } from "../_shared/configuracion.ts";
 import { construirContextoCliente } from "../_shared/contextoCliente.ts";
 import { pedirJSON } from "../_shared/ia.ts";
-import { COLUMNAS_MATCHING, findMatchesFor, VERSION_ALGORITMO, type Pesos, type PerfilForMatching } from "../_shared/profileMatching.ts";
+import { COLUMNAS_MATCHING, efectoCondiciones, findMatchesFor, VERSION_ALGORITMO, type Pesos, type PerfilForMatching } from "../_shared/profileMatching.ts";
 import { combinarConIA, promptReranking, SYSTEM_RERANKING, validarReranking } from "../_shared/reranking.ts";
 import {
   candidatosDecididos, filaSugerencia, planificarSugerencias, soloReglas, type SugerenciaCalculada, type SugerenciaExistente,
@@ -73,6 +73,25 @@ serve(async (req) => {
       excluirIds: [...candidatosDecididos(existentes as SugerenciaExistente[]), ...conMatch],
     });
 
+    // F1.5: si sus condiciones imprescindibles dejan muy pocos candidatos, aviso a la psicóloga (y se resuelve solo si deja de pasar).
+    const efecto = efectoCondiciones(cliente, perfiles);
+    const claveAviso = `pocos_candidatos:${perfil_id}`;
+    if (efecto.aviso) {
+      const mensaje = `Las condiciones imprescindibles de ${cliente.nombre_completo} dejan solo ${efecto.con} candidato(s) posibles (sin ellas serían ${efecto.sin}). Conviene revisarlas con la persona.`;
+      const { error } = await supabase.from("alertas").upsert(
+        { perfil_id, tipo: "otra", severidad: "aviso", clave_unica: claveAviso, mensaje },
+        { onConflict: "clave_unica", ignoreDuplicates: true },
+      );
+      if (error) throw error;
+      // Si ya existía y se había resuelto, vuelve a abrirse con las cifras de ahora (una abierta o vista se deja como está).
+      const { error: reabrir } = await supabase.from("alertas").update({ estado: "abierta", mensaje })
+        .eq("clave_unica", claveAviso).eq("estado", "resuelta");
+      if (reabrir) throw reabrir;
+    } else {
+      const { error } = await supabase.from("alertas").update({ estado: "resuelta" }).eq("clave_unica", claveAviso).neq("estado", "resuelta");
+      if (error) throw error;
+    }
+
     let calculadas: SugerenciaCalculada[] = reglas.map(soloReglas);
     let ia = false;
     if (reglas.length) {
@@ -115,7 +134,7 @@ serve(async (req) => {
       if (error) throw error;
     }
 
-    return json({ recalculado: true, ia, pendientes: top.length, nuevas: plan.nuevas.length, caducadas: plan.caducar.length });
+    return json({ recalculado: true, ia, candidatos_posibles: efecto.con, pendientes: top.length, nuevas: plan.nuevas.length, caducadas: plan.caducar.length });
   } catch (e) {
     console.error("sugerencias-calcular error:", e instanceof Error ? e.message : e);
     return json({ error: e instanceof Error ? e.message : "Error desconocido" }, 500);
