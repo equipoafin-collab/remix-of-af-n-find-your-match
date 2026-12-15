@@ -105,4 +105,4 @@ F1 → F2 → F4 → F3. Y en paralelo, F5 (son tareas de la jefa y la asesoría
 | 15/12/2026 | F2.2 hecha: quien ya hizo el test DISC no repite esas preguntas y su ficha toma el estilo de ese test. |
 | 15/12/2026 | F2.3 hecha: el cuestionario empieza preguntando si ya le han explicado Afín; si no, lo explica en corto y ofrece la sesión gratuita. F2 completa. Migración de F2.2 aplicada en producción. |
 | 15/12/2026 | F1.6 hecha: el cliente cambia sus condiciones de pareja desde Mi perfil. Migración aplicada en producción. |
-| 15/12/2026 | D2 y D5 decididas. F3.1 y F4.1 confirmadas; F3.2 hecha: los dos acuerdan la cita desde su área. Falta aplicar su migración. F3.3 y F4.2 esperan al envío de emails (T12.0, T12.1). |
+| 15/12/2026 | D2 y D5 decididas. F3.1 y F4.1 confirmadas; F3.2 hecha: los dos acuerdan la cita desde su área. Migración aplicada en producción. F3.3 y F4.2 esperan al envío de emails (T12.0, T12.1). |
