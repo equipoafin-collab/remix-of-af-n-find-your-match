@@ -732,6 +732,7 @@ export type Database = {
           aprendizaje_ultima_relacion: string
           busca_genero: string | null
           ciudad: string
+          condiciones: NonNullable<Json>
           conflicto: string[] | null
           consentimiento_at: string | null
           consentimiento_version: string | null
@@ -761,6 +762,7 @@ export type Database = {
           importa_politica: boolean | null
           importa_religion: boolean | null
           importa_vestir: boolean | null
+          mascotas: string | null
           mostrar_en_propuestas: boolean
           mostrar_en_propuestas_at: string | null
           necesidad_independencia: number
@@ -777,8 +779,6 @@ export type Database = {
           revisado: boolean
           sentirse_querido: string[] | null
           sesiones_contratadas: number
-          condiciones: Json
-          mascotas: string | null
           tabaco: string
           tatuajes_pareja: string | null
           telefono: string | null
@@ -799,6 +799,7 @@ export type Database = {
           aprendizaje_ultima_relacion: string
           busca_genero?: string | null
           ciudad: string
+          condiciones?: NonNullable<Json>
           conflicto?: string[] | null
           consentimiento_at?: string | null
           consentimiento_version?: string | null
@@ -828,6 +829,7 @@ export type Database = {
           importa_politica?: boolean | null
           importa_religion?: boolean | null
           importa_vestir?: boolean | null
+          mascotas?: string | null
           mostrar_en_propuestas?: boolean
           mostrar_en_propuestas_at?: string | null
           necesidad_independencia: number
@@ -844,8 +846,6 @@ export type Database = {
           revisado?: boolean
           sentirse_querido?: string[] | null
           sesiones_contratadas?: number
-          condiciones?: Json
-          mascotas?: string | null
           tabaco: string
           tatuajes_pareja?: string | null
           telefono?: string | null
@@ -865,6 +865,7 @@ export type Database = {
           aprendizaje_ultima_relacion?: string
           busca_genero?: string | null
           ciudad?: string
+          condiciones?: NonNullable<Json>
           conflicto?: string[] | null
           consentimiento_at?: string | null
           consentimiento_version?: string | null
@@ -894,6 +895,7 @@ export type Database = {
           importa_politica?: boolean | null
           importa_religion?: boolean | null
           importa_vestir?: boolean | null
+          mascotas?: string | null
           mostrar_en_propuestas?: boolean
           mostrar_en_propuestas_at?: string | null
           necesidad_independencia?: number
@@ -910,8 +912,6 @@ export type Database = {
           revisado?: boolean
           sentirse_querido?: string[] | null
           sesiones_contratadas?: number
-          condiciones?: Json
-          mascotas?: string | null
           tabaco?: string
           tatuajes_pareja?: string | null
           telefono?: string | null
@@ -958,6 +958,7 @@ export type Database = {
             aprendizaje_ultima_relacion: string
             busca_genero: string | null
             ciudad: string
+            condiciones: NonNullable<Json>
             conflicto: string[] | null
             consentimiento_at: string | null
             consentimiento_version: string | null
@@ -987,6 +988,7 @@ export type Database = {
             importa_politica: boolean | null
             importa_religion: boolean | null
             importa_vestir: boolean | null
+            mascotas: string | null
             mostrar_en_propuestas: boolean
             mostrar_en_propuestas_at: string | null
             necesidad_independencia: number
@@ -1274,6 +1276,7 @@ export type Database = {
           busca_genero: string | null
           ciudad: string | null
           con_area: boolean | null
+          condiciones: Json | null
           conflicto: string[] | null
           consentimiento_at: string | null
           consentimiento_version: string | null
@@ -1303,6 +1306,7 @@ export type Database = {
           importa_politica: boolean | null
           importa_religion: boolean | null
           importa_vestir: boolean | null
+          mascotas: string | null
           matches_abiertos: number | null
           mostrar_en_propuestas: boolean | null
           mostrar_en_propuestas_at: string | null
@@ -1324,8 +1328,6 @@ export type Database = {
           sesiones_pendientes: number | null
           sesiones_realizadas: number | null
           sugerencias_pendientes: number | null
-          condiciones: Json | null
-          mascotas: string | null
           tabaco: string | null
           tareas_pendientes: number | null
           tatuajes_pareja: string | null
@@ -1497,6 +1499,7 @@ export type Database = {
           aprendizaje_ultima_relacion: string
           busca_genero: string | null
           ciudad: string
+          condiciones: NonNullable<Json>
           conflicto: string[] | null
           consentimiento_at: string | null
           consentimiento_version: string | null
@@ -1526,6 +1529,7 @@ export type Database = {
           importa_politica: boolean | null
           importa_religion: boolean | null
           importa_vestir: boolean | null
+          mascotas: string | null
           mostrar_en_propuestas: boolean
           mostrar_en_propuestas_at: string | null
           necesidad_independencia: number
