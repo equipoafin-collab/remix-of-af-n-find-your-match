@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avisoNuevoMatch, embudoMatches, nuevoMatchManual } from "@/lib/matches";
+import { avisoNuevoMatch, avisoPersona, embudoMatches, nuevoMatchManual } from "@/lib/matches";
 import type { MatchEstado } from "@/types/admin";
 
 describe("embudoMatches", () => {
@@ -39,5 +39,18 @@ describe("avisoNuevoMatch", () => {
     expect(aviso).toContain("y ya tenéis una cita");
     expect(aviso).toContain("https://afin.app/mi-area/matches");
     expect(avisoNuevoMatch("Lucía", "x", false)).not.toContain("cita");
+  });
+});
+
+describe("avisoPersona", () => {
+  it("avisa si está de baja, finalizada o en pausa, tenga área o no", () => {
+    expect(avisoPersona({ estado_cliente: "baja", con_area: false })).toContain("está de baja");
+    expect(avisoPersona({ estado_cliente: "finalizado", con_area: false })).toContain("ha finalizado");
+    expect(avisoPersona({ estado_cliente: "pausado", con_area: true })).toContain("está en pausa");
+  });
+
+  it("si está activa, solo avisa cuando no tiene área", () => {
+    expect(avisoPersona({ estado_cliente: "activo", con_area: true })).toBeNull();
+    expect(avisoPersona({ estado_cliente: "activo", con_area: false })).toContain("no tiene área");
   });
 });

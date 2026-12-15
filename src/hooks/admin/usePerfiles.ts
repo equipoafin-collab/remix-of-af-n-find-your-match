@@ -57,8 +57,9 @@ export function useCambiarEstado() {
       });
       if (error) throw error;
     },
-    // La función deja también una nota automática.
+    // La función deja también una nota automática y, en una baja, cierra matches (F6.1).
     onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["matches"] }),
       queryClient.invalidateQueries({ queryKey: ["perfiles"] }),
       queryClient.invalidateQueries({ queryKey: ["notas"] }),
       queryClient.invalidateQueries({ queryKey: ["alertas"] }),

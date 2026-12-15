@@ -58,7 +58,9 @@ const Informe = ({ informe }: { informe: NonNullable<MiMatch["informe"]> }) => {
 
 const TarjetaMatch = ({ match }: { match: MiMatch }) => {
   const { otra } = match;
-  const citaProxima = match.estado === "cita_agendada" && match.fecha_cita && new Date(match.fecha_cita) > new Date();
+  const citaFutura = !!match.fecha_cita && new Date(match.fecha_cita) > new Date();
+  const citaProxima = match.estado === "cita_agendada" && citaFutura;
+  const citaCancelada = match.estado === "cerrado" && citaFutura; // como en el calendario (mis_citas)
   return (
     <article className={`${tarjeta} p-5 space-y-4`}>
       <header className="flex items-center gap-4">
@@ -95,7 +97,8 @@ const TarjetaMatch = ({ match }: { match: MiMatch }) => {
         <div className="flex items-center gap-3 rounded-xl border border-gold/60 px-4 py-3">
           <MapPin className="w-5 h-5 text-gold-texto shrink-0" aria-hidden="true" />
           <div className="flex-1 min-w-0">
-            <p className="font-body text-sm font-semibold text-foreground first-letter:uppercase">{cuandoCita(match.fecha_cita)}</p>
+            {citaCancelada && <p className="font-body text-sm font-semibold text-rose-700">Cita cancelada</p>}
+            <p className={`font-body text-sm font-semibold first-letter:uppercase ${citaCancelada ? "text-muted-foreground line-through" : "text-foreground"}`}>{cuandoCita(match.fecha_cita)}</p>
             {match.lugar && <p className="font-body text-sm text-muted-foreground">{match.lugar}</p>}
           </div>
           {citaProxima && (

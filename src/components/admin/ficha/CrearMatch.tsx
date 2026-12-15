@@ -6,12 +6,11 @@ import BuscadorPerfil from "@/components/admin/BuscadorPerfil";
 import CompartirEnlace from "@/components/admin/CompartirEnlace";
 import { useCrearMatch } from "@/hooks/admin/useMatches";
 import { usePerfil } from "@/hooks/admin/usePerfiles";
-import { avisoNuevoMatch, limpiarMotivos, MAX_MOTIVOS_CLIENTE, nuevoMatchManual } from "@/lib/matches";
+import { avisoNuevoMatch, avisoPersona, limpiarMotivos, MAX_MOTIVOS_CLIENTE, nuevoMatchManual } from "@/lib/matches";
 import type { Cliente } from "@/types/admin";
 
 const campo = "mt-1 w-full px-3 py-2 rounded-lg border border-border bg-background font-body text-sm";
 const etiqueta = "font-body text-xs text-muted-foreground uppercase tracking-wider";
-const sinArea = "aún no tiene área (le falta el plan pagado): lo verá cuando lo tenga.";
 
 type Creado = { otro: Cliente; conCita: boolean };
 
@@ -52,8 +51,10 @@ const Formulario = ({ cliente, alCrear }: { cliente: Cliente; alCrear: (creado: 
             />
           )}
         </div>
-        {[cliente, otro].filter((p): p is Cliente => !!p && !p.con_area).map((p) => (
-          <p key={p.id} className="mt-1 font-body text-xs text-amber-700">{p.nombre_completo} {sinArea}</p>
+        {[cliente, otro].filter((p): p is Cliente => !!p && !!avisoPersona(p)).map((p) => (
+          <p key={p.id} role="status" className={`mt-1 font-body text-xs ${p.estado_cliente === "baja" ? "text-rose-700 font-semibold" : "text-amber-700"}`}>
+            {p.nombre_completo} {avisoPersona(p)}
+          </p>
         ))}
       </div>
 
@@ -118,7 +119,7 @@ const Avisos = ({ personas, conCita, cerrar }: { personas: Cliente[]; conCita: b
               cuerpo={avisoNuevoMatch(p.nombre_completo, enlace, conCita)}
             />
           ) : (
-            <p className="font-body text-xs text-amber-700">Sin aviso: {sinArea}</p>
+            <p className="font-body text-xs text-amber-700">Sin aviso: {avisoPersona(p)}</p>
           )}
         </div>
       ))}

@@ -1,5 +1,5 @@
 import type { TablesInsert } from "@/integrations/supabase/types";
-import type { MatchEstado } from "@/types/admin";
+import type { Cliente, MatchEstado } from "@/types/admin";
 
 // En el orden del flujo (sección 3.1). El informe es opcional: con plan Esencial se pasa de propuesto a la cita.
 export const ESTADO_MATCH: Record<MatchEstado, { label: string; color: string }> = {
@@ -49,6 +49,16 @@ export function nuevoMatchManual(m: { perfilA: string; perfilB: string; motivos:
     presentado_at: ahora.toISOString(),
     ...(m.fechaCita && { estado: "cita_agendada" as const, fecha_cita: m.fechaCita, lugar: m.lugar.trim() || null }),
   };
+}
+
+/** F6.1 · Lo que conviene saber de alguien antes de crearle un match a mano; null si no hay nada que avisar. */
+export function avisoPersona(p: Pick<Cliente, "estado_cliente" | "con_area">): string | null {
+  switch (p.estado_cliente) {
+    case "baja": return "está de baja. No le presentes a nadie mientras no vuelva.";
+    case "finalizado": return "ha finalizado (terminó su plan o encontró pareja). Confirma antes que quiere conocer a alguien.";
+    case "pausado": return "está en pausa. Confirma antes que quiere conocer a alguien.";
+    default: return p.con_area ? null : "aún no tiene área (le falta el plan pagado): lo verá cuando lo tenga.";
+  }
 }
 
 /** ISO → valor de <input type="datetime-local"> en hora local. */
