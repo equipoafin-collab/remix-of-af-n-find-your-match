@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Cita, MiArea, MiMatch, TipoSolicitud } from "@/lib/areaCliente";
-import type { MiPerfil, Preferencias } from "@/lib/cuestionario";
+import type { MiPerfil, MisCondiciones, Preferencias } from "@/lib/cuestionario";
 import type { MiRonda } from "@/lib/propuestas";
 import { extensionFoto } from "../../../supabase/functions/_shared/acceso";
 import { llamarFuncion } from "./accesoCliente";
@@ -71,11 +71,11 @@ export function useMiPerfil(userId: string | undefined) {
   });
 }
 
-/** T16.2 · Guarda sus preferencias (actualizar_mi_perfil valida todo). Devuelve lo que cambió. */
+/** T16.2 · Guarda sus preferencias o sus condiciones de pareja (actualizar_mi_perfil valida todo). Devuelve lo que cambió. */
 export function useActualizarMiPerfil() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (cambios: Preferencias) => {
+    mutationFn: async (cambios: Preferencias | MisCondiciones) => {
       const { data, error } = await supabase.rpc("actualizar_mi_perfil", { _cambios: cambios });
       if (error) throw error;
       return data;

@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import DiscResultados from "@/components/DiscResultados";
 import { useOutletContext } from "react-router-dom";
 import { Camera, ChevronDown, Loader2, Pencil } from "lucide-react";
 import { calculateDisc } from "@/components/DiscSurvey";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { rotuloClaro } from "@/components/cliente/estilos";
+import EditarCondiciones from "@/components/cliente/EditarCondiciones";
 import EditarPreferencias from "@/components/cliente/EditarPreferencias";
 import Solicitudes from "@/components/cliente/Solicitudes";
 import { toast } from "@/hooks/use-toast";
 import { useCambiarFoto, useMiPerfil } from "@/hooks/cliente/useMiArea";
 import { fechaLarga, type ContextoArea, type MiAreaAbierta } from "@/lib/areaCliente";
+import { CLAVES_CUESTIONARIO, IMPORTANCIAS, etiquetaCondicion, normalizarCondiciones, type Condicion } from "@/lib/condiciones";
 import { respondidos, SECCIONES_PERFIL, type MiPerfil } from "@/lib/cuestionario";
 import { DISC_META, resumenDisc } from "@/lib/disc";
 import { generateDiscPdf } from "@/lib/generateDiscPdf";
@@ -57,6 +59,32 @@ const Disc = ({ perfil }: { perfil: MiPerfil }) => {
   );
 };
 
+/** Respuestas que puede cambiar desde aquí, con "Editar"; `children` es su formulario. */
+const TarjetaEditable = ({ titulo, filas, editar, children }: {
+  titulo: string;
+  filas: (string | number | null | undefined)[][];
+  editar: () => void;
+  children: ReactNode;
+}) => (
+  <section className={`${tarjeta} p-5 space-y-3`}>
+    <div className="flex items-center justify-between gap-3">
+      <p className="font-display text-lg font-bold text-foreground">{titulo}</p>
+      <button onClick={editar} aria-label={`Editar: ${titulo}`} className="inline-flex items-center gap-1 font-body text-sm font-semibold text-gold-texto hover:underline">
+        <Pencil className="w-3.5 h-3.5" /> Editar
+      </button>
+    </div>
+    <dl className="space-y-2">
+      {filas.map(([etiqueta, valor]) => (
+        <div key={etiqueta}>
+          <dt className="font-body text-xs text-muted-foreground">{etiqueta}</dt>
+          <dd className="font-body text-sm text-foreground line-clamp-2">{valor || "Sin indicar"}</dd>
+        </div>
+      ))}
+    </dl>
+    {children}
+  </section>
+);
+
 /** T16.2 · Lo que puede cambiar él mismo, con "Editar". */
 const Preferencias = ({ perfil }: { perfil: MiPerfil }) => {
   const [abierto, setAbierto] = useState(false);
@@ -67,23 +95,30 @@ const Preferencias = ({ perfil }: { perfil: MiPerfil }) => {
     ["Tus aficiones", perfil.hobbies],
   ];
   return (
-    <section className={`${tarjeta} p-5 space-y-3`}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-lg font-bold text-foreground">Tus preferencias</p>
-        <button onClick={() => setAbierto(true)} className="inline-flex items-center gap-1 font-body text-sm font-semibold text-gold-texto hover:underline">
-          <Pencil className="w-3.5 h-3.5" /> Editar
-        </button>
-      </div>
-      <dl className="space-y-2">
-        {filas.map(([etiqueta, valor]) => (
-          <div key={etiqueta}>
-            <dt className="font-body text-xs text-muted-foreground">{etiqueta}</dt>
-            <dd className="font-body text-sm text-foreground line-clamp-2">{valor || "Sin indicar"}</dd>
-          </div>
-        ))}
-      </dl>
+    <TarjetaEditable titulo="Tus preferencias" filas={filas} editar={() => setAbierto(true)}>
       <EditarPreferencias perfil={perfil} abierto={abierto} cambiarAbierto={setAbierto} />
-    </section>
+    </TarjetaEditable>
+  );
+};
+
+const textoCondicion = (c: Condicion | undefined) => {
+  if (!c) return null;
+  const importancia = IMPORTANCIAS.find((i) => i.valor === c.importancia)!.etiqueta;
+  return c.importancia === "igual" ? importancia : `${importancia}: ${c.acepta.join(", ")}`;
+};
+
+/** F1 · Sus condiciones de pareja, con "Editar". */
+const CondicionesPareja = ({ perfil }: { perfil: MiPerfil }) => {
+  const [abierto, setAbierto] = useState(false);
+  const condiciones = normalizarCondiciones(perfil.condiciones);
+  return (
+    <TarjetaEditable
+      titulo="Lo imprescindible para ti"
+      filas={CLAVES_CUESTIONARIO.map((c) => [`${etiquetaCondicion(c)} en tu pareja`, textoCondicion(condiciones[c])])}
+      editar={() => setAbierto(true)}
+    >
+      <EditarCondiciones perfil={perfil} abierto={abierto} cambiarAbierto={setAbierto} />
+    </TarjetaEditable>
   );
 };
 
@@ -149,6 +184,7 @@ const PerfilCliente = () => {
 
       <Plan area={area} />
       <Preferencias perfil={p} />
+      <CondicionesPareja perfil={p} />
       <Disc perfil={p} />
 
       {SECCIONES_PERFIL.map((s) => {

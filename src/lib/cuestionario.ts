@@ -1,10 +1,11 @@
 // T16.1 · Las respuestas del cuestionario (/perfil) tal como las ve el cliente en su área: por los pasos del
 // cuestionario y con sus mismas preguntas. Solo lo que devuelve mi_perfil(): nada del CRM.
 import type { Perfil } from "@/types/admin";
+import { CLAVES_CUESTIONARIO, errorCondiciones, MASCOTAS, normalizarCondiciones, type Condiciones } from "./condiciones";
 import type { DiscType } from "./disc";
 import { MAX_VALORES, PROVINCIAS, VALORES_IMPORTANTES } from "./preguntasClave";
 
-/** Columnas de perfiles que devuelve mi_perfil(): las mismas que su lista en la migración T16.1 (lo comprueba un test). */
+/** Columnas de perfiles que devuelve mi_perfil(): las mismas que su lista en la última migración que la define (lo comprueba un test). */
 export const CAMPOS_MI_PERFIL = [
   "nombre_completo", "email", "telefono", "edad", "ciudad", "zona", "acepta_otras_zonas", "estatura", "peso", "genero",
   "foto_url", "tipo_relacion", "busca_genero", "hijos", "tabaco", "edad_min_busca", "edad_max_busca", "importa_vestir",
@@ -12,7 +13,7 @@ export const CAMPOS_MI_PERFIL = [
   "religion", "importa_religion", "religion_pareja", "ideologia", "alcohol", "desea_casarse", "valores_importantes",
   "deseo_familia", "ambicion_profesional", "nivel_social", "estilo_vida_activo", "necesidad_independencia", "conflicto",
   "sentirse_querido", "relacion_sana", "fin_de_semana", "hobbies", "aprendizaje_ultima_relacion", "vida_en_10_anios",
-  "disc_respuestas",
+  "disc_respuestas", "mascotas", "condiciones",
 ] as const satisfies readonly (keyof Perfil)[];
 
 /** Lo que devuelve mi_perfil(). */
@@ -73,6 +74,7 @@ export const SECCIONES_PERFIL: { titulo: string; campos: Campo[] }[] = [
       { etiqueta: "¿Qué religión prefieres en tu pareja?", valor: (p) => p.religion_pareja },
       { etiqueta: "¿Cuál es tu relación con el alcohol?", valor: (p) => p.alcohol },
       { etiqueta: "¿Deseas casarte?", valor: (p) => p.desea_casarse },
+      { etiqueta: "¿Cuál es tu relación con las mascotas?", valor: (p) => p.mascotas },
     ],
   },
   {
@@ -130,4 +132,24 @@ export function errorPreferencias(p: Preferencias): string | null {
   }
   if (!p.hobbies?.trim() || p.hobbies.trim().length > 1000) return "Cuéntanos tus aficiones (hasta 1.000 caracteres)";
   return null;
+}
+
+/** F1 · Lo otro que puede cambiar desde su área, en su propio formulario: también en la lista de actualizar_mi_perfil. */
+export const CAMPOS_CONDICIONES = ["mascotas", "condiciones"] as const;
+
+export type MisCondiciones = { mascotas: string | null; condiciones: Condiciones };
+
+/** Lo guardado, con "me da igual" en lo que no haya respondido (fichas anteriores a F1): así el matching no cambia hasta que elija. */
+export function misCondiciones(p: Pick<MiPerfil, (typeof CAMPOS_CONDICIONES)[number]>): MisCondiciones {
+  const guardadas = normalizarCondiciones(p.condiciones);
+  return {
+    mascotas: p.mascotas,
+    condiciones: Object.fromEntries(CLAVES_CUESTIONARIO.map((c) => [c, guardadas[c] ?? { importancia: "igual", acepta: [] }])),
+  };
+}
+
+/** El primer problema de sus condiciones, con las mismas reglas que actualizar_mi_perfil; null si valen. */
+export function errorMisCondiciones(m: MisCondiciones): string | null {
+  if (!m.mascotas || !MASCOTAS.includes(m.mascotas)) return "Indica tu relación con las mascotas";
+  return errorCondiciones(m.condiciones);
 }

@@ -46,8 +46,11 @@
 - [x] **F1.3** Matching: "imprescindible" pasa a filtro duro en los dos sentidos (lo que yo exijo y lo que el otro exige de mí). "Preferible" suma puntos. "Me da igual" no cuenta. Se cambia `supabase/functions/_shared/profileMatching.ts` y su copia/tests en `src/lib`.
 - [x] **F1.4** Tests de cruces ("no fumador imprescindible" frente a fumador, y a la inversa).
 - [x] **F1.5** Aviso a la psicóloga si las condiciones de una persona dejan muy pocos candidatos.
+- [x] **F1.6** El cliente ve y cambia sus condiciones y su respuesta sobre mascotas desde Mi perfil (pendiente que dejó F1).
 - Aceptación: quien marca "no fumador" imprescindible nunca recibe un fumador como sugerencia ni en una ronda.
 > Nota de implementación (15/12/2026): migración `20261215140000_f1_condiciones_obligatorias.sql` (`perfiles.condiciones` jsonb y `perfiles.mascotas`, y `v_clientes` recreada). Reglas en `supabase/functions/_shared/condiciones.ts`. El cuestionario pregunta tabaco, alcohol, hijos y mascotas en el bloque nuevo; religión y política conservan su pregunta "¿te importa?", que ya actuaba como imprescindible (el motor también admite `religion` y `politica` en `condiciones`). Sin dato del otro (perfiles antiguos sin mascotas) no se excluye y se avisa en los riesgos. Alerta "pocos candidatos" si quedan menos de 5 y son las condiciones las que recortan; se resuelve sola. Algoritmo `v3.1`. Comprobado: typecheck, lint, build y 215 tests en verde (19 nuevos) sobre `origin/main` del 15/12. Pendiente: push y PR, aplicar la migración en Lovable, ver el bloque en la vista previa y que los clientes puedan editar sus condiciones desde Mi perfil.
+>
+> F1.6 (15/12/2026): migración `20261215160000_f1_condiciones_mi_perfil.sql` (`mi_perfil()` y `actualizar_mi_perfil()` con `mascotas` y `condiciones`; la BD valida claves y opciones). Tarjeta "Lo imprescindible para ti" con su formulario (`EditarCondiciones.tsx`). En fichas sin condiciones el formulario empieza en "me da igual". Religión y política no se cambian aquí: siguen con su pregunta de siempre, a través de la psicóloga.
 
 ### F2 · DISC y test largo con dos caminos (M) — hecha
 
@@ -100,3 +103,4 @@ F1 → F2 → F4 → F3. Y en paralelo, F5 (son tareas de la jefa y la asesoría
 | 15/12/2026 | F2.1 hecha: historial DISC en la ficha, con aviso si los resultados no coinciden. |
 | 15/12/2026 | F2.2 hecha: quien ya hizo el test DISC no repite esas preguntas y su ficha toma el estilo de ese test. |
 | 15/12/2026 | F2.3 hecha: el cuestionario empieza preguntando si ya le han explicado Afín; si no, lo explica en corto y ofrece la sesión gratuita. F2 completa. Migración de F2.2 aplicada en producción. |
+| 15/12/2026 | F1.6 hecha: el cliente cambia sus condiciones de pareja desde Mi perfil. Migración aplicada en producción. |
