@@ -103,4 +103,4 @@ F1 → F2 → F4 → F3. Y en paralelo, F5 (son tareas de la jefa y la asesoría
 | 15/12/2026 | F2.1 hecha: historial DISC en la ficha, con aviso si los resultados no coinciden. |
 | 15/12/2026 | F2.2 hecha: quien ya hizo el test DISC no repite esas preguntas y su ficha toma el estilo de ese test. |
 | 15/12/2026 | F2.3 hecha: el cuestionario empieza preguntando si ya le han explicado Afín; si no, lo explica en corto y ofrece la sesión gratuita. F2 completa. Migración de F2.2 aplicada en producción. |
-| 15/12/2026 | F1.6 hecha: el cliente cambia sus condiciones de pareja desde Mi perfil. Falta aplicar su migración. |
+| 15/12/2026 | F1.6 hecha: el cliente cambia sus condiciones de pareja desde Mi perfil. Migración aplicada en producción. |
