@@ -22,8 +22,8 @@
 | # | Petición | Estado |
 |---|---|---|
 | 1 | Condiciones obligatorias ("ni de coña un fumador") | **Hecho en F1.** |
-| 2 | Test largo con dos caminos (explicado / no explicado) | Por hacer (F2.3). |
-| 3 | Preguntar en el test si ya hizo el DISC | Por hacer (F2.1, F2.2). |
+| 2 | Test largo con dos caminos (explicado / no explicado) | **Hecho en F2.3.** |
+| 3 | Preguntar en el test si ya hizo el DISC | **Hecho en F2.1 y F2.2.** |
 | 4 | Calendario común cuando dos personas hacen match | Por hacer (F3). Hoy cada match tiene fecha y lugar apuntados y aparece en el calendario de cada cliente, pero nadie elige hora con la otra persona. |
 | 5 | Recordatorios y valoración automática por email | Falta el envío de emails (Fase 12 del plan del backoffice). |
 
@@ -49,7 +49,7 @@
 - Aceptación: quien marca "no fumador" imprescindible nunca recibe un fumador como sugerencia ni en una ronda.
 > Nota de implementación (15/12/2026): migración `20261215140000_f1_condiciones_obligatorias.sql` (`perfiles.condiciones` jsonb y `perfiles.mascotas`, y `v_clientes` recreada). Reglas en `supabase/functions/_shared/condiciones.ts`. El cuestionario pregunta tabaco, alcohol, hijos y mascotas en el bloque nuevo; religión y política conservan su pregunta "¿te importa?", que ya actuaba como imprescindible (el motor también admite `religion` y `politica` en `condiciones`). Sin dato del otro (perfiles antiguos sin mascotas) no se excluye y se avisa en los riesgos. Alerta "pocos candidatos" si quedan menos de 5 y son las condiciones las que recortan; se resuelve sola. Algoritmo `v3.1`. Comprobado: typecheck, lint, build y 215 tests en verde (19 nuevos) sobre `origin/main` del 15/12. Pendiente: push y PR, aplicar la migración en Lovable, ver el bloque en la vista previa y que los clientes puedan editar sus condiciones desde Mi perfil.
 
-### F2 · DISC y test largo con dos caminos (M)
+### F2 · DISC y test largo con dos caminos (M) — hecha
 
 Estado de partida (comprobado el 15/12): cada test DISC de `/quiz` es una fila nueva de `disc_results` (no se sobrescribe). Desde T10.5 los triggers `enlazar_disc_con_fichas` y `enlazar_ficha_con_disc` enlazan la ficha con el test **más reciente** del mismo email (`perfiles.disc_result_id`). El cuestionario `/perfil` tiene además sus propias 8 preguntas DISC (pasos 7 y 8) que guardan `perfiles.disc_respuestas` y `perfiles.disc_perfil`, y el matching usa `disc_perfil` (si es NULL, asume "S"). Así que el "historial" ya existe en los datos: falta enseñarlo. D4 decidido: lo dice la propia persona al empezar.
 
@@ -60,10 +60,11 @@ Estado de partida (comprobado el 15/12): cada test DISC de `/quiz` es una fila n
   - Migración nueva: `perfiles.disc_previo boolean NOT NULL DEFAULT false`; `CREATE OR REPLACE` de los dos triggers de T10.5 para que, además de enlazar, rellenen `disc_perfil = coalesce(disc_perfil, primary_style)` (los dos guardan el estilo como una letra D/I/S/C); recrear `v_clientes` (definición de T19.2, como hace la migración de F1) y añadir `disc_previo` a `types.ts`.
   - En la ficha: "Dijo que ya había hecho el DISC" y aviso si no hay ningún test con su email (puso otro email).
   > Nota de implementación (15/12/2026): migración `20261215150000_f2_2_disc_previo.sql`, que hay que aplicar en Lovable **antes** de publicar (el cuestionario envía `disc_previo`). Los triggers solo copian el estilo si es D, I, S o C, porque el test llega anónimo y sin validar. La pregunta va justo debajo del email. Sin resultado DISC, la pantalla final enseña "¡Perfil enviado!" en lugar de la tarjeta, que era la única confirmación del envío. Hasta que haya un test con su email, el matching lo trata como "S" (sin cambios). Probada en Postgres local (dos veces, altas anónimas con RLS) y en el navegador con el envío interceptado.
-- [ ] **F2.3** Pantalla de entrada (paso 0): en vez de "Comenzar", la pregunta "¿Ya te han explicado cómo funciona Afín?".
+- [x] **F2.3** Pantalla de entrada (paso 0): en vez de "Comenzar", la pregunta "¿Ya te han explicado cómo funciona Afín?".
   - **Sí, empezar el cuestionario** → paso 1.
   - **No, todavía no** → sustituye el bloque por una explicación corta y el botón "Reservar mi sesión gratuita" (`RESERVA_DESCUBRIMIENTO` de `src/lib/enlaces.ts`, en otra pestaña) y un enlace "Volver". No se crea ficha: la reserva entra por el webhook de cal.com (alerta de reserva sin perfil).
   - El pago no bloquea el cuestionario: la ficha nace del cuestionario y desde ella la psicóloga genera el enlace de pago (T11).
+  > Nota de implementación (15/12/2026): `ExplicacionAfin` en `Perfil.tsx`. La explicación no dice cuánto dura la sesión gratuita: la web dice 20 minutos y hay que confirmar la duración de la cita de cal.com.
 - Aceptación: los dos caminos funcionan; quien ya hizo el DISC no lo repite y su ficha tiene estilo DISC; la ficha enseña todos los resultados y avisa si no coinciden.
 > Nota (15/12/2026): se empezó F2 fuera del repositorio y se paró a petición del usuario sin guardar nada. Hay que hacerla desde cero siguiendo esta descripción.
 
@@ -98,3 +99,4 @@ F1 → F2 → F4 → F3. Y en paralelo, F5 (son tareas de la jefa y la asesoría
 | 15/12/2026 | F2 detallada con lo comprobado en el código; copia del plan en `docs/` del repositorio para Claude Code. |
 | 15/12/2026 | F2.1 hecha: historial DISC en la ficha, con aviso si los resultados no coinciden. |
 | 15/12/2026 | F2.2 hecha: quien ya hizo el test DISC no repite esas preguntas y su ficha toma el estilo de ese test. |
+| 15/12/2026 | F2.3 hecha: el cuestionario empieza preguntando si ya le han explicado Afín; si no, lo explica en corto y ofrece la sesión gratuita. F2 completa. Migración de F2.2 aplicada en producción. |

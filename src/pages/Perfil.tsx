@@ -207,6 +207,7 @@ const pageVariants = {
 
 const Perfil = () => {
   const [step, setStep] = useState(0);
+  const [sinExplicar, setSinExplicar] = useState(false); // F2.3: en la entrada dijo que aún no le han explicado Afín
   const [direction, setDirection] = useState(1);
   const [form, setForm] = useState<FormData>(initialForm);
   const [fotoPreview, setFotoPreview] = useState("");
@@ -436,34 +437,45 @@ const Perfil = () => {
                     </p>
                   </div>
 
-                  <div className="bg-foreground rounded-2xl border border-border/60 p-5 text-left space-y-4 max-w-sm mx-auto">
-                    <p className="font-body text-sm text-background leading-relaxed">
-                      Sabemos que este cuestionario requiere un poquito de tu tiempo, <span className="font-semibold">¡pero vale totalmente la pena!</span>
-                    </p>
-                    <p className="font-body text-sm text-background leading-relaxed">
-                      Queremos acercarnos lo máximo posible a tu perfil ideal, y para eso necesitamos <span className="font-semibold">respuestas sinceras y dedicación</span>.
-                    </p>
-                    <p className="font-body text-sm text-background leading-relaxed font-semibold">
-                      Relájate, disfrútalo y recuerda: cada respuesta nos acerca más a la persona que buscas.
-                    </p>
-                    <p className="font-body text-sm text-background leading-relaxed font-bold mt-2">
-                      🙏 ¡Por favor, ten paciencia al responderlo!
-                    </p>
-                  </div>
-
-                  <div className="space-y-4">
-                    <button
-                      onClick={goNext}
-                      className="group inline-flex items-center gap-3 px-10 py-4 rounded-full bg-gradient-to-r from-gold-vivid to-gold text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      Comenzar <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
-                    </button>
-                    <div className="flex items-center justify-center gap-6 text-xs font-body text-muted-foreground">
-                      <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />5 min</span>
-                      <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />9 secciones</span>
-                      <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />Confidencial</span>
+                  {sinExplicar ? <ExplicacionAfin onVolver={() => setSinExplicar(false)} /> : <>
+                    <div className="bg-foreground rounded-2xl border border-border/60 p-5 text-left space-y-4 max-w-sm mx-auto">
+                      <p className="font-body text-sm text-background leading-relaxed">
+                        Sabemos que este cuestionario requiere un poquito de tu tiempo, <span className="font-semibold">¡pero vale totalmente la pena!</span>
+                      </p>
+                      <p className="font-body text-sm text-background leading-relaxed">
+                        Queremos acercarnos lo máximo posible a tu perfil ideal, y para eso necesitamos <span className="font-semibold">respuestas sinceras y dedicación</span>.
+                      </p>
+                      <p className="font-body text-sm text-background leading-relaxed font-semibold">
+                        Relájate, disfrútalo y recuerda: cada respuesta nos acerca más a la persona que buscas.
+                      </p>
+                      <p className="font-body text-sm text-background leading-relaxed font-bold mt-2">
+                        🙏 ¡Por favor, ten paciencia al responderlo!
+                      </p>
                     </div>
-                  </div>
+
+                    <div className="space-y-4">
+                      <p className="font-body text-base font-semibold text-foreground">¿Ya te han explicado cómo funciona Afín?</p>
+                      <div className="flex flex-col items-center gap-3">
+                        <button
+                          onClick={goNext}
+                          className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-gold-vivid to-gold text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                        >
+                          Sí, empezar el cuestionario <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                        </button>
+                        <button
+                          onClick={() => setSinExplicar(true)}
+                          className="px-8 py-3 rounded-full border border-border bg-card text-foreground font-body font-medium text-sm hover:bg-muted transition-colors"
+                        >
+                          No, todavía no
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-center gap-6 text-xs font-body text-muted-foreground">
+                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />5 min</span>
+                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />9 secciones</span>
+                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />Confidencial</span>
+                      </div>
+                    </div>
+                  </>}
                 </div>
               </StepWrapper>
             )}
@@ -1041,6 +1053,31 @@ const Perfil = () => {
 };
 
 // ——— Sub-components ———
+
+/** F2.3 · Para quien llega sin que le hayan explicado Afín: cómo funciona, en corto, y la reserva de la sesión gratuita. */
+const ExplicacionAfin = ({ onVolver }: { onVolver: () => void }) => (
+  <div className="space-y-6 max-w-sm mx-auto">
+    <div className="bg-card rounded-2xl border border-border p-5 text-left space-y-3">
+      <h2 className="font-display text-lg font-bold text-foreground">Así funciona Afín</h2>
+      <ol className="list-decimal pl-4 space-y-2 font-body text-sm text-muted-foreground leading-relaxed">
+        <li>Hablas con un especialista en una <strong className="text-foreground">sesión gratuita</strong>: te lo contamos todo y resolvemos tus dudas.</li>
+        <li>Rellenas este cuestionario y, si eliges un plan, empiezas las sesiones con tu psicóloga.</li>
+        <li>Te presentamos a personas compatibles contigo. Una persona del equipo revisa siempre cada propuesta.</li>
+      </ol>
+    </div>
+    <div className="flex flex-col items-center gap-4">
+      <a
+        href={RESERVA_DESCUBRIMIENTO}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center px-8 py-4 rounded-full bg-gradient-to-r from-gold-vivid to-gold text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+      >
+        Reservar mi sesión gratuita
+      </a>
+      <button onClick={onVolver} className="font-body text-sm text-muted-foreground underline hover:text-foreground">Volver</button>
+    </div>
+  </div>
+);
 
 const StepWrapper = ({ children, direction }: { children: React.ReactNode; direction: number; }) => (
   <motion.div
