@@ -16,17 +16,17 @@ export default {
   	extend: {
   		fontFamily: {
   			display: [
-  				'Playfair Display',
-  				'Georgia',
-  				'serif'
+  				'Varela Round',
+  				'system-ui',
+  				'sans-serif'
   			],
   			body: [
-  				'Inter',
+  				'Varela Round',
   				'system-ui',
   				'sans-serif'
   			],
   			sans: [
-  				'Inter',
+  				'Varela Round',
   				'ui-sans-serif',
   				'system-ui',
   				'-apple-system',

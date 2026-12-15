@@ -1,88 +1,54 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
-import heroBg from "@/assets/hero-bg.jpg";
 import { Button } from "@/components/ui/button";
+import AfinLogo from "@/components/AfinLogo";
 
 const HeroSection = () => {
   const navigate = useNavigate();
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background image */}
-      <div className="absolute inset-0">
-        <img
-          src={heroBg}
-          alt="Conexión entre dos personas"
-          className="w-full h-full object-cover"
-          loading="eager" />
-
-        <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 max-w-4xl mx-auto px-6 text-center pt-20 bg-wine-light text-primary">
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-gold font-body text-sm tracking-[0.3em] uppercase mb-6">
-          Detrás de cada conexión hay una entrevista real
-        </motion.p>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="font-display text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground leading-[1.1] mb-6">
-          Te escuchamos, te conocemos
-          <br />
-          <em className="font-normal italic">y encontramos a tu pareja perfecta</em>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.7 }}
-          className="font-body text-lg md:text-xl text-primary-foreground/80 max-w-2xl mx-auto mb-8 leading-relaxed">
-          A través de entrevistas personales.
-        </motion.p>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.85 }}
-          className="font-display text-xl md:text-2xl text-gold italic mb-10">
-          Porque lo importante no se mide en algoritmos.
-
-
-
-        </motion.p>
-
+    <section className="relative overflow-hidden bg-background px-4 pb-8 pt-28 sm:px-6 sm:pt-32">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-cream/40 shadow-[var(--shadow-soft)]">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border-[60px] border-gold/10" />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.9 }}
-          className="flex flex-col items-center gap-4">
-
-          <p className="text-primary-foreground/70 text-sm font-body leading-relaxed text-center max-w-md">
-            DISC es una metodología usada en RRHH y en Psicología que revela cómo te relacionas, comunicas y conectas con los demás para potenciar tus relaciones personales.
+          transition={{ duration: 0.6 }}
+          className="relative z-10 mx-auto max-w-4xl px-6 py-10 text-center sm:px-12 sm:py-14"
+        >
+          <AfinLogo className="mb-7 text-4xl sm:text-5xl" />
+          <p className="mx-auto mb-5 max-w-lg text-xs leading-relaxed tracking-[0.14em] text-gold-texto uppercase sm:text-sm">
+            Detrás de cada conexión hay una entrevista real
           </p>
-          <p className="font-display text-xl text-primary-foreground">¿Quieres saber cuál es tu DISC y cómo eres en pareja?</p>
-          <Button
-            onClick={() => navigate("/quiz")}
-            className="group relative px-10 py-4 rounded-full bg-gold text-accent-foreground font-semibold text-base shadow-[0_8px_30px_-6px_hsl(var(--gold)/0.5)] hover:shadow-[0_12px_40px_-4px_hsl(var(--gold)/0.6)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 overflow-hidden"
-          >
-            <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
-            <span className="relative flex items-center gap-2">
-              <Sparkles className="w-5 h-5" />
+          <h1 className="font-display text-3xl leading-[1.2] tracking-tight text-primary sm:text-5xl lg:text-[3.25rem]">
+            Te escuchamos, te conocemos
+            <span className="mt-3 block text-warm">y encontramos a tu pareja perfecta</span>
+          </h1>
+          <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            A través de entrevistas personales.<br />
+            Porque lo importante no se mide en algoritmos.
+          </p>
+          <div className="mt-8 border-t border-primary/10 pt-7">
+            <p className="mx-auto max-w-lg text-lg leading-relaxed text-primary sm:text-xl">
+              ¿Quieres saber cuál es tu DISC y cómo eres en pareja?
+            </p>
+            <Button
+              onClick={() => navigate("/quiz")}
+              className="group mt-5 h-auto min-h-16 w-full gap-4 rounded-full bg-primary px-9 py-5 text-xl text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.2)] transition-all duration-300 hover:bg-wine-light hover:shadow-[0_12px_30px_hsl(var(--primary)/0.25)] sm:min-w-72 sm:w-auto sm:text-2xl"
+            >
+              <Sparkles className="h-6 w-6 shrink-0" aria-hidden="true" />
               Pulsa aquí
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </span>
-          </Button>
+              <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Button>
+            <p className="mt-3 text-sm text-muted-foreground">9 preguntas · 2 minutos · Descubre tu estilo de querer</p>
+            <p className="mx-auto mt-5 max-w-lg text-xs leading-relaxed text-muted-foreground">
+              DISC es una metodología usada en RRHH y en Psicología que revela cómo te relacionas, comunicas y conectas con los demás para potenciar tus relaciones personales.
+            </p>
+          </div>
         </motion.div>
-
       </div>
-    </section>);
+    </section>
+  );
 };
 
 export default HeroSection;

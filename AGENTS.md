@@ -1,1 +1,3 @@
 - Keep published marketing prices separate from billing configuration so presentation changes never alter payment amounts implicitly.
+- Use AfinLogo for the public brand identity and derive the favicon from its selected asset so the brand stays consistent.
+- Map display/body/sans fonts to Varela Round and disable synthetic weights because the chosen font has one native weight.

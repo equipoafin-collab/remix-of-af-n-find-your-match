@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap');
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
 @import url("https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
 
@@ -66,8 +65,8 @@
 
     --gradient-disc: linear-gradient(135deg, hsl(220 50% 28%), hsl(215 45% 35%));
 
-    --font-display: 'Playfair Display', Georgia, serif;
-    --font-body: 'Inter', system-ui, sans-serif;
+    --font-display: 'Varela Round', system-ui, sans-serif;
+    --font-body: 'Varela Round', system-ui, sans-serif;
 
     --gradient-hero: linear-gradient(135deg, hsl(220 55% 8% / 0.93), hsl(220 45% 15% / 0.88));
     --gradient-gold: linear-gradient(135deg, hsl(38 50% 80%), hsl(35 40% 72%));
@@ -146,6 +145,7 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body);
+    font-synthesis: none;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -154,6 +154,10 @@
 }
 
 @layer utilities {
+  /* Varela Round has one native weight: never synthesize heavier lettering. */
+  .font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black {
+    font-weight: 400;
+  }
   .font-display {
     font-family: var(--font-display);
   }
