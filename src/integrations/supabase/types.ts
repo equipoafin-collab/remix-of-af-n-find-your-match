@@ -740,6 +740,7 @@ export type Database = {
           desea_casarse: string | null
           deseo_familia: number
           disc_perfil: string | null
+          disc_previo: boolean
           disc_respuestas: Json | null
           disc_result_id: string | null
           edad: number
@@ -807,6 +808,7 @@ export type Database = {
           desea_casarse?: string | null
           deseo_familia: number
           disc_perfil?: string | null
+          disc_previo?: boolean
           disc_respuestas?: Json | null
           disc_result_id?: string | null
           edad: number
@@ -873,6 +875,7 @@ export type Database = {
           desea_casarse?: string | null
           deseo_familia?: number
           disc_perfil?: string | null
+          disc_previo?: boolean
           disc_respuestas?: Json | null
           disc_result_id?: string | null
           edad?: number
@@ -966,6 +969,7 @@ export type Database = {
             desea_casarse: string | null
             deseo_familia: number
             disc_perfil: string | null
+            disc_previo: boolean
             disc_respuestas: Json | null
             disc_result_id: string | null
             edad: number
@@ -1284,6 +1288,7 @@ export type Database = {
           desea_casarse: string | null
           deseo_familia: number | null
           disc_perfil: string | null
+          disc_previo: boolean | null
           disc_respuestas: Json | null
           disc_result_id: string | null
           edad: number | null
@@ -1507,6 +1512,7 @@ export type Database = {
           desea_casarse: string | null
           deseo_familia: number
           disc_perfil: string | null
+          disc_previo: boolean
           disc_respuestas: Json | null
           disc_result_id: string | null
           edad: number

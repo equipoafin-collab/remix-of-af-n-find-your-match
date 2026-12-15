@@ -35,3 +35,13 @@ export function historialDisc(
   resultados.sort((a, b) => Date.parse(b.fecha) - Date.parse(a.fecha));
   return { resultados, distintos: new Set(resultados.map((r) => r.principal)).size > 1 };
 }
+
+/** Pasos del cuestionario (/perfil) con las preguntas DISC. */
+export const PASOS_DISC = [7, 8];
+
+/** F2.2 · Paso al que se llega desde `paso` al avanzar (1) o retroceder (-1), sin los del DISC si ya hizo el test. */
+export function pasoSiguiente(paso: number, dir: 1 | -1, saltarDisc: boolean, total: number): number {
+  let destino = paso + dir;
+  while (saltarDisc && PASOS_DISC.includes(destino)) destino += dir;
+  return Math.min(Math.max(destino, 0), total);
+}
