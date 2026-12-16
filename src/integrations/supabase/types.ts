@@ -627,6 +627,7 @@ export type Database = {
           origen: Database["public"]["Enums"]["pago_origen"]
           pagado_at: string | null
           perfil_id: string | null
+          perfil_previsto: string | null
           perfil_suprimido_at: string | null
           plan: Database["public"]["Enums"]["plan_tipo"]
           stripe_checkout_id: string | null
@@ -649,6 +650,7 @@ export type Database = {
           origen?: Database["public"]["Enums"]["pago_origen"]
           pagado_at?: string | null
           perfil_id?: string | null
+          perfil_previsto?: string | null
           perfil_suprimido_at?: string | null
           plan: Database["public"]["Enums"]["plan_tipo"]
           stripe_checkout_id?: string | null
@@ -670,6 +672,7 @@ export type Database = {
           origen?: Database["public"]["Enums"]["pago_origen"]
           pagado_at?: string | null
           perfil_id?: string | null
+          perfil_previsto?: string | null
           perfil_suprimido_at?: string | null
           plan?: Database["public"]["Enums"]["plan_tipo"]
           stripe_checkout_id?: string | null

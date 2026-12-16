@@ -23,6 +23,17 @@ describe("parametrosCheckout", () => {
     expect(p.get("cancel_url")).toBe("https://afin.example/pago/cancelado");
   });
 
+  it("F7.1: el pago de la web vuelve al cuestionario con su llave", () => {
+    const web = parametrosCheckout({
+      perfilId: "previsto-1", email: "ana@x.es", plan: "esencial", meses: 3, precioMes: 69, origen: "https://afin.example",
+      caducaEn: 1_800_000_000, rutaOk: "/perfil?pago=previsto-1", rutaCancelado: "/perfil?plan=esencial",
+    });
+    expect(web.get("client_reference_id")).toBe("previsto-1"); // acceso-cliente exige que sea el id de la ficha
+    expect(web.get("success_url")).toBe("https://afin.example/perfil?pago=previsto-1");
+    expect(web.get("cancel_url")).toBe("https://afin.example/perfil?plan=esencial");
+    expect(web.get("line_items[0][price_data][unit_amount]")).toBe("20700");
+  });
+
   it("redondea el precio al céntimo y nombra bien un mes", () => {
     expect(importeCentimos(159.995, 2)).toBe(32000);
     expect(conceptoPago("esencial", 1)).toBe("Plan Esencial · 1 mes");

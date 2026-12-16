@@ -184,7 +184,7 @@ export const PaidPlans = () => {
               </ul>
 
               <Button
-              onClick={() => navigate("/perfil")}
+              onClick={() => navigate(`/perfil?plan=${plan.name.toLowerCase()}`)}
               className={`w-full py-3.5 rounded-full font-medium text-sm transition-opacity hover:opacity-90 ${
               plan.highlighted ?
               "bg-gold text-accent-foreground" :
