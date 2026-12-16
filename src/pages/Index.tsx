@@ -9,7 +9,7 @@ import Footer from "@/components/Footer";
 
 const Index = () => {
   return (
-    <main className="min-h-screen">
+    <main className="afin-home min-h-screen bg-background text-foreground">
       <Navbar />
       <HeroSection />
       <HowItWorks />

@@ -138,6 +138,33 @@
 }
 
 @layer base {
+  /* Home-only palette: public forms and the admin keep their existing theme. */
+  .afin-home {
+    --background: 220 55% 11%;
+    --foreground: 220 25% 96%;
+    --card: 220 45% 16%;
+    --card-foreground: 220 25% 96%;
+    --primary: 215 40% 88%;
+    --primary-foreground: 220 55% 12%;
+    --muted: 220 35% 21%;
+    --muted-foreground: 218 22% 76%;
+    --border: 220 27% 28%;
+    --input: 220 27% 28%;
+    --ring: 215 40% 80%;
+    --warm: 38 42% 80%;
+    --gold-texto: 38 50% 80%;
+    --accent: 220 35% 23%;
+    --accent-foreground: 220 55% 12%;
+    --wine-light: 215 40% 80%;
+    --shadow-soft: 0 8px 32px hsl(220 55% 4% / 0.2);
+    --shadow-elevated: 0 16px 48px hsl(220 55% 4% / 0.3);
+  }
+
+  .afin-home .afin-home-inverse {
+    --primary: 220 55% 20%;
+    --primary-foreground: 220 25% 96%;
+  }
+
   * {
     @apply border-border;
   }

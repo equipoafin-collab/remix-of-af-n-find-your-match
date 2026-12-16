@@ -8,7 +8,7 @@ const HeroSection = () => {
   const navigate = useNavigate();
   return (
     <section className="relative overflow-hidden bg-background px-4 pb-8 pt-28 sm:px-6 sm:pt-32">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-cream/40 shadow-[var(--shadow-soft)]">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-[var(--shadow-soft)]">
         <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border-[60px] border-gold/10" />
         <motion.div
           initial={{ opacity: 0, y: 20 }}

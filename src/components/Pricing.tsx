@@ -103,7 +103,7 @@ const Pricing = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="max-w-3xl mx-auto text-center mb-8 rounded-2xl px-6 py-10 md:p-12 border-2 border-gold bg-primary shadow-[var(--shadow-elevated)]">
+          className="afin-home-inverse max-w-3xl mx-auto text-center mb-8 rounded-2xl px-6 py-10 md:p-12 border-2 border-gold bg-primary shadow-[var(--shadow-elevated)]">
 
           <div className="inline-block px-4 py-1 rounded-full bg-gold/15 text-gold text-xs font-medium tracking-[0.15em] uppercase mb-3">
             Recomendado
