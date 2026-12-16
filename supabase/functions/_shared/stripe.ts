@@ -14,6 +14,9 @@ export interface DatosCheckout {
   origen: string;
   /** Segundos Unix en que caduca el enlace. */
   caducaEn: number;
+  /** F7.1 · Rutas de vuelta si no son las de siempre (/pago/ok y /pago/cancelado). */
+  rutaOk?: string;
+  rutaCancelado?: string;
 }
 
 /** Céntimos a cobrar: precio al mes × meses, redondeando el precio al céntimo. */
@@ -30,8 +33,8 @@ export function parametrosCheckout(d: DatosCheckout): URLSearchParams {
     customer_email: d.email,
     client_reference_id: d.perfilId,
     expires_at: String(d.caducaEn),
-    success_url: `${d.origen}/pago/ok?session_id={CHECKOUT_SESSION_ID}`, // Stripe pone el id: T15.3 crea ahí la cuenta del área
-    cancel_url: `${d.origen}/pago/cancelado`,
+    success_url: d.origen + (d.rutaOk ?? "/pago/ok?session_id={CHECKOUT_SESSION_ID}"), // Stripe pone el id: T15.3 crea ahí la cuenta del área
+    cancel_url: d.origen + (d.rutaCancelado ?? "/pago/cancelado"),
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "eur",
     "line_items[0][price_data][unit_amount]": String(importeCentimos(d.precioMes, d.meses)),

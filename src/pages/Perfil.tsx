@@ -1,19 +1,20 @@
 import { useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, User, Heart, Sliders, MessageCircle, PenLine, Brain, Shield, Check, Sparkles, Zap, Target, Sun, Download, Crown } from "lucide-react";
+import { ArrowLeft, ArrowRight, User, Heart, Sliders, MessageCircle, PenLine, Brain, Shield, Check, Sparkles, Zap, Target, Sun, Download, Loader2 } from "lucide-react";
 import jsPDF from "jspdf";
 import { generateDiscPdf } from "@/lib/generateDiscPdf";
 import { DISC_META, resumenDisc } from "@/lib/disc";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import PlanBookingDialog from "@/components/PlanBookingDialog";
+import ElegirPlan from "@/components/cuestionario/ElegirPlan";
+import ReservaPsicologa from "@/components/cuestionario/ReservaPsicologa";
+import { useEstadoPago } from "@/hooks/cliente/pagoWeb";
 import { calculateDisc, type DiscResult } from "@/components/DiscSurvey";
 import { HIJOS, MAX_VALORES, PROVINCIAS, TIPO_RELACION, VALORES_IMPORTANTES } from "@/lib/preguntasClave";
 import { VERSION_CONSENTIMIENTO } from "@/lib/rgpd";
-import { enlaceReserva, RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
 import { pasoSiguiente } from "@/lib/flujoCuestionario";
 import {
   CLAVES_CUESTIONARIO, IMPORTANCIAS, MASCOTAS, PREGUNTAS_CONDICION, errorCondiciones, normalizarCondiciones,
@@ -144,7 +145,6 @@ interface FormData {
   vida_en_10_anios: string;
   fin_de_semana: string;
   hobbies: string;
-  disc_previo: "" | "si" | "no";
   disc_answers: Record<number, DiscType>;
   importa_vestir: string;
   estilo_vestir: string;
@@ -170,7 +170,7 @@ const initialForm: FormData = {
   deseo_familia: 3, ambicion_profesional: 3, nivel_social: 3, estilo_vida_activo: 3, necesidad_independencia: 3,
   valores_importantes: [], conflicto: [], sentirse_querido: [],
   relacion_sana: "", aprendizaje_ultima_relacion: "", vida_en_10_anios: "", fin_de_semana: "", hobbies: "",
-  disc_previo: "", disc_answers: {},
+  disc_answers: {},
   importa_vestir: "", estilo_vestir: "", estilo_vestir_pareja: "",
   importa_politica: "", politica_pareja: "",
   tiene_tatuajes: "", tatuajes_pareja: "",
@@ -207,14 +207,19 @@ const pageVariants = {
 
 const Perfil = () => {
   const [step, setStep] = useState(0);
-  const [sinExplicar, setSinExplicar] = useState(false); // F2.3: en la entrada dijo que aún no le han explicado Afín
+  // F7.1: el cuestionario solo se abre con la vuelta de un pago; sin ella, la entrada lleva al test DISC o a elegir plan.
+  const [params] = useSearchParams();
+  const llave = params.get("pago") ?? "";
+  const consultaPago = useEstadoPago(llave);
+  const pago = consultaPago.data?.pagado ? consultaPago.data : null;
+  const planUrl = params.get("plan");
+  const [eligiendoPlan, setEligiendoPlan] = useState(false);
   const [direction, setDirection] = useState(1);
   const [form, setForm] = useState<FormData>(initialForm);
   const [fotoPreview, setFotoPreview] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [consent, setConsent] = useState(false);
   const [discResult, setDiscResult] = useState<DiscResult | null>(null);
-  const [bookingPlan, setBookingPlan] = useState<"esencial" | "premium" | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -228,8 +233,8 @@ const Perfil = () => {
     });
   };
 
-  // F2.2: quien ya hizo el test DISC de /quiz no repite esas preguntas (pasos 7 y 8).
-  const discHecho = form.disc_previo === "si";
+  // F2.2: quien ya hizo el test DISC de /quiz (hay uno con su email) no repite esas preguntas (pasos 7 y 8).
+  const discHecho = !!pago?.disc;
   const goNext = useCallback(() => { setDirection(1); setStep((s) => pasoSiguiente(s, 1, discHecho, TOTAL_STEPS)); }, [discHecho]);
   const goBack = useCallback(() => { setDirection(-1); setStep((s) => pasoSiguiente(s, -1, discHecho, TOTAL_STEPS)); }, [discHecho]);
 
@@ -245,7 +250,6 @@ const Perfil = () => {
         if (!form.ciudad.trim()) return "La ciudad es obligatoria";
         if (!form.zona) return "Selecciona tu provincia";
         if (!form.genero) return "Selecciona tu género";
-        if (!form.disc_previo) return "Indica si ya has hecho nuestro test DISC";
         return null;
       }
       case 2: {
@@ -307,6 +311,12 @@ const Perfil = () => {
     goNext();
   };
 
+  const empezar = () => {
+    if (!pago) return;
+    setForm((prev) => ({ ...prev, nombre_completo: prev.nombre_completo || pago.nombre, email: pago.email, telefono: prev.telefono || pago.telefono }));
+    goNext();
+  };
+
   const handleSubmit = async () => {
     const error = validateStep();
     if (error) {
@@ -316,6 +326,7 @@ const Perfil = () => {
     setSubmitting(true);
     const disc = discHecho ? null : calculateDisc(form.disc_answers);
     const { error: dbError } = await supabase.from("perfiles").insert({
+      id: llave, // F7.1: la ficha nace con el id que reservó el pago, y la BD los une y activa el plan
       nombre_completo: form.nombre_completo.trim(),
       email: form.email.trim(),
       telefono: form.telefono.trim(),
@@ -367,7 +378,7 @@ const Perfil = () => {
       consentimiento_version: VERSION_CONSENTIMIENTO, // T9.3: qué texto aceptó (la fecha la pone la BD)
     });
     setSubmitting(false);
-    if (dbError) {
+    if (dbError && dbError.code !== "23505") { // 23505: ya se había guardado (p. ej. se perdió la respuesta y lo reintenta)
       toast({ title: "Error", description: "No se pudo guardar. Inténtalo de nuevo.", variant: "destructive" });
       return;
     }
@@ -375,7 +386,8 @@ const Perfil = () => {
     goNext();
   };
 
-  const progressPercent = step > 0 && step < TOTAL_STEPS ? (step / (TOTAL_STEPS - 1)) * 100 : step >= TOTAL_STEPS ? 100 : 0;
+  const enCurso = step > 0 && step < TOTAL_STEPS; // ni la entrada ni la pantalla final
+  const progressPercent = enCurso ? (step / (TOTAL_STEPS - 1)) * 100 : step >= TOTAL_STEPS ? 100 : 0;
 
   return (
     <main className="min-h-screen bg-background flex flex-col">
@@ -383,14 +395,14 @@ const Perfil = () => {
       <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-lg border-b border-border/50">
         <div className="max-w-lg mx-auto px-5 py-3 flex items-center justify-between">
           <button
-            onClick={() => step > 0 ? goBack() : navigate("/")}
+            onClick={() => enCurso ? goBack() : navigate("/")}
             className="flex items-center gap-1.5 text-sm font-body text-muted-foreground hover:text-foreground transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-            {step === 0 ? "Inicio" : "Atrás"}
+            {enCurso ? "Atrás" : "Inicio"}
           </button>
 
-          {step > 0 && step < TOTAL_STEPS && (
+          {enCurso && (
             <span className="text-xs font-body font-medium text-muted-foreground tracking-wide uppercase">
               {step} / {TOTAL_STEPS - 1}
             </span>
@@ -399,7 +411,7 @@ const Perfil = () => {
           <a href="/" className="font-display text-lg font-bold text-foreground tracking-tight">Afín</a>
         </div>
 
-        {step > 0 && step < TOTAL_STEPS && (
+        {enCurso && (
           <div className="h-1 bg-muted">
             <motion.div
               className="h-full bg-gradient-to-r from-gold-vivid to-gold rounded-r-full"
@@ -437,45 +449,54 @@ const Perfil = () => {
                     </p>
                   </div>
 
-                  {sinExplicar ? <ExplicacionAfin onVolver={() => setSinExplicar(false)} /> : <>
-                    <div className="bg-foreground rounded-2xl border border-border/60 p-5 text-left space-y-4 max-w-sm mx-auto">
-                      <p className="font-body text-sm text-background leading-relaxed">
-                        Sabemos que este cuestionario requiere un poquito de tu tiempo, <span className="font-semibold">¡pero vale totalmente la pena!</span>
-                      </p>
-                      <p className="font-body text-sm text-background leading-relaxed">
-                        Queremos acercarnos lo máximo posible a tu perfil ideal, y para eso necesitamos <span className="font-semibold">respuestas sinceras y dedicación</span>.
-                      </p>
-                      <p className="font-body text-sm text-background leading-relaxed font-semibold">
-                        Relájate, disfrútalo y recuerda: cada respuesta nos acerca más a la persona que buscas.
-                      </p>
-                      <p className="font-body text-sm text-background leading-relaxed font-bold mt-2">
-                        🙏 ¡Por favor, ten paciencia al responderlo!
-                      </p>
-                    </div>
+                  {llave ? (
+                    consultaPago.isPending ? (
+                      <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto" aria-label="Comprobando tu pago" />
+                    ) : !pago ? (
+                      <div className="space-y-4">
+                        <p role="alert" className="font-body text-sm text-foreground">
+                          {consultaPago.error?.message ?? "Tu pago todavía no está confirmado. Suele tardar unos segundos."}
+                        </p>
+                        <button onClick={() => consultaPago.refetch()} disabled={consultaPago.isFetching} className={botonSecundario}>Comprobar otra vez</button>
+                      </div>
+                    ) : pago.enviado ? (
+                      <>
+                        <p className="font-body text-base font-semibold text-foreground">Ya tenemos tu cuestionario, {pago.nombre}.</p>
+                        <ReservaPsicologa nombre={pago.nombre} email={pago.email} sessionId={pago.session_id} />
+                      </>
+                    ) : <>
+                      <p className="font-body text-base font-semibold text-foreground">Pago recibido. Gracias, {pago.nombre}.</p>
+                      <div className="bg-foreground rounded-2xl border border-border/60 p-5 text-left space-y-4 max-w-sm mx-auto">
+                        <p className="font-body text-sm text-background leading-relaxed">
+                          Sabemos que este cuestionario requiere un poquito de tu tiempo, <span className="font-semibold">¡pero vale totalmente la pena!</span>
+                        </p>
+                        <p className="font-body text-sm text-background leading-relaxed">
+                          Queremos acercarnos lo máximo posible a tu perfil ideal, y para eso necesitamos <span className="font-semibold">respuestas sinceras y dedicación</span>.
+                        </p>
+                        <p className="font-body text-sm text-background leading-relaxed font-semibold">
+                          Relájate, disfrútalo y recuerda: cada respuesta nos acerca más a la persona que buscas.
+                        </p>
+                        <p className="font-body text-sm text-background leading-relaxed font-bold mt-2">
+                          🙏 ¡Por favor, ten paciencia al responderlo!
+                        </p>
+                      </div>
 
-                    <div className="space-y-4">
-                      <p className="font-body text-base font-semibold text-foreground">¿Ya te han explicado cómo funciona Afín?</p>
-                      <div className="flex flex-col items-center gap-3">
-                        <button
-                          onClick={goNext}
-                          className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-gold-vivid to-gold text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-                        >
-                          Sí, empezar el cuestionario <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                      <div className="space-y-4">
+                        <button onClick={empezar} className={botonPrincipal}>
+                          Empezar el cuestionario <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
                         </button>
-                        <button
-                          onClick={() => setSinExplicar(true)}
-                          className="px-8 py-3 rounded-full border border-border bg-card text-foreground font-body font-medium text-sm hover:bg-muted transition-colors"
-                        >
-                          No, todavía no
-                        </button>
+                        <div className="flex items-center justify-center gap-6 text-xs font-body text-muted-foreground">
+                          <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />5 min</span>
+                          <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />9 secciones</span>
+                          <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />Confidencial</span>
+                        </div>
                       </div>
-                      <div className="flex items-center justify-center gap-6 text-xs font-body text-muted-foreground">
-                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />5 min</span>
-                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />9 secciones</span>
-                        <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />Confidencial</span>
-                      </div>
-                    </div>
-                  </>}
+                    </>
+                  ) : eligiendoPlan ? (
+                    <ElegirPlan inicial={planUrl === "esencial" || planUrl === "premium" ? planUrl : null} onVolver={() => setEligiendoPlan(false)} />
+                  ) : (
+                    <EntradaAfin onHecho={() => setEligiendoPlan(true)} onSinHacer={() => navigate("/quiz")} />
+                  )}
                 </div>
               </StepWrapper>
             )}
@@ -489,14 +510,9 @@ const Perfil = () => {
                     <Input value={form.nombre_completo} onChange={(e) => update("nombre_completo", e.target.value)} maxLength={100} placeholder="Tu nombre completo" className="rounded-xl h-12 bg-card" />
                   </FieldGroup>
                   <FieldGroup label="Email *">
-                    <Input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} maxLength={255} placeholder="tu@email.com" className="rounded-xl h-12 bg-card" />
+                    <Input type="email" value={form.email} readOnly className="rounded-xl h-12 bg-muted" />
+                    <p className="font-body text-xs text-muted-foreground">El de tu pago: con él te reconocemos en tus citas y en tu área.</p>
                   </FieldGroup>
-                  <div className="space-y-2">
-                    <PillSelector label="¿Has hecho ya nuestro test DISC (con este mismo email)? *" options={["Sí", "No"]} value={form.disc_previo === "si" ? "Sí" : form.disc_previo === "no" ? "No" : ""} onChange={(v) => update("disc_previo", v === "Sí" ? "si" : "no")} />
-                    {discHecho && (
-                      <p className="font-body text-xs text-muted-foreground">No te repetiremos esas preguntas: usaremos el resultado de tu test.</p>
-                    )}
-                  </div>
                   <FieldGroup label="Teléfono *">
                     <Input type="tel" value={form.telefono} onChange={(e) => update("telefono", e.target.value)} maxLength={20} placeholder="+34 600 000 000" className="rounded-xl h-12 bg-card" />
                   </FieldGroup>
@@ -889,13 +905,14 @@ const Perfil = () => {
                     </div>
                   </motion.div>}
 
+                  {pago && <ReservaPsicologa nombre={form.nombre_completo} email={form.email} sessionId={pago.session_id} />}
+
                   {/* Tabs */}
-                  <Tabs defaultValue="planes" className="w-full">
-                    {discResult && <TabsList className="w-full grid grid-cols-3 h-10 rounded-xl bg-muted">
-                      <TabsTrigger value="planes" className="rounded-lg text-xs font-body font-medium">Planes</TabsTrigger>
+                  {discResult && <Tabs defaultValue="perfil" className="w-full">
+                    <TabsList className="w-full grid grid-cols-2 h-10 rounded-xl bg-muted">
                       <TabsTrigger value="perfil" className="rounded-lg text-xs font-body font-medium">👆 Perfil</TabsTrigger>
                       <TabsTrigger value="relacion" className="rounded-lg text-xs font-body font-medium">👆 Relación</TabsTrigger>
-                    </TabsList>}
+                    </TabsList>
 
                     {/* TAB: Perfil */}
                     <TabsContent value="perfil" className="space-y-4 mt-4">
@@ -966,58 +983,7 @@ const Perfil = () => {
                         <p className="font-body text-xs text-muted-foreground leading-relaxed">{pri.compatibility}</p>
                       </div>
                     </TabsContent>
-
-                    {/* TAB: Planes */}
-                    <TabsContent value="planes" className="space-y-4 mt-4">
-                      <div className="text-center space-y-1">
-                        <h3 className="font-display text-lg font-bold text-foreground">¡Hora de conocerte en persona y presentarte con la persona perfecta para ti!</h3>
-                        <p className="font-body text-sm text-muted-foreground">Elige tu plan</p>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <a
-                          href={enlaceReserva(RESERVA_DESCUBRIMIENTO, form.nombre_completo, form.email)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex flex-col items-center gap-1 px-4 py-4 rounded-xl border-2 border-gold bg-card hover:bg-gold/5 transition-all font-body"
-                        >
-                          <span className="text-[10px] uppercase tracking-[0.12em] text-gold font-semibold">Esencial</span>
-                          <span className="text-[10px] text-muted-foreground">1 sesión · citas</span>
-                        </a>
-                        <a
-                          href={enlaceReserva(RESERVA_DESCUBRIMIENTO, form.nombre_completo, form.email)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex flex-col items-center gap-1 px-4 py-4 rounded-xl border-2 border-primary bg-primary text-primary-foreground hover:opacity-90 transition-all font-body"
-                        >
-                          <span className="text-[10px] uppercase tracking-[0.12em] font-semibold flex items-center gap-1"><Crown className="w-3 h-3" /> Premium</span>
-                          <span className="text-[10px] opacity-70">2 sesiones · prioridad</span>
-                        </a>
-                      </div>
-                    </TabsContent>
-                  </Tabs>
-
-                  {/* T15.4 · Cómo activar su área: solo se abre con el plan pagado (T15.1), al pagar (T15.3) o con el enlace de la ficha. */}
-                  <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
-                    <h3 className="font-display text-base font-bold text-foreground">Activa tu área en Afín</h3>
-                    <p className="font-body text-xs text-muted-foreground leading-relaxed">
-                      En tu área privada verás tus citas, tus matches y tu perfil. Así se activa:
-                    </p>
-                    <ol className="list-decimal pl-4 space-y-1.5 font-body text-xs text-foreground leading-relaxed">
-                      <li>
-                        <a href={enlaceReserva(RESERVA_DESCUBRIMIENTO, form.nombre_completo, form.email)} target="_blank" rel="noopener noreferrer" className="font-semibold text-gold-texto underline">
-                          Reserva tu sesión de descubrimiento
-                        </a>{" "}
-                        gratuita.
-                      </li>
-                      <li>Si eliges un plan, al pagarlo crearás tu contraseña. También puedes hacerlo con el enlace que te envíe tu psicóloga.</li>
-                      <li>Después, entra en tu área con tu email{form.email ? ` (${form.email})` : ""} y tu contraseña.</li>
-                    </ol>
-                    <button onClick={() => navigate("/mi-area/login")} className="font-body text-xs font-semibold text-gold-texto underline">
-                      ¿Ya tienes cuenta? Entra en tu área
-                    </button>
-                  </section>
-
-                  <PlanBookingDialog plan={bookingPlan} open={!!bookingPlan} onOpenChange={(open) => { if (!open) setBookingPlan(null); }} />
+                  </Tabs>}
 
                   {/* Compact action row */}
                   <div className="flex gap-2 pt-1">
@@ -1054,27 +1020,28 @@ const Perfil = () => {
 
 // ——— Sub-components ———
 
-/** F2.3 · Para quien llega sin que le hayan explicado Afín: cómo funciona, en corto, y la reserva de la sesión gratuita. */
-const ExplicacionAfin = ({ onVolver }: { onVolver: () => void }) => (
-  <div className="space-y-6 max-w-sm mx-auto">
+const botonPrincipal = "group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-gold-vivid to-gold text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]";
+const botonSecundario = "px-8 py-3 rounded-full border border-border bg-card text-foreground font-body font-medium text-sm hover:bg-muted transition-colors disabled:opacity-50";
+
+/** F7.1 · Entrada sin pago: cómo funciona Afín y los dos caminos, según si ya hizo el test DISC de /quiz. */
+const EntradaAfin = ({ onHecho, onSinHacer }: { onHecho: () => void; onSinHacer: () => void }) => (
+  <div className="space-y-8 max-w-sm mx-auto">
     <div className="bg-card rounded-2xl border border-border p-5 text-left space-y-3">
       <h2 className="font-display text-lg font-bold text-foreground">Así funciona Afín</h2>
       <ol className="list-decimal pl-4 space-y-2 font-body text-sm text-muted-foreground leading-relaxed">
-        <li>Hablas con un especialista en una <strong className="text-foreground">sesión gratuita</strong>: te lo contamos todo y resolvemos tus dudas.</li>
-        <li>Rellenas este cuestionario y, si eliges un plan, empiezas las sesiones con tu psicóloga.</li>
-        <li>Te presentamos a personas compatibles contigo. Una persona del equipo revisa siempre cada propuesta.</li>
+        <li>Haces el <strong className="text-foreground">test DISC</strong>, gratis, y te llamamos para explicártelo todo.</li>
+        <li>Eliges tu plan y rellenas tu cuestionario.</li>
+        <li>Empiezas las sesiones con tu psicóloga y te presentamos a personas compatibles contigo.</li>
       </ol>
     </div>
-    <div className="flex flex-col items-center gap-4">
-      <a
-        href={RESERVA_DESCUBRIMIENTO}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center px-8 py-4 rounded-full bg-gradient-to-r from-gold-vivid to-gold text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
-      >
-        Reservar mi sesión gratuita
-      </a>
-      <button onClick={onVolver} className="font-body text-sm text-muted-foreground underline hover:text-foreground">Volver</button>
+    <div className="space-y-4">
+      <p className="font-body text-base font-semibold text-foreground">¿Has hecho ya nuestro test DISC?</p>
+      <div className="flex flex-col items-center gap-3">
+        <button onClick={onHecho} className={botonPrincipal}>
+          Sí, elegir mi plan <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+        </button>
+        <button onClick={onSinHacer} className={botonSecundario}>No, hacer el test</button>
+      </div>
     </div>
   </div>
 );

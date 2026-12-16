@@ -38,6 +38,7 @@
 | D5 | Automatización de valoración: ¿la actual es externa? | **Decidido (15/12):** no hay nada externo, es la de la app (T18.3). |
 | D6 | ¿Cuánto dura la primera sesión gratuita? La web dice 20 minutos y cal.com reserva 30. | Pendiente. |
 | D7 | Al dar de baja a alguien, ¿se cierran solos sus matches y se avisa al crear uno a mano? | **Decidido (15/12):** sí a las dos cosas (F6.1). |
+| D8 | ¿Se paga antes o después del cuestionario? | **Decidido (16/12):** antes. Con el DISC hecho: plan → pago → cuestionario → calendario de la psicóloga. Sin él: test DISC → calendario de la llamada gratuita. Sustituye a D4 y a lo dicho en F2.3. |
 
 ## 4. Tareas (en orden)
 
@@ -97,6 +98,14 @@ Estado de partida (comprobado el 15/12): cada test DISC de `/quiz` es una fila n
   > Nota de implementación (15/12/2026): migración `20261215180000_f6_baja_cierra_matches.sql`, que hay que aplicar en Lovable **antes** de publicar (el diálogo de baja ya lo cuenta). `cambiar_estado_cliente` cierra los `propuesto`, `informe_enviado` y `cita_agendada` sin pasar; los que ya tuvieron la cita o continúan no se tocan. Alerta `match_baja:<match>` en la ficha de la otra persona si ya sabía del match, urgente si había cita. No se reabren al volver (los ids quedan en la auditoría). Pausado y Finalizado no cierran nada. El aviso del match a mano es `avisoPersona` (`src/lib/matches.ts`) y no bloquea. En el área del cliente, un match cerrado con fecha futura dice "Cita cancelada".
 - Aceptación: nadie conserva una cita por delante con una persona dada de baja, y la psicóloga sabe a quién avisar.
 
+### F7 · Pagar antes del cuestionario (M)
+
+- [x] **F7.1** `/perfil` empieza preguntando si ya ha hecho el test DISC (D8). **No** → `/quiz`, que termina en el calendario de la llamada gratuita. **Sí** → elige plan, paga en Stripe, rellena el cuestionario y acaba en el calendario de la psicóloga.
+  > Nota de implementación (16/12/2026): migración `20261216100000_f7_pago_antes_del_cuestionario.sql`, que hay que aplicar en Lovable **antes** de publicar, y Edge Function nueva `pago-web` (pública: `precios`, `crear`, `estado`). El pago nace sin ficha y reserva su id en `pagos.perfil_previsto`, que es la llave de la vuelta (`/perfil?pago=…`): la ficha se inserta con ese id, un trigger las une y activa el plan. La activación de `confirmar_pago_stripe` pasa al trigger `pagos_activar_plan`, así que también vale al "Vincular" desde Pagos; `stripe-webhook`, `stripe-checkout` y `acceso-cliente` no cambian. Se cobra `precio_plan` × `meses_plan` de Configuración. La pregunta del DISC sale del cuestionario: se saltan esas preguntas si hay un test con el email del pago, y se hacen si no lo hay. Quien paga y no termina deja un aviso (se resuelve solo) y en Pagos se copia su enlace. `PlanBookingDialog` (sin uso) pasa a ser `ElegirPlan`. Probado: 68 migraciones en Postgres local, la función con Stripe simulado y el recorrido en móvil con los envíos interceptados.
+  >
+  > El pago cobra de verdad cuando Stripe pase a modo real (T11.5). Los intentos de pago sin terminar guardan nombre, email y teléfono: su plazo de borrado va con D3.
+- Aceptación: nadie rellena el cuestionario sin haber pagado, y al enviarlo tiene el plan activo y el calendario de su psicóloga delante.
+
 ## 5. Orden recomendado
 
 F1 → F2 → F4 → F3. Y en paralelo, F5 (son tareas de la jefa y la asesoría, no de código).
@@ -115,3 +124,4 @@ F1 → F2 → F4 → F3. Y en paralelo, F5 (son tareas de la jefa y la asesoría
 | 15/12/2026 | F1.6 hecha: el cliente cambia sus condiciones de pareja desde Mi perfil. Migración aplicada en producción. |
 | 15/12/2026 | D2 y D5 decididas. F3.1 y F4.1 confirmadas; F3.2 hecha: los dos acuerdan la cita desde su área. Migración aplicada en producción. F3.3 y F4.2 esperan al envío de emails (T12.0, T12.1). |
 | 15/12/2026 | D7 decidida y F6.1 hecha: la baja cierra los matches que no han tenido la cita y avisa; aviso al crear un match a mano. Migración aplicada en producción. |
+| 16/12/2026 | D8 decidida y F7.1 hecha: se elige plan y se paga antes del cuestionario, que acaba en el calendario de la psicóloga. Migración aplicada en producción. |

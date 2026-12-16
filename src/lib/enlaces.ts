@@ -1,13 +1,19 @@
 // T10.3 · Direcciones externas en un solo sitio: las citas de cal.com (cuenta equipo-afin).
 
-/** Sesión de descubrimiento, gratis: Precios, diálogo de planes, final del test DISC y final del cuestionario. */
+/** Sesión de descubrimiento, gratis: Precios, final del test DISC y "aún no hemos hablado contigo" al elegir plan. */
 export const RESERVA_DESCUBRIMIENTO = "https://cal.com/equipo-afin/descubrimiento";
 
 /**
- * T17.2 · Cita de seguimiento ("Cita en Afín", oculta en cal.com): el cliente reserva sus sesiones desde su área y la
- * psicóloga, desde Pagos. Con T9.4, cada reserva entra sola en sus sesiones.
+ * T17.2 · Cita de seguimiento ("Cita en Afín", oculta en cal.com): el cliente reserva sus sesiones al terminar el
+ * cuestionario (F7.1) y desde su área, y la psicóloga, desde Pagos. Con T9.4, cada reserva entra sola en sus sesiones.
  */
 export const RESERVA_SESIONES = "https://cal.com/equipo-afin/sesion";
+
+/** La web publicada. Los enlaces para clientes no pueden llevar a la vista previa de Lovable: es privada y no la ven. */
+const WEB = "https://afinafin.lovable.app";
+
+/** F7.1 · El cuestionario de quien ya pagó en la web (pagos.perfil_previsto). */
+export const enlaceCuestionario = (llave: string) => `${WEB}/perfil?pago=${llave}`;
 
 /** El enlace de la cita con su nombre y su email ya puestos (parámetros `name` y `email` de cal.com). */
 export function enlaceReserva(base: string, nombre: string, email: string | null) {

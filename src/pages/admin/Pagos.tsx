@@ -8,7 +8,7 @@ import { useActualizarPago, useCrearPago, useEliminarPago, usePagos } from "@/ho
 import { PlanBadge } from "@/components/admin/Badges";
 import BuscadorPerfil from "@/components/admin/BuscadorPerfil";
 import { ESTADO_PAGO, estadoVisible, urlStripe } from "@/lib/pagos";
-import { enlaceReserva, RESERVA_SESIONES } from "@/lib/enlaces";
+import { enlaceCuestionario, enlaceReserva, RESERVA_SESIONES } from "@/lib/enlaces";
 
 const formVacio = () => ({
   perfil: null as Perfil | null,
@@ -61,6 +61,13 @@ const Pagos = () => {
 
   const vincular = (pagoId: string, perfil: Perfil) =>
     actualizarPago.mutate({ id: pagoId, cambios: { perfil_id: perfil.id } }, { onSuccess: () => setVinculando(null), onError });
+
+  // F7.1: pagó en la web y aún no ha enviado el cuestionario; con este enlace sigue donde lo dejó.
+  const copiarCuestionario = (llave: string) =>
+    navigator.clipboard.writeText(enlaceCuestionario(llave)).then(
+      () => toast({ title: "Enlace copiado", description: "Mándaselo al cliente: abre su cuestionario, ya pagado." }),
+      () => toast({ title: "No se pudo copiar", description: enlaceCuestionario(llave), variant: "destructive" }),
+    );
 
   const del = (id: string) => {
     if (!confirm("¿Eliminar este pago?")) return;
@@ -147,11 +154,16 @@ const Pagos = () => {
                     ) : vinculando === c.id ? (
                       <BuscadorPerfil onSelect={(perfil) => vincular(c.id, perfil)} />
                     ) : (
-                      <span className="inline-flex items-center gap-2">
+                      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                         {c.nombre_completo}
-                        <button onClick={() => setVinculando(c.id)} className="px-2 py-0.5 rounded-full text-xs font-body font-medium border bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100">
+                        <button onClick={() => setVinculando(c.id)} className="px-2 py-0.5 rounded-full text-xs font-body font-medium border whitespace-nowrap bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100">
                           Sin perfil · Vincular
                         </button>
+                        {c.perfil_previsto && !c.perfil_suprimido_at && c.estado === "pagado" && (
+                          <button onClick={() => copiarCuestionario(c.perfil_previsto!)} className="text-xs text-gold-texto hover:underline whitespace-nowrap">
+                            Copiar enlace del cuestionario
+                          </button>
+                        )}
                       </span>
                     )}
                   </td>
