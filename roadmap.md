@@ -3,7 +3,8 @@
 - [x] Tipografía Varela Round con un solo grosor.
 - [x] Comprobar portada en ordenador y móvil, y acceso al quiz.
 - [x] Crear dos opciones adicionales de logo.
-- [x] Elegir el logo definitivo: opción A6 indicada por la usuaria.
-- [ ] Aplicar la imagen exacta del logo A6; pendiente de que la usuaria la adjunte.
+- [x] Retirar la propuesta rechazada de una A con círculos laterales dentro de un cuadrado azul.
+- [ ] Elegir una nueva composición de A y dos círculos; pendiente de la respuesta de la usuaria.
+- [ ] Aplicar el nuevo logo elegido y su icono de pestaña; pendiente de la elección.
 - [x] Dar predominio al azul marino en la principal y comprobar ordenador y móvil.
 - [x] Quitar la foto y dejar la portada sin fotografías.
