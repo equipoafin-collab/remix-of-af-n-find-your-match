@@ -19,7 +19,8 @@ const Navbar = () => {
       navigate("/" + hash);
     } else {
       const el = document.querySelector(hash);
-      el?.scrollIntoView({ behavior: "smooth" });
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
     }
   };
 
@@ -56,7 +57,7 @@ const Navbar = () => {
           <Button variant="ghost" onClick={() => setPricesOpen(true)} className="h-auto p-0 text-sm font-body text-muted-foreground hover:text-foreground">
             Precios
           </Button>
-          <button onClick={handleCTA} className="px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity">
+          <button onClick={handleCTA} className="afin-hover-lift rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90 afin-shadow-hover active:translate-y-0">
             Comenzar
           </button>
         </div>
@@ -88,7 +89,7 @@ const Navbar = () => {
           <button onClick={() => handleAnchor("#testimonios")} className="text-sm text-muted-foreground text-left">Testimonios</button>
           <Button variant="ghost" onClick={() => { setIsOpen(false); setPricesOpen(true); }} className="h-auto justify-start p-0 text-sm text-muted-foreground">Precios</Button>
           
-          <button onClick={handleCTA} className="px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium w-full">
+          <button onClick={handleCTA} className="afin-hover-lift w-full rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90 active:translate-y-0">
             Comenzar
           </button>
         </motion.div>

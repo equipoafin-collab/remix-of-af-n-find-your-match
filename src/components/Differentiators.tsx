@@ -51,7 +51,8 @@ const Differentiators = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="bg-background rounded-2xl p-6 border border-border hover:shadow-[var(--shadow-soft)] transition-shadow duration-300"
+              whileHover={{ y: -6, transition: { duration: 0.2, delay: 0 } }}
+              className="afin-hover-lift afin-shadow-hover rounded-2xl border border-border bg-background p-6 transition-all duration-300 hover:border-gold/40"
             >
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-5">
                 <feature.icon className="w-6 h-6 text-primary" />

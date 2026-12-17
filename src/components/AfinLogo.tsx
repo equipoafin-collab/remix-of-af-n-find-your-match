@@ -1,9 +1,20 @@
-import logo from "@/assets/afin-logo-conexion.asset.json";
+import logo from "@/assets/afin-anillos.svg";
 
-const AfinLogo = ({ className = "" }: { className?: string }) => (
-  <span className={`inline-flex items-center gap-2.5 text-primary ${className}`}>
-    <img src={logo.url} alt="" className="h-[1.25em] w-[1.4em] object-contain" />
-    <span className="font-display tracking-tight">Afín</span>
+type AfinLogoProps = {
+  className?: string;
+  symbolClassName?: string;
+  wordClassName?: string;
+};
+
+const AfinLogo = ({ className = "", symbolClassName = "", wordClassName = "" }: AfinLogoProps) => (
+  <span className={`inline-flex items-center gap-[0.22em] text-primary ${className}`}>
+    <img
+      src={logo}
+      alt=""
+      aria-hidden="true"
+      className={`h-[1.25em] w-[1.25em] shrink-0 object-contain ${symbolClassName}`}
+    />
+    <span className={`font-display leading-none tracking-tight ${wordClassName}`}>Afín</span>
   </span>
 );
 

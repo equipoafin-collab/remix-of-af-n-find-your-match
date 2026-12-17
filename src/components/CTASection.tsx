@@ -45,7 +45,7 @@ const CTASection = () => {
             placeholder="tu@email.com"
             className="flex-1 px-5 py-3.5 rounded-full bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 font-body text-sm focus:outline-none focus:ring-2 focus:ring-gold/50"
           />
-          <button onClick={() => navigate("/quiz")} className="px-7 py-3.5 rounded-full bg-gold text-accent-foreground font-medium text-sm hover:opacity-90 transition-opacity whitespace-nowrap">
+          <button onClick={() => navigate("/quiz")} className="afin-hover-lift whitespace-nowrap rounded-full bg-gold px-7 py-3.5 text-sm font-medium text-accent-foreground shadow-lg transition-all duration-300 hover:-translate-y-1 hover:opacity-90 afin-shadow-hover active:translate-y-0">
             Empezar gratis
           </button>
         </motion.div>

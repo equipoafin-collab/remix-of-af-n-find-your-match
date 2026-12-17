@@ -67,7 +67,7 @@ const Pricing = () => {
                 { icon: Compass, titulo: "Qué busca realmente" },
                 { icon: Users, titulo: "Qué relación quiere construir" },
               ].map(({ icon: Icon, titulo }) => (
-                <div key={titulo} className="flex flex-col items-center gap-2 rounded-xl border border-border bg-background px-3 py-4 text-center">
+                <div key={titulo} className="afin-hover-lift afin-shadow-hover flex flex-col items-center gap-2 rounded-xl border border-border bg-background px-3 py-4 text-center transition-all duration-300 hover:-translate-y-1 hover:border-gold/40">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/15">
                     <Icon className="h-5 w-5 text-gold-texto" />
                   </span>
@@ -103,7 +103,8 @@ const Pricing = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="afin-home-inverse max-w-3xl mx-auto text-center mb-8 rounded-2xl px-6 py-10 md:p-12 border-2 border-gold bg-primary shadow-[var(--shadow-elevated)]">
+          whileHover={{ y: -4, transition: { duration: 0.2, delay: 0 } }}
+          className="afin-home-inverse afin-hover-lift mx-auto mb-8 max-w-3xl rounded-2xl border-2 border-gold bg-primary px-6 py-10 text-center shadow-[var(--shadow-elevated)] transition-transform duration-300 md:p-12">
 
           <div className="inline-block px-4 py-1 rounded-full bg-gold/15 text-gold text-xs font-medium tracking-[0.15em] uppercase mb-3">
             Recomendado
@@ -134,7 +135,7 @@ const Pricing = () => {
               Sin compromiso
             </li>
           </ul>
-          <a href={RESERVA_DESCUBRIMIENTO} target="_blank" rel="noopener noreferrer" className="inline-block px-8 py-3.5 rounded-full bg-gold text-accent-foreground font-medium text-sm hover:opacity-90 transition-opacity shadow-lg">
+          <a href={RESERVA_DESCUBRIMIENTO} target="_blank" rel="noopener noreferrer" className="afin-hover-lift inline-block rounded-full bg-gold px-8 py-3.5 text-sm font-medium text-accent-foreground shadow-lg transition-all duration-300 hover:-translate-y-1 hover:opacity-90 active:translate-y-0">
             Reservar sesión gratis
           </a>
         </motion.div>
@@ -156,7 +157,8 @@ export const PaidPlans = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: i * 0.12 }}
-            className={`relative rounded-2xl p-8 border transition-shadow duration-300 flex flex-col ${
+            whileHover={{ y: -6, transition: { duration: 0.2, delay: 0 } }}
+            className={`afin-hover-lift afin-shadow-hover relative flex flex-col rounded-2xl border p-8 transition-all duration-300 ${
             plan.highlighted ?
             "bg-primary text-primary-foreground border-primary shadow-[var(--shadow-elevated)]" :
             "bg-background text-foreground border-border hover:shadow-[var(--shadow-soft)]"}`
@@ -185,7 +187,7 @@ export const PaidPlans = () => {
 
               <Button
               onClick={() => navigate(`/perfil?plan=${plan.name.toLowerCase()}`)}
-              className={`w-full py-3.5 rounded-full font-medium text-sm transition-opacity hover:opacity-90 ${
+              className={`afin-hover-lift w-full rounded-full py-3.5 text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90 active:translate-y-0 ${
               plan.highlighted ?
               "bg-gold text-accent-foreground" :
               "bg-primary text-primary-foreground"}`

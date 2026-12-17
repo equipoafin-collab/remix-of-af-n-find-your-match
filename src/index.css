@@ -203,4 +203,33 @@
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+  .afin-brand-glow {
+    text-shadow: 0 0 24px hsl(var(--gold) / 0.2), 0 0 52px hsl(var(--gold) / 0.1);
+  }
+  .afin-shadow-hover:hover {
+    box-shadow: var(--shadow-elevated);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .afin-hover-lift {
+    transform: none !important;
+  }
 }

@@ -45,7 +45,8 @@ const Testimonials = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.15 }}
-              className="bg-card rounded-2xl p-6 border border-border"
+              whileHover={{ y: -6, transition: { duration: 0.2, delay: 0 } }}
+              className="afin-hover-lift afin-shadow-hover rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:border-gold/40"
             >
               <p className="font-body text-foreground text-sm leading-relaxed mb-4 italic">
                 "{t.quote}"
