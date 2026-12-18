@@ -57,6 +57,8 @@
     --wine-light: 220 40% 25%;
     --cream: 38 35% 92%;
     --cream-dark: 38 20% 82%;
+    --brand-navy: 220.9 46.5% 19.8%;
+    --brand-cream: 31.3433 73.6264% 82.1569%;
 
     /* DISC theme — navy */
     --disc: 220 50% 28%;
@@ -205,6 +207,14 @@
   }
   .afin-brand-glow {
     text-shadow: 0 0 24px hsl(var(--gold) / 0.2), 0 0 52px hsl(var(--gold) / 0.1);
+  }
+  .afin-logo-symbol > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .afin-home .afin-logo-symbol {
+    color: hsl(var(--brand-cream));
   }
   .afin-shadow-hover:hover {
     box-shadow: var(--shadow-elevated);

@@ -7,7 +7,7 @@ import { PaidPlans } from "@/components/Pricing";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
-const Navbar = () => {
+const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [pricesOpen, setPricesOpen] = useState(false);
   const navigate = useNavigate();
@@ -37,8 +37,8 @@ const Navbar = () => {
       className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50"
     >
       <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-        <Link to="/" aria-label="Afín · Inicio" className="shrink-0 text-3xl">
-          <AfinLogo />
+        <Link to="/" aria-label="Afín · Inicio" data-afin-intro-target className="shrink-0 text-3xl">
+          <AfinLogo className={introHidden ? "opacity-0" : "opacity-100"} />
         </Link>
 
         <div className="hidden md:flex items-center gap-8">

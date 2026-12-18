@@ -9,3 +9,7 @@
 - [x] Animar la entrada de «Afín» con profundidad y la aparición en cascada del resto del hero.
 - [x] Añadir apariciones suaves al hacer scroll y efectos hover en botones y tarjetas.
 - [x] Verificar ordenador, móvil y preferencia de movimiento reducido.
+- [x] Sustituir los anillos por el SVG «3b · Gancho marcado» en toda la identidad y crear el favicon crema sobre azul.
+- [x] Crear la introducción con acercamiento 3D, vuelo al encabezado, letras escalonadas y opción de saltarla.
+- [x] Limitar la introducción a una vez por sesión y respetar movimiento reducido.
+- [x] Comprobar compilación, ordenador, móvil, salto y repetición dentro de la sesión.

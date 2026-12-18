@@ -6,14 +6,14 @@ import AfinLogo from "@/components/AfinLogo";
 
 const elegantEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-const HeroSection = () => {
+const HeroSection = ({ introHidden = false }: { introHidden?: boolean }) => {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
 
   const cascade = (delay: number) => ({
     initial: reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
     animate: { opacity: 1, y: 0 },
-    transition: reduceMotion ? { duration: 0 } : { duration: 0.7, delay, ease: elegantEase },
+    transition: reduceMotion ? { duration: 0 } : { duration: 0.7, delay: introHidden ? delay : 0, ease: elegantEase },
   });
 
   return (
@@ -24,17 +24,15 @@ const HeroSection = () => {
           <div className="relative mx-auto mb-8 flex justify-center [perspective:1200px]">
             <motion.div
               aria-hidden="true"
-              initial={reduceMotion ? { opacity: 0.35 } : { opacity: 0, scale: 0.6 }}
-              animate={reduceMotion ? { opacity: 0.35 } : { opacity: 0.5, scale: 1 }}
-              transition={reduceMotion ? { duration: 0 } : { duration: 0.8, delay: 1.65, ease: elegantEase }}
+              initial={{ opacity: introHidden ? 0 : 0.35, scale: 1 }}
+              animate={{ opacity: introHidden ? 0 : 0.5, scale: 1 }}
+              transition={{ duration: reduceMotion ? 0 : 0.5, ease: elegantEase }}
               className="absolute left-1/2 top-1/2 h-24 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/20 blur-3xl sm:h-32 sm:w-80"
             />
             <motion.div
-              initial={reduceMotion
-                ? { opacity: 1, scale: 1, z: 0, filter: "blur(0px)" }
-                : { opacity: 0, scale: 0.05, z: -1000, filter: "blur(18px)" }}
-              animate={{ opacity: 1, scale: 1, z: 0, filter: "blur(0px)" }}
-              transition={reduceMotion ? { duration: 0 } : { duration: 2.25, ease: elegantEase }}
+              initial={{ opacity: introHidden ? 0 : 1, scale: 1, z: 0, filter: "blur(0px)" }}
+              animate={{ opacity: introHidden ? 0 : 1, scale: 1, z: 0, filter: "blur(0px)" }}
+              transition={{ duration: reduceMotion ? 0 : 0.45, ease: elegantEase }}
               style={{ transformPerspective: 1200, transformStyle: "preserve-3d" }}
               className="relative z-10"
             >

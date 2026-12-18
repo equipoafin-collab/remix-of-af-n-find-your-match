@@ -120,6 +120,10 @@ export default {
   				DEFAULT: 'hsl(var(--cream))',
   				dark: 'hsl(var(--cream-dark))'
   			},
+      brand: {
+        navy: 'hsl(var(--brand-navy))',
+        cream: 'hsl(var(--brand-cream))'
+      },
   			disc: {
   				DEFAULT: 'hsl(var(--disc))',
   				light: 'hsl(var(--disc-light))',

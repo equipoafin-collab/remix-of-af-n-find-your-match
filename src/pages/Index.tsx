@@ -1,3 +1,4 @@
+import { useCallback, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
@@ -8,13 +9,37 @@ import Testimonials from "@/components/Testimonials";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
+import AfinIntro from "@/components/AfinIntro";
+
+const INTRO_KEY = "afin-intro-3b-v1";
+
+const shouldShowIntro = () => {
+  if (typeof window === "undefined") return false;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+  try {
+    return window.sessionStorage.getItem(INTRO_KEY) !== "1";
+  } catch {
+    return true;
+  }
+};
 
 const Index = () => {
+  const [showIntro, setShowIntro] = useState(shouldShowIntro);
+
+  const finishIntro = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(INTRO_KEY, "1");
+    } catch {
+      // La web sigue funcionando si el navegador bloquea el almacenamiento de sesión.
+    }
+    setShowIntro(false);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <main className="afin-home min-h-screen bg-background text-foreground">
-        <Navbar />
-        <HeroSection />
+        <Navbar introHidden={showIntro} />
+        <HeroSection introHidden={showIntro} />
         <ScrollReveal>
           <HowItWorks />
         </ScrollReveal>
@@ -31,6 +56,7 @@ const Index = () => {
           <CTASection />
         </ScrollReveal>
         <Footer />
+        {showIntro && <AfinIntro onFinish={finishIntro} />}
       </main>
     </MotionConfig>
   );
