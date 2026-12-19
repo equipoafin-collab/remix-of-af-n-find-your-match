@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
@@ -10,6 +10,8 @@ import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
 import AfinIntro from "@/components/AfinIntro";
+import AfinMarquee from "@/components/AfinMarquee";
+import ShareAfin from "@/components/ShareAfin";
 
 const INTRO_KEY = "afin-intro-3b-v1";
 
@@ -25,8 +27,10 @@ const shouldShowIntro = () => {
 
 const Index = () => {
   const [showIntro, setShowIntro] = useState(shouldShowIntro);
+  const introCompleted = useRef(false);
 
   const finishIntro = useCallback(() => {
+    introCompleted.current = true;
     try {
       window.sessionStorage.setItem(INTRO_KEY, "1");
     } catch {
@@ -39,7 +43,8 @@ const Index = () => {
     <MotionConfig reducedMotion="user">
       <main className="afin-home min-h-screen bg-background text-foreground">
         <Navbar introHidden={showIntro} />
-        <HeroSection introHidden={showIntro} />
+        <HeroSection introHidden={showIntro} introCompleted={introCompleted.current} />
+        <AfinMarquee />
         <ScrollReveal>
           <HowItWorks />
         </ScrollReveal>
@@ -56,6 +61,7 @@ const Index = () => {
           <CTASection />
         </ScrollReveal>
         <Footer />
+        <ShareAfin />
         {showIntro && <AfinIntro onFinish={finishIntro} />}
       </main>
     </MotionConfig>

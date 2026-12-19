@@ -1,84 +1,204 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AfinLogo from "@/components/AfinLogo";
+import ConnectionField from "@/components/motion/ConnectionField";
+import Magnetic from "@/components/motion/Magnetic";
+import HeartExplosion from "@/components/motion/HeartExplosion";
+import AnimatedNumber from "@/components/motion/AnimatedNumber";
+import { useFinePointer } from "@/hooks/use-fine-pointer";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const elegantEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-const HeroSection = ({ introHidden = false }: { introHidden?: boolean }) => {
+type HeroSectionProps = {
+  introHidden?: boolean;
+  introCompleted?: boolean;
+};
+
+const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectionProps) => {
   const navigate = useNavigate();
+  const sectionRef = useRef<HTMLElement>(null);
+  const navigationTimer = useRef<number | null>(null);
+  const [burst, setBurst] = useState(0);
   const reduceMotion = useReducedMotion();
+  const finePointer = useFinePointer();
+  const isMobile = useIsMobile();
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const scrollScale = useTransform(scrollYProgress, [0, 1], [1, isMobile ? 0.58 : 0.38]);
+  const scrollY = useTransform(scrollYProgress, [0, 1], [0, isMobile ? -100 : -180]);
+  const scrollOpacity = useTransform(scrollYProgress, [0, 0.8, 1], [1, 0.85, 0]);
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+  const rotateX = useSpring(rawRotateX, { stiffness: 150, damping: 22 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 150, damping: 22 });
+
+  useEffect(() => () => {
+    if (navigationTimer.current) window.clearTimeout(navigationTimer.current);
+  }, []);
 
   const cascade = (delay: number) => ({
-    initial: reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
-    animate: { opacity: 1, y: 0 },
-    transition: reduceMotion ? { duration: 0 } : { duration: 0.7, delay: introHidden ? delay : 0, ease: elegantEase },
+    initial: reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 },
+    animate: { opacity: introHidden ? 0 : 1, y: 0 },
+    transition: reduceMotion ? { duration: 0 } : { duration: 0.7, delay: introHidden ? 0 : delay, ease: elegantEase },
   });
 
-  return (
-    <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-background px-4 py-28 sm:px-6 sm:py-32">
-      <div className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-[var(--shadow-soft)]">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border-[60px] border-gold/10" />
-        <div className="relative z-10 mx-auto max-w-4xl px-5 py-10 text-center sm:px-12 sm:py-14">
-          <div className="relative mx-auto mb-8 flex justify-center [perspective:1200px]">
-            <motion.div
-              aria-hidden="true"
-              initial={{ opacity: introHidden ? 0 : 0.35, scale: 1 }}
-              animate={{ opacity: introHidden ? 0 : 0.5, scale: 1 }}
-              transition={{ duration: reduceMotion ? 0 : 0.5, ease: elegantEase }}
-              className="absolute left-1/2 top-1/2 h-24 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/20 blur-3xl sm:h-32 sm:w-80"
-            />
-            <motion.div
-              initial={{ opacity: introHidden ? 0 : 1, scale: 1, z: 0, filter: "blur(0px)" }}
-              animate={{ opacity: introHidden ? 0 : 1, scale: 1, z: 0, filter: "blur(0px)" }}
-              transition={{ duration: reduceMotion ? 0 : 0.45, ease: elegantEase }}
-              style={{ transformPerspective: 1200, transformStyle: "preserve-3d" }}
-              className="relative z-10"
-            >
-              <AfinLogo
-                className="afin-brand-glow text-6xl sm:text-7xl lg:text-8xl"
-                symbolClassName="h-[1.05em] w-[1.05em]"
-              />
-            </motion.div>
-          </div>
+  const tiltName = (event: PointerEvent<HTMLDivElement>) => {
+    if (!finePointer || reduceMotion) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    rawRotateY.set(((event.clientX - rect.left) / rect.width - 0.5) * 9);
+    rawRotateX.set((0.5 - (event.clientY - rect.top) / rect.height) * 7);
+  };
 
-          <motion.p
-            {...cascade(2.05)}
-            className="mx-auto mb-5 max-w-lg text-xs uppercase leading-relaxed tracking-[0.14em] text-gold-texto sm:text-sm"
+  const resetTilt = () => {
+    rawRotateX.set(0);
+    rawRotateY.set(0);
+  };
+
+  const startQuiz = () => {
+    if (reduceMotion) {
+      navigate("/quiz");
+      return;
+    }
+    setBurst((value) => value + 1);
+    navigationTimer.current = window.setTimeout(() => navigate("/quiz"), 620);
+  };
+
+  const copyDelay = (delay: number) => introCompleted ? delay * 0.12 : delay;
+
+  return (
+    <section ref={sectionRef} className="relative flex min-h-[100svh] items-center overflow-hidden bg-background px-3 py-24 sm:px-6 sm:py-32">
+      <motion.div
+        aria-hidden="true"
+        className="afin-aurora pointer-events-none absolute -inset-1/4 opacity-70"
+        animate={reduceMotion ? undefined : { x: [0, 55, -25, 0], y: [0, -35, 25, 0], scale: [1, 1.08, 0.97, 1] }}
+        transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <ConnectionField />
+
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, scale: 0.985 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.9, ease: elegantEase }}
+        className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden rounded-[1.75rem] border border-gold/15 bg-card/80 shadow-[var(--shadow-soft)] backdrop-blur-sm sm:rounded-[2rem]"
+      >
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border-[60px] border-gold/10"
+          animate={reduceMotion ? undefined : { rotate: [0, 18, 0], scale: [1, 1.05, 1] }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <div className="relative z-10 mx-auto max-w-4xl px-4 py-9 text-center sm:px-12 sm:py-14">
+          <motion.div
+            style={reduceMotion ? undefined : { scale: scrollScale, y: scrollY, opacity: scrollOpacity }}
+            className="relative mx-auto mb-7 flex justify-center [perspective:1200px] sm:mb-8"
           >
-            Detrás de cada conexión hay una entrevista real
-          </motion.p>
+            <motion.div
+              onPointerMove={tiltName}
+              onPointerLeave={resetTilt}
+              style={{ rotateX, rotateY, transformPerspective: 1200, transformStyle: "preserve-3d" }}
+              className="relative"
+            >
+              <motion.div
+                animate={reduceMotion || introHidden ? undefined : { y: [0, -5, 0] }}
+                transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <motion.div
+                  initial={introHidden || (!introCompleted && !reduceMotion)
+                    ? { opacity: 0, scale: 0.05, z: -1100, rotateZ: -5, filter: "blur(20px)" }
+                    : { opacity: 1, scale: 1, z: 0, rotateZ: 0, filter: "blur(0px)" }}
+                  animate={introHidden
+                    ? { opacity: 0, scale: 0.05 }
+                    : { opacity: 1, scale: 1, z: 0, rotateZ: 0, filter: "blur(0px)" }}
+                  transition={introCompleted || reduceMotion
+                    ? { duration: reduceMotion ? 0 : 0.3 }
+                    : { duration: 2.15, ease: elegantEase }}
+                  style={{ transformPerspective: 1200, transformStyle: "preserve-3d" }}
+                  className="relative z-10"
+                >
+                  {!introHidden && !introCompleted && !reduceMotion && (
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ opacity: 0, scale: 0.05, x: -100 }}
+                      animate={{ opacity: [0, 0.5, 0], scale: [0.05, 1.5, 2], x: [-100, 0, 110] }}
+                      transition={{ duration: 2.1, ease: elegantEase }}
+                      className="absolute left-1/2 top-1/2 -z-10 h-20 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/25 blur-3xl sm:w-80"
+                    />
+                  )}
+                  <AfinLogo
+                    animatedWord={!introHidden && !introCompleted}
+                    letterDelay={0.22}
+                    className="afin-brand-glow text-[3.65rem] sm:text-7xl lg:text-8xl"
+                  />
+                  {!introHidden && !reduceMotion && (
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ opacity: 0, x: "-180%" }}
+                      animate={{ opacity: [0, 0.4, 0], x: "320%" }}
+                      transition={{ duration: 1.5, delay: introCompleted ? 0 : 1.55, repeat: Infinity, repeatDelay: 4.2, ease: "easeInOut" }}
+                      className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-gold/60 to-transparent"
+                    />
+                  )}
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+
+          <motion.div {...cascade(copyDelay(1.15))} className="relative mx-auto mb-5 max-w-lg overflow-hidden">
+            <p className="text-gradient-gold text-xs uppercase leading-relaxed tracking-[0.14em] sm:text-sm">
+              Detrás de cada conexión hay una entrevista real
+            </p>
+            {!reduceMotion && (
+              <motion.span
+                aria-hidden="true"
+                animate={{ opacity: [0, 0.45, 0], x: ["-120%", "420%"] }}
+                transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 3.5, ease: "easeInOut" }}
+                className="absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-gold/40 to-transparent"
+              />
+            )}
+          </motion.div>
           <motion.h1
-            {...cascade(2.18)}
-            className="font-display text-3xl leading-[1.2] tracking-tight text-primary sm:text-5xl lg:text-[3.25rem]"
+            {...cascade(copyDelay(1.3))}
+            className="font-display text-[1.75rem] leading-[1.25] tracking-tight text-primary sm:text-5xl lg:text-[3.25rem]"
           >
             Te escuchamos, te conocemos
             <span className="mt-3 block text-warm">y encontramos a tu pareja perfecta</span>
           </motion.h1>
-          <motion.p {...cascade(2.31)} className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <motion.p {...cascade(copyDelay(1.45))} className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
             A través de entrevistas personales.<br />
             Porque lo importante no se mide en algoritmos.
           </motion.p>
-          <motion.div {...cascade(2.44)} className="mt-8 border-t border-primary/10 pt-7">
+          <motion.div {...cascade(copyDelay(1.6))} className="mt-8 border-t border-primary/10 pt-7">
             <p className="mx-auto max-w-lg text-lg leading-relaxed text-primary sm:text-xl">
               ¿Quieres saber cuál es tu DISC y cómo eres en pareja?
             </p>
-            <Button
-              onClick={() => navigate("/quiz")}
-              className="afin-hover-lift group mt-5 h-auto min-h-16 w-full gap-4 rounded-full bg-primary px-9 py-5 text-xl text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.2)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:bg-wine-light hover:shadow-[0_14px_34px_hsl(var(--primary)/0.3)] active:translate-y-0 sm:w-auto sm:min-w-72 sm:text-2xl"
-            >
-              <Sparkles className="h-6 w-6 shrink-0" aria-hidden="true" />
-              Pulsa aquí
-              <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Button>
-            <p className="mt-3 text-sm text-muted-foreground">9 preguntas · 2 minutos · Descubre tu estilo de querer</p>
+            <Magnetic className="mt-5 w-full sm:w-auto">
+              <Button
+                onClick={startQuiz}
+                className="group relative h-auto min-h-16 w-full gap-4 overflow-hidden rounded-full bg-primary px-8 py-5 text-xl text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.2)] transition-colors duration-300 hover:bg-wine-light sm:min-w-72 sm:px-9 sm:text-2xl"
+              >
+                <motion.span
+                  animate={reduceMotion ? undefined : { rotate: [0, 10, -8, 0], scale: [1, 1.12, 1] }}
+                  transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 2.5 }}
+                >
+                  <Sparkles className="h-6 w-6 shrink-0" aria-hidden="true" />
+                </motion.span>
+                Pulsa aquí
+                <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Button>
+              <HeartExplosion burst={burst} />
+            </Magnetic>
+            <p className="mt-3 text-sm text-muted-foreground">
+              <AnimatedNumber value={9} /> preguntas · <AnimatedNumber value={2} /> minutos · Descubre tu estilo de querer
+            </p>
             <p className="mx-auto mt-5 max-w-lg text-xs leading-relaxed text-muted-foreground">
               DISC es una metodología usada en RRHH y en Psicología que revela cómo te relacionas, comunicas y conectas con los demás para potenciar tus relaciones personales.
             </p>
           </motion.div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 };

@@ -13,3 +13,9 @@
 - [x] Crear la introducción con acercamiento 3D, vuelo al encabezado, letras escalonadas y opción de saltarla.
 - [x] Limitar la introducción a una vez por sesión y respetar movimiento reducido.
 - [x] Comprobar compilación, ordenador, móvil, salto y repetición dentro de la sesión.
+- [ ] Convertir el logo 3b en la A de «Afín» en encabezado, portada, pie e introducción, conservando el favicon.
+- [ ] Renovar la introducción y la portada con profundidad 3D, letras escalonadas, partículas interactivas y nombre vivo.
+- [ ] Extender el dinamismo a la web pública: transiciones, revelados, parallax, escenas fijas, cinta, tarjetas, botones, cifras, iconos y progreso.
+- [ ] Adaptar los efectos a móvil, tablet y escritorio, con alternativas táctiles y movimiento reducido sin animaciones.
+- [ ] Añadir metadatos sociales, imagen Open Graph de 1200×630 y botón móvil para compartir.
+- [ ] Verificar textos, compilación, pruebas y comportamiento visual a 375, 768 y 1440 px.
