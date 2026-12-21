@@ -4,6 +4,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Fragment, lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
+import PublicExperience from "@/components/motion/PublicExperience";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 const Perfil = lazy(() => import("./pages/Perfil"));
@@ -44,14 +46,28 @@ const Cargando = () => <main className="min-h-screen bg-background" aria-busy="t
 // Estas páginas leen sus filtros de la URL al montarse (enlaces del Dashboard, T8.2): con otra URL, se vuelven a montar.
 const FiltrosDeUrl = ({ children }: { children: ReactNode }) => <Fragment key={useLocation().search}>{children}</Fragment>;
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Suspense fallback={<Cargando />}>
-          <Routes>
+const RouteViews = () => {
+  const location = useLocation();
+  const reduceMotion = useReducedMotion();
+  const transitionKey = location.pathname.startsWith("/admin")
+    ? "admin"
+    : location.pathname.startsWith("/mi-area")
+      ? "cliente"
+      : location.pathname;
+
+  return (
+    <>
+      <PublicExperience />
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={transitionKey}
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
+          transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.16, 1, 0.3, 1] }}
+          className="min-h-screen"
+        >
+          <Routes location={location}>
             <Route path="/" element={<Index />} />
             <Route path="/perfil" element={<Perfil />} />
             <Route path="/perfil/documentos" element={<PerfilDocumentos />} />
@@ -92,8 +108,24 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </Suspense>
-      </BrowserRouter>
+        </motion.div>
+      </AnimatePresence>
+    </>
+  );
+};
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <Toaster />
+      <Sonner />
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <Suspense fallback={<Cargando />}>
+            <RouteViews />
+          </Suspense>
+        </BrowserRouter>
+      </MotionConfig>
     </TooltipProvider>
   </QueryClientProvider>
 );

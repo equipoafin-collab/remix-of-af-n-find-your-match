@@ -1,4 +1,5 @@
 import { useOutletContext } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { CalendarPlus, Check, ChevronDown, Loader2, MapPin } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import AgendarCita from "@/components/cliente/AgendarCita";
@@ -58,11 +59,20 @@ const Informe = ({ informe }: { informe: NonNullable<MiMatch["informe"]> }) => {
 
 const TarjetaMatch = ({ match }: { match: MiMatch }) => {
   const { otra } = match;
+  const reduceMotion = useReducedMotion();
   const citaFutura = !!match.fecha_cita && new Date(match.fecha_cita) > new Date();
   const citaProxima = match.estado === "cita_agendada" && citaFutura;
   const citaCancelada = match.estado === "cerrado" && citaFutura; // como en el calendario (mis_citas)
   return (
-    <article className={`${tarjeta} p-5 space-y-4`}>
+    <motion.article
+      drag={reduceMotion ? false : "x"}
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.38}
+      dragDirectionLock
+      whileDrag={reduceMotion ? undefined : { scale: 0.99, rotateZ: 0.6 }}
+      style={{ touchAction: "pan-y" }}
+      className={`${tarjeta} cursor-grab p-5 space-y-4 active:cursor-grabbing`}
+    >
       <header className="flex items-center gap-4">
         <FotoPerfil path={otra.foto_url} nombre={otra.nombre} className="w-14 h-14 rounded-full text-lg shrink-0" />
         <div>
@@ -125,7 +135,7 @@ const TarjetaMatch = ({ match }: { match: MiMatch }) => {
       <AgendarCita match={match} />
       <FeedbackCita match={match} />
       {match.informe && <Informe informe={match.informe} />}
-    </article>
+    </motion.article>
   );
 };
 

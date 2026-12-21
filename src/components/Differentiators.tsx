@@ -1,5 +1,7 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Brain, Heart, Shield, Sparkles } from "lucide-react";
+import WordReveal from "@/components/motion/WordReveal";
+import TiltCard from "@/components/motion/TiltCard";
 
 const features = [
   {
@@ -25,45 +27,43 @@ const features = [
 ];
 
 const Differentiators = () => {
+  const reduceMotion = useReducedMotion();
+
   return (
-    <section id="diferencia" className="py-16 md:py-20 bg-card">
-      <div className="max-w-6xl mx-auto px-6">
+    <section id="diferencia" className="bg-card py-16 md:py-20">
+      <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          transition={{ duration: reduceMotion ? 0 : 0.6 }}
+          className="mb-12 text-center"
         >
-          <p className="text-gold-texto font-body text-sm tracking-[0.2em] uppercase font-semibold mb-4">
-            Nuestra diferencia
-          </p>
-          <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">
-            No es una app de citas
-          </h2>
+          <p className="mb-4 font-body text-sm font-semibold uppercase tracking-[0.2em] text-gold-texto">Nuestra diferencia</p>
+          <WordReveal text="No es una app de citas" className="font-display text-4xl font-bold text-foreground md:text-5xl" />
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 gap-6 md:gap-8">
-          {features.map((feature, i) => (
-            <motion.div
+        <div className="grid gap-6 sm:grid-cols-2 md:gap-8">
+          {features.map((feature, index) => (
+            <TiltCard
               key={feature.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              whileHover={{ y: -6, transition: { duration: 0.2, delay: 0 } }}
-              className="afin-hover-lift afin-shadow-hover rounded-2xl border border-border bg-background p-6 transition-all duration-300 hover:border-gold/40"
+              delay={index * 0.09}
+              className="afin-shadow-hover rounded-2xl border border-border bg-background transition-colors duration-300 hover:border-gold/40"
             >
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-5">
-                <feature.icon className="w-6 h-6 text-primary" />
+              <div className="p-6">
+                <motion.div
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.6, rotate: -12 }}
+                  whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.15 + index * 0.08 }}
+                  className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110"
+                >
+                  <feature.icon className="h-6 w-6 text-primary" />
+                </motion.div>
+                <h3 className="mb-2 font-display text-xl font-semibold text-foreground">{feature.title}</h3>
+                <p className="font-body leading-relaxed text-muted-foreground">{feature.description}</p>
               </div>
-              <h3 className="font-display text-xl font-semibold text-foreground mb-2">
-                {feature.title}
-              </h3>
-              <p className="font-body text-muted-foreground leading-relaxed">
-                {feature.description}
-              </p>
-            </motion.div>
+            </TiltCard>
           ))}
         </div>
       </div>

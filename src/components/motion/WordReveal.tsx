@@ -12,43 +12,59 @@ type WordRevealProps = {
   as?: keyof typeof tags;
   className?: string;
   delay?: number;
+  accentPhrase?: string;
+  accentClassName?: string;
 };
 
-const WordReveal = ({ text, as = "h2", className = "", delay = 0 }: WordRevealProps) => {
+const WordReveal = ({
+  text,
+  as = "h2",
+  className = "",
+  delay = 0,
+  accentPhrase,
+  accentClassName = "",
+}: WordRevealProps) => {
   const reduceMotion = useReducedMotion();
   const Component = tags[as];
   const words = text.split(" ");
+  const accentWords = accentPhrase?.split(" ") ?? [];
+  const accentStart = accentWords.length
+    ? words.findIndex((_, start) => accentWords.every((word, offset) => words[start + offset] === word))
+    : -1;
 
   return (
     <Component
       aria-label={text}
       initial={reduceMotion ? false : "hidden"}
       whileInView="visible"
-      viewport={{ once: true, amount: 0.6 }}
+      viewport={{ once: true, amount: 0.4 }}
       variants={{
         hidden: {},
         visible: { transition: { staggerChildren: reduceMotion ? 0 : 0.055, delayChildren: delay } },
       }}
       className={className}
     >
-      {words.map((word, index) => (
-        <motion.span
-          key={`${word}-${index}`}
-          aria-hidden="true"
-          className="inline-block"
-          variants={{
-            hidden: { opacity: 0, y: 24, rotateX: -35 },
-            visible: {
-              opacity: 1,
-              y: 0,
-              rotateX: 0,
-              transition: { duration: reduceMotion ? 0 : 0.65, ease: [0.16, 1, 0.3, 1] },
-            },
-          }}
-        >
-          {word}{index < words.length - 1 ? "\u00a0" : ""}
-        </motion.span>
-      ))}
+      {words.map((word, index) => {
+        const accented = accentStart >= 0 && index >= accentStart && index < accentStart + accentWords.length;
+        return (
+          <motion.span
+            key={`${word}-${index}`}
+            aria-hidden="true"
+            className={`inline-block ${accented ? accentClassName : ""}`}
+            variants={{
+              hidden: { opacity: 0, y: 24, rotateX: -35 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                rotateX: 0,
+                transition: { duration: reduceMotion ? 0 : 0.65, ease: [0.16, 1, 0.3, 1] },
+              },
+            }}
+          >
+            {word}{index < words.length - 1 ? "\u00a0" : ""}
+          </motion.span>
+        );
+      })}
     </Component>
   );
 };

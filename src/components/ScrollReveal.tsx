@@ -14,10 +14,10 @@ const ScrollReveal = ({ children, className = "", delay = 0 }: ScrollRevealProps
 
   return (
     <motion.div
-      initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={reduceMotion ? { duration: 0 } : { duration: 0.75, delay, ease: elegantEase }}
+      initial={reduceMotion ? false : { opacity: 0, y: 42, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={reduceMotion ? { duration: 0 } : { duration: 0.8, delay, ease: elegantEase }}
       className={className}
     >
       {children}
