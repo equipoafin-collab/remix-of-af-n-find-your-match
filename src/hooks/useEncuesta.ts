@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { MiEncuesta, Voto } from "@/lib/encuesta";
+import type { MiEncuesta, MiHistorial, Voto } from "@/lib/encuesta";
 
 const clave = (userId: string | undefined) => ["mi-encuesta", userId ?? "sin-sesion"];
 
@@ -30,7 +30,10 @@ export function useVotar(userId: string | undefined) {
       });
       if (error) throw error;
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: clave(userId) }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: clave(userId) });
+      queryClient.invalidateQueries({ queryKey: ["mi-historial-encuestas", userId] });
+    },
   });
 }
 
@@ -46,5 +49,33 @@ export function useCompletarPerfil(userId: string | undefined) {
       queryClient.invalidateQueries({ queryKey: clave(userId) });
       queryClient.invalidateQueries({ queryKey: ["mi-perfil-disc", userId] });
     },
+  });
+}
+
+/** «Mi perfil»: mis encuestas con su acierto, mi racha y mi «Radar». Solo lo mío; null sin perfil verificado. */
+export function useMiHistorialEncuestas(userId: string | undefined) {
+  return useQuery({
+    queryKey: ["mi-historial-encuestas", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("mi_historial_encuestas");
+      if (error) throw error;
+      return data as unknown as MiHistorial | null;
+    },
+    enabled: !!userId,
+  });
+}
+
+/** Baja de los correos con la llave del enlace: no necesita sesión. Devuelve si la llave existe. */
+export function useBajaCorreos(token: string) {
+  return useQuery({
+    queryKey: ["baja-correos", token],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("baja_correos", { _token: token });
+      if (error) throw error;
+      return data;
+    },
+    enabled: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token),
+    retry: false,
+    staleTime: Infinity,
   });
 }

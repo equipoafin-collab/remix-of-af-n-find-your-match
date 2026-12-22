@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Loader2, LogOut, MessagesSquare, ShieldCheck, Trash2 } from "lucide-react";
+import { Flame, Loader2, LogOut, MessagesSquare, Radar, ShieldCheck, Trash2 } from "lucide-react";
 import AfinLogo from "@/components/AfinLogo";
 import PedirEnlace from "@/components/perfil/PedirEnlace";
 import {
@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/hooks/cliente/useMiArea";
+import { useMiHistorialEncuestas } from "@/hooks/useEncuesta";
+import { aciertosDe, ETIQUETA_GRUPO, type MiHistorial } from "@/lib/encuesta";
 import { useMiPerfilDisc, useRetirarPermisoCorreos, useSolicitarBorrado } from "@/hooks/useMiPerfilDisc";
 import { useToast } from "@/hooks/use-toast";
 import { DISC_META, type DiscType } from "@/lib/disc";
@@ -61,6 +63,59 @@ const Resultado = ({ resultado }: { resultado: ResultadoPerfilDisc }) => {
         <p><strong className="text-foreground">Tu estilo secundario, {secundario.title}.</strong> {secundario.enPareja}</p>
       </div>
       <Link to="/quiz" className={botonSecundario}>Repetir el test</Link>
+    </section>
+  );
+};
+
+const ACIERTO = { acierto: "Acertaste", fallo: "No acertaste", pendiente: "Aún sin suficientes respuestas" };
+const semanas = (n: number) => (n === 1 ? "1 semana seguida" : `${n} semanas seguidas`);
+
+const HistorialEncuestas = ({ datos }: { datos: MiHistorial }) => (
+  <>
+    <dl className="grid gap-3 sm:grid-cols-2">
+      <div className="rounded-xl border border-border bg-background px-4 py-3">
+        <dt className="flex items-center gap-2 font-body text-sm text-muted-foreground"><Flame className="h-4 w-4 text-gold-texto" aria-hidden="true" /> Racha</dt>
+        <dd className="font-display text-2xl text-foreground">{semanas(datos.racha)}</dd>
+        <dd className="font-body text-xs text-muted-foreground">votando sin saltarte ninguna</dd>
+      </div>
+      <div className="rounded-xl border border-border bg-background px-4 py-3">
+        <dt className="flex items-center gap-2 font-body text-sm text-muted-foreground"><Radar className="h-4 w-4 text-gold-texto" aria-hidden="true" /> Radar</dt>
+        <dd className="font-display text-2xl text-foreground">{datos.radar ? `${datos.radar.porcentaje} % de aciertos` : "Aún sin datos"}</dd>
+        <dd className="font-body text-xs text-muted-foreground">
+          {datos.radar ? `${datos.radar.aciertos} de ${datos.radar.evaluadas} predicciones` : "se calcula cuando cierren tus encuestas"}
+        </dd>
+      </div>
+    </dl>
+    {datos.historial.length > 0 && (
+      <ul className="divide-y divide-border border-t border-border">
+        {datos.historial.map((h) => (
+          <li key={h.id} className="space-y-1 py-4 font-body text-sm leading-relaxed">
+            <p className="text-foreground">{h.pregunta}</p>
+            <p className="text-muted-foreground">Tu respuesta: «{h.opciones[h.voto.respuesta - 1]}»</p>
+            {aciertosDe(h.voto).map((a) => (
+              <p key={a.grupo} className="text-muted-foreground">
+                Tu predicción sobre {ETIQUETA_GRUPO[a.grupo]}: «{h.opciones[a.prediccion - 1]}»
+                {" · "}
+                <span className={a.acierto === "acierto" ? "text-gold-texto" : "text-foreground"}>{h.cerrada ? ACIERTO[a.acierto] : "Se sabrá al cierre"}</span>
+              </p>
+            ))}
+          </li>
+        ))}
+      </ul>
+    )}
+  </>
+);
+
+const MisEncuestas = ({ userId }: { userId: string }) => {
+  const { data } = useMiHistorialEncuestas(userId);
+  return (
+    <section className={`${tarjeta} space-y-4`}>
+      <h2 className="flex items-center gap-2 font-display text-xl"><MessagesSquare className="h-5 w-5 text-gold-texto" aria-hidden="true" /> Ellas contra ellos</h2>
+      <p className="font-body text-sm leading-relaxed text-muted-foreground">
+        Cada semana, una pregunta: responde tú y adivina qué dirá el otro grupo. Aquí guardamos tus respuestas; solo las ves tú.
+      </p>
+      {data && <HistorialEncuestas datos={data} />}
+      <Link to="/encuesta" className={boton}>Ir a la encuesta semanal</Link>
     </section>
   );
 };
@@ -186,13 +241,7 @@ const MiPerfil = () => {
                 Qué bien verte por aquí. Este es tu espacio: tu resultado, tus datos y tus permisos, solo para ti.
               </p>
             </div>
-            <section className={`${tarjeta} space-y-3`}>
-              <h2 className="flex items-center gap-2 font-display text-xl"><MessagesSquare className="h-5 w-5 text-gold-texto" aria-hidden="true" /> Ellas contra ellos</h2>
-              <p className="font-body text-sm leading-relaxed text-muted-foreground">
-                Cada semana, una pregunta: responde tú y adivina qué dirá el otro grupo. Los resultados se ven al cierre.
-              </p>
-              <Link to="/encuesta" className={boton}>Ir a la encuesta semanal</Link>
-            </section>
+            <MisEncuestas userId={sesion.user.id} />
             {data.resultado && <Resultado resultado={data.resultado} />}
             <section className={`${tarjeta} space-y-3`}>
               <h2 className="font-display text-xl">Tus datos</h2>

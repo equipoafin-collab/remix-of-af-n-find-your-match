@@ -331,6 +331,85 @@ export type Database = {
         }
         Relationships: []
       }
+      encuesta_envios: {
+        Row: {
+          created_at: string
+          encuesta_id: string
+          enviado_at: string | null
+          error: string | null
+          id: string
+          perfil_disc_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          encuesta_id: string
+          enviado_at?: string | null
+          error?: string | null
+          id?: string
+          perfil_disc_id: string
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          encuesta_id?: string
+          enviado_at?: string | null
+          error?: string | null
+          id?: string
+          perfil_disc_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "encuesta_envios_encuesta_id_fkey"
+            columns: ["encuesta_id"]
+            isOneToOne: false
+            referencedRelation: "encuestas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "encuesta_envios_perfil_disc_id_fkey"
+            columns: ["perfil_disc_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles_disc"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      encuesta_pistas: {
+        Row: {
+          aprobada_at: string | null
+          aprobada_por: string | null
+          encuesta_id: string
+          texto: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aprobada_at?: string | null
+          aprobada_por?: string | null
+          encuesta_id: string
+          texto: string
+          updated_at?: string
+        }
+        Update: {
+          aprobada_at?: string | null
+          aprobada_por?: string | null
+          encuesta_id?: string
+          texto?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "encuesta_pistas_encuesta_id_fkey"
+            columns: ["encuesta_id"]
+            isOneToOne: true
+            referencedRelation: "encuestas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       encuesta_votos: {
         Row: {
           created_at: string
@@ -1055,6 +1134,7 @@ export type Database = {
       }
       perfiles_disc: {
         Row: {
+          baja_token: string
           borrado_solicitado_at: string | null
           consentimiento_correos: boolean
           consentimiento_correos_at: string | null
@@ -1075,6 +1155,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          baja_token?: string
           borrado_solicitado_at?: string | null
           consentimiento_correos?: boolean
           consentimiento_correos_at?: string | null
@@ -1094,6 +1175,7 @@ export type Database = {
           verificado_at?: string | null
         }
         Update: {
+          baja_token?: string
           borrado_solicitado_at?: string | null
           consentimiento_correos?: boolean
           consentimiento_correos_at?: string | null
@@ -1553,6 +1635,7 @@ export type Database = {
         Args: { _accion: string; _perfil_ids: string[] }
         Returns: undefined
       }
+      baja_correos: { Args: { _token: string }; Returns: boolean }
       borrar_encuesta: { Args: { _id: string }; Returns: undefined }
       buscar_notas: { Args: { _texto: string }; Returns: Json }
       cambiar_estado_cliente: {
@@ -1581,7 +1664,34 @@ export type Database = {
         }
         Returns: undefined
       }
-      encuesta_resultados: { Args: { _encuesta_id: string }; Returns: Json }
+      encuesta_calculo: {
+        Args: { _encuesta_id: string }
+        Returns: {
+          ac: number
+          ao: number
+          nc: number
+          no_: number
+          pc: number[]
+          po: number[]
+          rc: number[]
+          ro: number[]
+          top_c: number[]
+          top_o: number[]
+        }[]
+      }
+      encuesta_correos_resumen: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      encuesta_mi_voto: {
+        Args: { _encuesta_id: string; _perfil_disc_id: string }
+        Returns: Json
+      }
+      encuesta_minimo_respuestas: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      encuesta_porcentajes: { Args: { _recuento: number[] }; Returns: number[] }
       encuestas_admin: { Args: Record<PropertyKey, never>; Returns: Json }
       estado_automatizaciones: {
         Args: Record<PropertyKey, never>
@@ -1603,6 +1713,10 @@ export type Database = {
           _semana: string
         }
         Returns: string
+      }
+      guardar_pista: {
+        Args: { _aprobada: boolean; _encuesta_id: string; _texto: string }
+        Returns: undefined
       }
       has_role: {
         Args: {
@@ -1690,6 +1804,10 @@ export type Database = {
       }
       mi_area: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_encuesta: { Args: Record<PropertyKey, never>; Returns: Json }
+      mi_historial_encuestas: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       mi_perfil: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_perfil_disc: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_perfil_id: { Args: Record<PropertyKey, never>; Returns: string }
@@ -1732,10 +1850,20 @@ export type Database = {
         }
         Returns: Json
       }
+      reservar_envios_encuesta: {
+        Args: { _encuesta_id: string; _tipo: string }
+        Returns: {
+          baja_token: string
+          email: string
+          envio_id: string
+          nombre: string
+        }[]
+      }
       responder_ronda: {
         Args: { _elegido: string; _motivo: string; _ronda_id: string }
         Returns: undefined
       }
+      resultado_encuesta: { Args: { _encuesta_id: string }; Returns: Json }
       retirar_permiso_correos: {
         Args: Record<PropertyKey, never>
         Returns: boolean

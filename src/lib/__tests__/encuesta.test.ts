@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { esLunes, estadoEncuesta, fechaHoraMadrid, gruposAPredecir, lunesDe, opcionGanadora, porcentajes, siguienteLunesLibre, votoCompleto } from "../encuesta";
+import { aciertosDe, esLunes, estadoEncuesta, fechaHoraMadrid, gruposAPredecir, lunesDe, siguienteLunesLibre, votoCompleto } from "../encuesta";
 
 describe("encuesta semanal · quién predice a quién", () => {
   it("una chica predice lo que dirán los chicos", () => {
@@ -49,17 +49,16 @@ describe("encuesta semanal · horario", () => {
   });
 });
 
-describe("encuesta semanal · resultados", () => {
-  it("los porcentajes suman 100", () => {
-    expect(porcentajes([1, 1, 1])).toEqual([34, 33, 33]);
-    expect(porcentajes([3, 1, 0])).toEqual([75, 25, 0]);
+describe("encuesta semanal · mis aciertos", () => {
+  it("una chica tiene una predicción, sobre los chicos", () => {
+    expect(aciertosDe({ respuesta: 1, prediccion_chicos: 2, prediccion_chicas: null, acierto_chicos: true, acierto_chicas: null }))
+      .toEqual([{ grupo: "chicos", prediccion: 2, acierto: "acierto" }]);
   });
-  it("sin respuestas no hay porcentajes ni opción ganadora", () => {
-    expect(porcentajes([0, 0, 0])).toBeNull();
-    expect(opcionGanadora([0, 0, 0])).toBeNull();
+  it("quien es no binario u otro ve sus dos predicciones, cada una con su acierto", () => {
+    expect(aciertosDe({ respuesta: 3, prediccion_chicos: 2, prediccion_chicas: 3, acierto_chicos: true, acierto_chicas: false }))
+      .toEqual([{ grupo: "chicos", prediccion: 2, acierto: "acierto" }, { grupo: "chicas", prediccion: 3, acierto: "fallo" }]);
   });
-  it("la opción ganadora es la más elegida, y no hay ganadora con empate", () => {
-    expect(opcionGanadora([1, 5, 2])).toBe(1);
-    expect(opcionGanadora([2, 2, 1])).toBeNull();
+  it("si el otro grupo no llegó al mínimo de respuestas, el acierto queda pendiente", () => {
+    expect(aciertosDe({ respuesta: 1, prediccion_chicos: null, prediccion_chicas: 1, acierto_chicas: null })[0].acierto).toBe("pendiente");
   });
 });

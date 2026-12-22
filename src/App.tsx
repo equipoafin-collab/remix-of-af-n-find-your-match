@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound";
 const Perfil = lazy(() => import("./pages/Perfil"));
 const MiPerfil = lazy(() => import("./pages/MiPerfil"));
 const Encuesta = lazy(() => import("./pages/Encuesta"));
+const Baja = lazy(() => import("./pages/Baja"));
 const PerfilDocumentos = lazy(() => import("./pages/PerfilDocumentos"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AccesoAdmin = lazy(() => import("./pages/AccesoAdmin"));
@@ -105,6 +106,7 @@ const RouteViews = () => {
             <Route path="/quiz" element={<DiscQuiz />} />
             <Route path="/mi-perfil" element={<MiPerfil />} />
             <Route path="/encuesta" element={<Encuesta />} />
+            <Route path="/baja" element={<Baja />} />
             <Route path="/quienes-somos" element={<QuienesSomos />} />
             <Route path="/terminos" element={<Legal />} />
             <Route path="/privacidad" element={<Legal />} />

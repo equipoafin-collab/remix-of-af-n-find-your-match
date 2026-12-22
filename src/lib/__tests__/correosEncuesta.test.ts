@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import {
+  correoLunes, correoPista, correoResultado, correosQueTocan, ENTREGA_CONFIGURADA, enlaceBaja, masVotadas, pct, SIN_RESPUESTAS, titularGanador,
+  type ResultadoEncuesta, type ResultadoGrupo,
+} from "../correosEncuesta";
+
+const grupo = (extra: Partial<ResultadoGrupo> = {}): ResultadoGrupo => ({ suficientes: true, porcentajes: [50, 30, 20], mas_votadas: [1], creen_del_otro: [75, 25, 0], aciertos_pct: 25, ...extra });
+const vacio: ResultadoGrupo = { suficientes: false, porcentajes: null, mas_votadas: null, creen_del_otro: null, aciertos_pct: null };
+const resultado = (ganador: ResultadoEncuesta["ganador"], chicas = grupo(), chicos = grupo({ mas_votadas: [2], aciertos_pct: 50 })): ResultadoEncuesta => ({ minimo: 30, chicas, chicos, ganador });
+const datos = { nombre: "Marta Ruiz", pregunta: "¿Se paga a medias en la primera cita?", opciones: ["Sí", "Paga quien invita", "Por turnos"], bajaToken: "3f2b1c4d-aaaa-4bbb-8ccc-1234567890ab" };
+
+describe("resultado de la semana", () => {
+  it("gana el grupo con más aciertos, y si empatan es empate", () => {
+    expect(titularGanador(resultado("chicas"))).toBe("Esta semana ganan ellas");
+    expect(titularGanador(resultado("chicos"))).toBe("Esta semana ganan ellos");
+    expect(titularGanador(resultado("empate"))).toContain("Empate");
+  });
+  it("sin suficientes respuestas no se declara ganador", () => {
+    expect(titularGanador(resultado(null, grupo({ aciertos_pct: null }), vacio))).toBe(SIN_RESPUESTAS);
+    expect(titularGanador(null)).toBe(SIN_RESPUESTAS);
+    expect(masVotadas(vacio, datos.opciones)).toBeNull();
+  });
+  it("si la opción más votada empata, se nombran todas las empatadas", () => {
+    expect(masVotadas(grupo({ mas_votadas: [1, 2] }), datos.opciones)).toBe("«Sí» y «Paga quien invita» (empate)");
+    expect(masVotadas(grupo(), datos.opciones)).toBe("«Sí»");
+  });
+  it("los porcentajes se escriben en español", () => {
+    expect(pct(62)).toBe("62 %");
+    expect(pct(66.7)).toBe("66,7 %");
+  });
+});
+
+describe("correos de la encuesta", () => {
+  const abre = "2027-02-22T08:00:00Z"; // lunes 09:00 en Madrid
+  const cierra = "2027-02-28T19:00:00Z"; // domingo 20:00 en Madrid
+  const semana = { abre_at: abre, cierra_at: cierra };
+
+  it("están desactivados hasta que haya un dominio de envío", () => {
+    expect(ENTREGA_CONFIGURADA).toBe(false);
+  });
+  it("el aviso toca desde el lunes a las 09:00 y la pista desde el miércoles a las 10:00, solo si está aprobada", () => {
+    expect(correosQueTocan(new Date("2027-02-22T07:59:00Z"), semana, true)).toEqual([]);
+    expect(correosQueTocan(new Date(abre), semana, true)).toEqual(["lunes"]);
+    expect(correosQueTocan(new Date("2027-02-24T08:59:00Z"), semana, true)).toEqual(["lunes"]);
+    expect(correosQueTocan(new Date("2027-02-24T09:00:00Z"), semana, true)).toEqual(["lunes", "pista"]);
+    expect(correosQueTocan(new Date("2027-02-24T09:00:00Z"), semana, false)).toEqual(["lunes"]);
+  });
+  it("el resultado toca al cierre del domingo a las 20:00, no antes", () => {
+    expect(correosQueTocan(new Date("2027-02-28T18:59:00Z"), semana, true)).toEqual(["lunes", "pista"]);
+    expect(correosQueTocan(new Date(cierra), semana, true)).toEqual(["resultado"]);
+    expect(correosQueTocan(new Date("2027-03-02T19:00:00Z"), semana, true)).toEqual([]);
+  });
+  it("cada correo lleva su botón, el nombre de la persona y la baja en un clic", () => {
+    const lunes = correoLunes(datos);
+    const pista = correoPista({ ...datos, pista: "Ellas van más finas esta semana" });
+    const final = correoResultado({ ...datos, resultado: resultado("chicas") });
+    for (const correo of [lunes, pista, final]) {
+      expect(correo.html).toContain("Hola, Marta:");
+      expect(correo.html).toContain(enlaceBaja(datos.bajaToken));
+      expect(correo.texto).toContain(enlaceBaja(datos.bajaToken));
+      expect(correo.html).toContain("https://afinafin.lovable.app/encuesta");
+    }
+    expect(lunes.html).toContain(">Votar</a>");
+    expect(pista.html).toContain(">Votar</a>");
+    expect(pista.html).toContain("Ellas van más finas esta semana");
+    expect(final.html).toContain(">Ver resultado</a>");
+    expect(final.asunto).toBe("Ellas contra ellos: esta semana ganan ellas");
+  });
+  it("el correo del resultado no enseña nada de un grupo con pocas respuestas", () => {
+    const correo = correoResultado({ ...datos, resultado: resultado(null, grupo({ aciertos_pct: null }), vacio) });
+    expect(correo.html).toContain(SIN_RESPUESTAS);
+    expect(correo.html).toContain("De ellos: aún no hay suficientes respuestas.");
+    expect(correo.html).not.toMatch(/Acertaron/);
+    expect(correo.html).not.toMatch(/\d+(,\d)? %/);
+  });
+  it("el texto que escribe el equipo no puede romper el correo", () => {
+    expect(correoPista({ ...datos, pista: "<b>Ojo</b> & cuidado" }).html).toContain("&lt;b&gt;Ojo&lt;/b&gt; &amp; cuidado");
+  });
+});

@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { MessagesSquare, Pencil, Plus, Trash2 } from "lucide-react";
+import { Mail, MessagesSquare, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { CorreosDeEncuesta, InterruptorCorreos } from "@/components/admin/encuestas/CorreosEncuesta";
 import { useBorrarEncuesta, useEncuestasAdmin, useGuardarEncuesta, type DatosEncuesta } from "@/hooks/admin/useEncuestas";
 import { toast } from "@/hooks/use-toast";
 import { esLunes, estadoEncuesta, fechaHoraMadrid, mensajeEncuesta, siguienteLunesLibre, sumarDias, type EncuestaAdmin, type EstadoEncuesta } from "@/lib/encuesta";
@@ -81,6 +82,8 @@ const Encuestas = () => {
   const { data: encuestas = [], isLoading, isError } = useEncuestasAdmin();
   const borrar = useBorrarEncuesta();
   const [editando, setEditando] = useState<{ datos: DatosEncuesta; conVotos: boolean } | null>(null);
+  const [correosDe, setCorreosDe] = useState<string | null>(null);
+  const encuestaCorreos = encuestas.find((e) => e.id === correosDe);
 
   const nueva = () =>
     setEditando({
@@ -106,8 +109,10 @@ const Encuestas = () => {
         </button>
       </header>
 
+      <InterruptorCorreos />
+
       <p className="font-body text-sm text-muted-foreground">
-        Aquí solo se ve cuánta gente ha participado en cada grupo. Las respuestas de cada persona no se muestran a nadie, y los porcentajes aparecen en la página de la encuesta cuando cierra.
+        Aquí solo se ve cuánta gente ha participado en cada grupo. Las respuestas de cada persona no se muestran a nadie, y los porcentajes aparecen en la página de la encuesta cuando cierra, solo de los grupos con 30 respuestas o más.
       </p>
 
       <div className="border border-border rounded-2xl overflow-x-auto bg-card">
@@ -139,12 +144,16 @@ const Encuestas = () => {
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-body font-medium border ${estado.clase}`}>{estado.etiqueta}</span>
+                      {e.pista && <span className="block font-body text-xs text-muted-foreground mt-1">{e.pista_aprobada_at ? "Pista aprobada" : "Pista en borrador"}</span>}
                     </td>
                     <td className="px-4 py-3 font-body text-sm text-muted-foreground tabular-nums">{e.chicas}</td>
                     <td className="px-4 py-3 font-body text-sm text-muted-foreground tabular-nums">{e.chicos}</td>
                     <td className="px-4 py-3 font-body text-sm text-muted-foreground tabular-nums">{e.otros}</td>
                     <td className="px-4 py-3 font-body text-sm font-semibold text-foreground tabular-nums">{total}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-right">
+                      <button onClick={() => setCorreosDe(e.id)} aria-label={`Correos y pista de la pregunta del ${diaCorto(e.semana)}`} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
+                        <Mail className="w-4 h-4" />
+                      </button>
                       <button onClick={() => editar(e)} aria-label={`Editar la pregunta del ${diaCorto(e.semana)}`} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -189,6 +198,7 @@ const Encuestas = () => {
           {editando && <Formulario key={editando.datos.id ?? "nueva"} inicial={editando.datos} conVotos={editando.conVotos} onCerrar={() => setEditando(null)} />}
         </DialogContent>
       </Dialog>
+      {encuestaCorreos && <CorreosDeEncuesta key={encuestaCorreos.id} encuesta={encuestaCorreos} onCerrar={() => setCorreosDe(null)} />}
     </div>
   );
 };

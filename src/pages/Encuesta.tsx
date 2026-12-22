@@ -1,19 +1,23 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { CalendarClock, Check, Loader2, LogOut } from "lucide-react";
+import { CalendarClock, Check, Download, Image as ImageIcon, Loader2, LogOut, Share2, Trophy } from "lucide-react";
 import AfinLogo from "@/components/AfinLogo";
 import PedirEnlace from "@/components/perfil/PedirEnlace";
 import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/hooks/cliente/useMiArea";
 import { useCompletarPerfil, useMiEncuesta, useVotar } from "@/hooks/useEncuesta";
+import { pct, SIN_RESPUESTAS, titularGanador } from "@/lib/correosEncuesta";
+import { entregarFichero, puedeCompartir } from "@/lib/descargas";
 import {
-  ETIQUETA_GRUPO, fechaHoraMadrid, gruposAPredecir, mensajeEncuesta, opcionGanadora, porcentajes, votoCompleto,
-  type DatoQueFalta, type EncuestaAbierta, type EncuestaCerrada, type Grupo, type MiEncuesta, type Voto,
+  aciertosDe, ETIQUETA_GRUPO, fechaHoraMadrid, gruposAPredecir, mensajeEncuesta, votoCompleto,
+  type DatoQueFalta, type EncuestaAbierta, type EncuestaCerrada, type Grupo, type MiEncuesta, type ResultadoEncuesta, type ResultadoGrupo, type Voto,
 } from "@/lib/encuesta";
+import { crearImagenResultado } from "@/lib/imagenResultado";
 import { esMayorDeEdad, fechaLocal, GENEROS } from "@/lib/perfilDisc";
 
 const tarjeta = "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]";
 const boton = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
+const botonSecundario = "inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3 font-body text-sm text-foreground transition-colors hover:bg-muted disabled:opacity-60";
 const rotulo = "font-body text-xs uppercase tracking-[0.2em] text-gold-texto";
 
 type Eleccion = Pick<Voto, "prediccion_chicos" | "prediccion_chicas"> & { respuesta: number | null };
@@ -76,7 +80,7 @@ const Votar = ({ encuesta, genero, userId }: { encuesta: EncuestaAbierta; genero
       {votar.isError && <p role="alert" className="font-body text-sm text-rose-300">{mensajeEncuesta(votar.error, "No hemos podido guardar tu voto. Inténtalo de nuevo en unos segundos.")}</p>}
       {guardado && sinCambios && (
         <p role="status" className="rounded-xl border border-border bg-background px-4 py-3 font-body text-sm leading-relaxed text-foreground">
-          Tu voto está guardado. Puedes cambiarlo hasta el cierre; los porcentajes se verán cuando la encuesta cierre.
+          Tu voto está guardado. Puedes cambiarlo hasta el cierre; el resultado se verá el domingo a las 20:00.
         </p>
       )}
       <button type="submit" disabled={!completo || sinCambios || votar.isPending} className={`${boton} w-full sm:w-auto`}>
@@ -134,48 +138,90 @@ const CompletarDatos = ({ faltan, userId }: { faltan: DatoQueFalta[]; userId: st
   );
 };
 
-const Barras = ({ titulo, recuento, opciones, mia }: { titulo: string; recuento: number[]; opciones: string[]; mia?: number | null }) => {
-  const reparto = porcentajes(recuento);
+const Barras = ({ titulo, grupo, valores, opciones, mia }: { titulo: string; grupo: ResultadoGrupo; valores: number[] | null; opciones: string[]; mia?: number | null }) => (
+  <div className="space-y-2">
+    <h3 className="font-body text-sm text-foreground">{titulo}</h3>
+    {grupo.suficientes && valores ? (
+      <ul className="space-y-2">
+        {opciones.map((opcion, i) => (
+          <li key={opcion} className="space-y-1">
+            <div className="flex items-baseline justify-between gap-3 font-body text-sm">
+              <span className="text-muted-foreground">{opcion}{mia === i + 1 && <span className="text-gold-texto"> · tu respuesta</span>}</span>
+              <span className="tabular-nums text-foreground">{pct(valores[i])}</span>
+            </div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${valores[i]}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="font-body text-sm text-muted-foreground">{SIN_RESPUESTAS}.</p>
+    )}
+  </div>
+);
+
+const TEXTO_ACIERTO = { acierto: "¡Acertaste!", fallo: "Esta vez no acertaste.", pendiente: "Aún no hay suficientes respuestas para saber si acertaste." };
+
+const MiResultado = ({ voto, opciones }: { voto: Voto; opciones: string[] }) => (
+  <div className="space-y-1 rounded-xl border border-border bg-background px-4 py-3 font-body text-sm leading-relaxed">
+    <p className="text-foreground">Tú respondiste «{opciones[voto.respuesta - 1]}».</p>
+    {aciertosDe(voto).map((a) => (
+      <p key={a.grupo} className="text-muted-foreground">
+        Creías que {ETIQUETA_GRUPO[a.grupo]} dirían «{opciones[a.prediccion - 1]}». <strong className="text-foreground">{TEXTO_ACIERTO[a.acierto]}</strong>
+      </p>
+    ))}
+  </div>
+);
+
+const Compartir = ({ encuesta, resultado }: { encuesta: EncuestaCerrada; resultado: ResultadoEncuesta }) => {
+  const [imagen, setImagen] = useState<{ blob: Blob; url: string } | null>(null);
+  const [creando, setCreando] = useState(false);
+  const [fallo, setFallo] = useState(false);
+  const nombre = "afin-ellas-contra-ellos.png";
+  const urlImagen = imagen?.url;
+  useEffect(() => () => { if (urlImagen) URL.revokeObjectURL(urlImagen); }, [urlImagen]);
+
+  const crear = async () => {
+    setCreando(true);
+    setFallo(false);
+    try {
+      const blob = await crearImagenResultado({ pregunta: encuesta.pregunta, opciones: encuesta.opciones, resultado });
+      setImagen({ blob, url: URL.createObjectURL(blob) });
+    } catch {
+      setFallo(true);
+    } finally {
+      setCreando(false);
+    }
+  };
+
+  if (!imagen) {
+    return (
+      <div className="space-y-2">
+        <button type="button" onClick={crear} disabled={creando} className={`${botonSecundario} w-full sm:w-auto`}>
+          {creando ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" aria-hidden="true" />} Crear imagen para compartir
+        </button>
+        {fallo && <p role="alert" className="font-body text-sm text-rose-300">No hemos podido crear la imagen. Inténtalo de nuevo.</p>}
+      </div>
+    );
+  }
+  const compartible = puedeCompartir(imagen.blob, nombre);
   return (
-    <div className="space-y-2">
-      <h3 className="font-body text-sm text-foreground">{titulo}</h3>
-      {reparto ? (
-        <ul className="space-y-2">
-          {opciones.map((opcion, i) => (
-            <li key={opcion} className="space-y-1">
-              <div className="flex items-baseline justify-between gap-3 font-body text-sm">
-                <span className="text-muted-foreground">{opcion}{mia === i + 1 && <span className="text-gold-texto"> · tu respuesta</span>}</span>
-                <span className="tabular-nums text-foreground">{reparto[i]}%</span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${reparto[i]}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="font-body text-sm text-muted-foreground">Nadie de este grupo respondió esta semana.</p>
-      )}
+    <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end">
+      <img src={imagen.url} alt="Imagen del resultado de la semana, con el logo de Afín" className="w-40 rounded-xl border border-border" />
+      <div className="space-y-2">
+        <p className="font-body text-sm text-muted-foreground">Solo lleva el resultado general: ningún dato tuyo.</p>
+        <button type="button" onClick={() => entregarFichero(imagen.blob, nombre, "Ellas contra ellos · Afín")} className={boton}>
+          {compartible ? <Share2 className="h-4 w-4" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />} {compartible ? "Compartir imagen" : "Descargar imagen"}
+        </button>
+      </div>
     </div>
   );
 };
 
-const frasePrediccion = (quienes: string, deQuien: string, prediccion: number[], real: number[], opciones: string[]) => {
-  const esperada = opcionGanadora(prediccion);
-  const dicha = opcionGanadora(real);
-  if (esperada === null || dicha === null) return null;
-  return esperada === dicha
-    ? `${quienes} acertaron: creían que ${deQuien} dirían «${opciones[esperada]}», y así fue.`
-    : `${quienes} creían que ${deQuien} dirían «${opciones[esperada]}», pero la respuesta más repetida fue «${opciones[dicha]}».`;
-};
-
 const Cerrada = ({ encuesta, genero }: { encuesta: EncuestaCerrada; genero: string | null }) => {
-  const r = encuesta.resultados;
+  const r = encuesta.resultado;
   const mia = encuesta.mi_voto?.respuesta ?? null;
-  const frases = r ? [
-    frasePrediccion("Ellas", "ellos", r.predicciones.sobre_chicos, r.respuestas.chicos, encuesta.opciones),
-    frasePrediccion("Ellos", "ellas", r.predicciones.sobre_chicas, r.respuestas.chicas, encuesta.opciones),
-  ].filter(Boolean) : [];
 
   return (
     <article className={`${tarjeta} space-y-5`}>
@@ -184,20 +230,28 @@ const Cerrada = ({ encuesta, genero }: { encuesta: EncuestaCerrada; genero: stri
         <h2 className="font-display text-2xl leading-tight">{encuesta.pregunta}</h2>
       </div>
       {r && (
-        <div className="grid gap-6 sm:grid-cols-2">
-          <Barras titulo="Lo que dijeron ellas" recuento={r.respuestas.chicas} opciones={encuesta.opciones} mia={genero === "chica" ? mia : null} />
-          <Barras titulo="Lo que dijeron ellos" recuento={r.respuestas.chicos} opciones={encuesta.opciones} mia={genero === "chico" ? mia : null} />
-          {r.respuestas.otros.some((n) => n > 0) && (
-            <Barras titulo="Personas no binarias y de otros géneros" recuento={r.respuestas.otros} opciones={encuesta.opciones} mia={genero !== "chica" && genero !== "chico" ? mia : null} />
-          )}
-        </div>
+        <>
+          <p className="flex items-center gap-2 font-display text-xl text-gold-texto">
+            {r.ganador && <Trophy className="h-5 w-5 shrink-0" aria-hidden="true" />} {titularGanador(r)}
+          </p>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Barras titulo="Lo que dijeron ellas" grupo={r.chicas} valores={r.chicas.porcentajes} opciones={encuesta.opciones} mia={genero === "chica" ? mia : null} />
+            <Barras titulo="Lo que dijeron ellos" grupo={r.chicos} valores={r.chicos.porcentajes} opciones={encuesta.opciones} mia={genero === "chico" ? mia : null} />
+          </div>
+          <div className="grid gap-6 border-t border-border pt-5 sm:grid-cols-2">
+            <div className="space-y-3">
+              <Barras titulo="Lo que ellas creían que dirían ellos" grupo={r.chicas} valores={r.chicas.creen_del_otro} opciones={encuesta.opciones} />
+              {r.chicas.aciertos_pct !== null && <p className="font-body text-sm text-foreground">Acertó el {pct(r.chicas.aciertos_pct)} de ellas.</p>}
+            </div>
+            <div className="space-y-3">
+              <Barras titulo="Lo que ellos creían que dirían ellas" grupo={r.chicos} valores={r.chicos.creen_del_otro} opciones={encuesta.opciones} />
+              {r.chicos.aciertos_pct !== null && <p className="font-body text-sm text-foreground">Acertó el {pct(r.chicos.aciertos_pct)} de ellos.</p>}
+            </div>
+          </div>
+        </>
       )}
-      {frases.length > 0 && (
-        <ul className="space-y-2 border-t border-border pt-4 font-body text-sm leading-relaxed text-muted-foreground">
-          {frases.map((f) => <li key={f}>{f}</li>)}
-        </ul>
-      )}
-      {!encuesta.mi_voto && <p className="font-body text-sm text-muted-foreground">Esa semana no votaste.</p>}
+      {encuesta.mi_voto && <MiResultado voto={encuesta.mi_voto} opciones={encuesta.opciones} />}
+      {r && (r.chicas.suficientes || r.chicos.suficientes) && <Compartir encuesta={encuesta} resultado={r} />}
     </article>
   );
 };

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { EncuestaAdmin } from "@/lib/encuesta";
+import type { EncuestaAdmin, ResultadoEncuesta } from "@/lib/encuesta";
 
 const CLAVE = ["encuestas", "admin"];
 
@@ -50,5 +50,55 @@ export function useBorrarEncuesta() {
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE }),
+  });
+}
+
+/** Guarda la pista del miércoles; aprobada o en borrador. Vacía, la borra. */
+export function useGuardarPista() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ encuestaId, texto, aprobada }: { encuestaId: string; texto: string; aprobada: boolean }) => {
+      const { error } = await supabase.rpc("guardar_pista", { _encuesta_id: encuestaId, _texto: texto, _aprobada: aprobada });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE }),
+  });
+}
+
+const CLAVE_CORREOS = ["encuestas", "correos"];
+
+/** Interruptor general de los correos y cuántas personas los recibirían (permiso aceptado y correo verificado). */
+export function useCorreosEncuesta() {
+  return useQuery({
+    queryKey: CLAVE_CORREOS,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("encuesta_correos_resumen");
+      if (error) throw error;
+      return data as unknown as { activos: boolean; destinatarios: number };
+    },
+  });
+}
+
+export function useActivarCorreosEncuesta() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (activos: boolean) => {
+      const { error } = await supabase.from("configuracion").upsert({ clave: "correos_encuesta_activos", valor: activos });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE_CORREOS }),
+  });
+}
+
+/** Resultado general de una encuesta cerrada, para la vista previa del correo del domingo; null si sigue abierta. */
+export function useResultadoEncuesta(encuestaId: string | null, cerrada: boolean) {
+  return useQuery({
+    queryKey: ["encuestas", "resultado", encuestaId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("resultado_encuesta", { _encuesta_id: encuestaId! });
+      if (error) throw error;
+      return data as unknown as ResultadoEncuesta | null;
+    },
+    enabled: !!encuestaId && cerrada,
   });
 }

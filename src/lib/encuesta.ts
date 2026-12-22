@@ -1,5 +1,9 @@
 // Encuesta semanal «Ellas contra ellos» (/encuesta): quién predice a quién, porcentajes y fechas en hora de Madrid.
 
+import type { ResultadoEncuesta } from "./correosEncuesta";
+
+export type { ResultadoEncuesta, ResultadoGrupo } from "./correosEncuesta";
+
 export type Grupo = "chicos" | "chicas";
 
 export const ETIQUETA_GRUPO: Record<Grupo, string> = { chicos: "los chicos", chicas: "las chicas" };
@@ -15,7 +19,21 @@ export interface Voto {
   respuesta: number;
   prediccion_chicos: number | null;
   prediccion_chicas: number | null;
+  /** Solo con la encuesta cerrada: si acertó cada predicción; null si aún no se sabe (pocas respuestas de ese grupo). */
+  acierto_chicos?: boolean | null;
+  acierto_chicas?: boolean | null;
   updated_at?: string;
+}
+
+export type Acierto = "acierto" | "fallo" | "pendiente";
+
+/** Cómo le fue a cada predicción de un voto ya cerrado (quien predice a los dos grupos tiene dos). */
+export function aciertosDe(voto: Voto): { grupo: Grupo; prediccion: number; acierto: Acierto }[] {
+  const estado = (a: boolean | null | undefined): Acierto => (a === true ? "acierto" : a === false ? "fallo" : "pendiente");
+  return [
+    ...(voto.prediccion_chicos ? [{ grupo: "chicos" as const, prediccion: voto.prediccion_chicos, acierto: estado(voto.acierto_chicos) }] : []),
+    ...(voto.prediccion_chicas ? [{ grupo: "chicas" as const, prediccion: voto.prediccion_chicas, acierto: estado(voto.acierto_chicas) }] : []),
+  ];
 }
 
 /** El voto vale cuando lleva la respuesta propia y una predicción por cada grupo que le toca. */
@@ -23,29 +41,6 @@ export function votoCompleto(genero: string | null, voto: Partial<Voto>): boolea
   const valida = (n: number | null | undefined) => n === 1 || n === 2 || n === 3;
   const grupos = gruposAPredecir(genero);
   return grupos.length > 0 && valida(voto.respuesta) && grupos.every((g) => valida(g === "chicos" ? voto.prediccion_chicos : voto.prediccion_chicas));
-}
-
-/** Porcentajes enteros que suman 100 (reparto por mayor resto); null si nadie ha respondido. */
-export function porcentajes(recuento: number[]): number[] | null {
-  const total = recuento.reduce((a, b) => a + b, 0);
-  if (total <= 0) return null;
-  const exactos = recuento.map((n) => (n * 100) / total);
-  const enteros = exactos.map(Math.floor);
-  let resto = 100 - enteros.reduce((a, b) => a + b, 0);
-  const orden = exactos.map((v, i) => ({ i, decimal: v - Math.floor(v) })).sort((a, b) => b.decimal - a.decimal || a.i - b.i);
-  for (const { i } of orden) {
-    if (resto <= 0) break;
-    enteros[i] += 1;
-    resto -= 1;
-  }
-  return enteros;
-}
-
-/** Posición (0-2) de la opción más elegida; null si nadie ha respondido o hay empate en cabeza. */
-export function opcionGanadora(recuento: number[]): number | null {
-  const maximo = Math.max(...recuento);
-  if (!(maximo > 0) || recuento.filter((n) => n === maximo).length > 1) return null;
-  return recuento.indexOf(maximo);
 }
 
 export type EstadoEncuesta = "programada" | "abierta" | "cerrada";
@@ -88,11 +83,6 @@ export function siguienteLunesLibre(hoy: string, ocupados: string[]): string {
   return lunes;
 }
 
-export interface Resultados {
-  respuestas: { chicas: number[]; chicos: number[]; otros: number[] };
-  predicciones: { sobre_chicos: number[]; sobre_chicas: number[] };
-}
-
 export interface EncuestaAbierta {
   id: string;
   pregunta: string;
@@ -108,7 +98,8 @@ export interface EncuestaCerrada {
   opciones: string[];
   cierra_at: string;
   mi_voto: Voto | null;
-  resultados: Resultados | null;
+  /** Calculado en el servidor al cierre; nunca recuentos. */
+  resultado: ResultadoEncuesta | null;
 }
 
 export type DatoQueFalta = "fecha_nacimiento" | "genero";
@@ -133,6 +124,28 @@ export interface EncuestaAdmin {
   chicas: number;
   chicos: number;
   otros: number;
+  /** Pista del miércoles, escrita por el equipo. */
+  pista: string | null;
+  pista_aprobada_at: string | null;
+  /** Ayuda para escribir la pista, sin porcentajes; null si la pregunta aún no ha abierto. */
+  sugerencia: { suficientes: boolean; acierta_menos: "chicas" | "chicos" | "igual" | null } | null;
+}
+
+export interface EncuestaHistorial {
+  id: string;
+  semana: string;
+  pregunta: string;
+  opciones: string[];
+  cierra_at: string;
+  cerrada: boolean;
+  voto: Voto;
+}
+
+/** «Mi perfil»: mis encuestas, mi racha de semanas seguidas votando y mi «Radar» (porcentaje de aciertos). */
+export interface MiHistorial {
+  racha: number;
+  radar: { aciertos: number; evaluadas: number; porcentaje: number } | null;
+  historial: EncuestaHistorial[];
 }
 
 const MENSAJES: Record<string, string> = {
@@ -152,6 +165,7 @@ const MENSAJES: Record<string, string> = {
   encuesta_con_votos: "Esta pregunta ya tiene votos: solo se puede corregir el texto de la pregunta.",
   pregunta_no_valida: "Escribe la pregunta (entre 5 y 200 caracteres).",
   opciones_no_validas: "Escribe tres opciones distintas, de hasta 60 caracteres.",
+  pista_no_valida: "La pista no puede pasar de 400 caracteres.",
   solo_admin: "Solo el equipo de Afín puede cambiar las preguntas.",
 };
 
