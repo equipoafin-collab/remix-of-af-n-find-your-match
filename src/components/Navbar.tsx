@@ -6,6 +6,7 @@ import Magnetic from "@/components/motion/Magnetic";
 import { PaidPlans } from "@/components/Pricing";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Zap } from "lucide-react";
 
 const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -46,8 +47,9 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
           <button onClick={() => { setIsOpen(false); navigate("/quienes-somos"); }} className="font-body text-sm font-semibold text-foreground transition-colors hover:text-primary">
             Quiénes somos
           </button>
-          <button onClick={() => handleAnchor("#juega")} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
-            Juega
+          <button onClick={() => handleAnchor("#juega")} className="flex items-center gap-2 rounded-full bg-brand-sand px-4 py-2.5 font-body text-sm text-brand-navy transition-colors hover:bg-brand-sand/85">
+            <Zap className="h-4 w-4" aria-hidden="true" />
+            Léeme la mente
           </button>
           <button onClick={() => handleAnchor("#como-funciona")} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
             Cómo funciona
@@ -68,17 +70,23 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
           </Magnetic>
         </div>
 
-        <motion.button
-          whileTap={reduceMotion ? undefined : { scale: 0.88, rotate: 8 }}
-          onClick={() => setIsOpen(!isOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-foreground lg:hidden"
-          aria-label="Menu"
-          aria-expanded={isOpen}
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            {isOpen ? <path d="M18 6L6 18M6 6l12 12" /> : <path d="M3 12h18M3 6h18M3 18h18" />}
-          </svg>
-        </motion.button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <button onClick={() => handleAnchor("#juega")} className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-sand px-3 py-2 font-body text-xs text-brand-navy transition-colors hover:bg-brand-sand/85">
+            <Zap className="h-4 w-4" aria-hidden="true" />
+            Léeme la mente
+          </button>
+          <motion.button
+            whileTap={reduceMotion ? undefined : { scale: 0.88, rotate: 8 }}
+            onClick={() => setIsOpen(!isOpen)}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground"
+            aria-label="Menu"
+            aria-expanded={isOpen}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              {isOpen ? <path d="M18 6L6 18M6 6l12 12" /> : <path d="M3 12h18M3 6h18M3 18h18" />}
+            </svg>
+          </motion.button>
+        </div>
       </div>
 
       <AnimatePresence initial={false}>
@@ -91,7 +99,6 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
             className="flex flex-col gap-4 border-t border-border px-6 py-5 lg:hidden"
           >
             <button onClick={() => { setIsOpen(false); navigate("/quienes-somos"); }} className="text-left text-sm font-semibold text-foreground">Quiénes somos</button>
-            <button onClick={() => handleAnchor("#juega")} className="text-left text-sm text-muted-foreground">Juega</button>
             <button onClick={() => handleAnchor("#como-funciona")} className="text-left text-sm text-muted-foreground">Cómo funciona</button>
             <button onClick={() => handleAnchor("#diferencia")} className="text-left text-sm text-muted-foreground">Nuestra diferencia</button>
             <button onClick={() => handleAnchor("#testimonios")} className="text-left text-sm text-muted-foreground">Testimonios</button>

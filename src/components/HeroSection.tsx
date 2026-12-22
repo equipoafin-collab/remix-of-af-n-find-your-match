@@ -199,6 +199,14 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
               </Button>
               <HeartExplosion burst={burst} />
             </Magnetic>
+            <div className="mt-3">
+              <Button
+                onClick={() => document.querySelector("#juega")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" })}
+                className="h-auto min-h-12 w-full rounded-full bg-brand-sand px-7 py-3 text-base text-brand-navy transition-colors hover:bg-brand-sand/85 sm:w-auto sm:text-lg"
+              >
+                Juega a Léeme la mente
+              </Button>
+            </div>
             <p className="mt-3 text-sm text-muted-foreground">
               <AnimatedNumber value={9} /> preguntas · <AnimatedNumber value={2} /> minutos · Descubre tu estilo de querer
             </p>

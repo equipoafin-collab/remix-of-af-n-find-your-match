@@ -123,7 +123,8 @@ export default {
       brand: {
         navy: 'hsl(var(--brand-navy))',
         cream: 'hsl(var(--brand-cream))',
-        sky: 'hsl(var(--brand-sky))'
+        sky: 'hsl(var(--brand-sky))',
+        sand: 'hsl(var(--brand-sand))'
       },
   			disc: {
   				DEFAULT: 'hsl(var(--disc))',
