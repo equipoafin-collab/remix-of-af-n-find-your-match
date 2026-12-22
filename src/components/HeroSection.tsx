@@ -180,36 +180,46 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
             Porque lo importante no se mide en algoritmos.
           </motion.p>
           <motion.div {...cascade(copyDelay(1.6))} className="mt-8 border-t border-primary/10 pt-7">
-            <p className="mx-auto max-w-lg text-lg leading-relaxed text-primary sm:text-xl">
-              ¿Quieres saber cuál es tu DISC y cómo eres en pareja?
-            </p>
-            <Magnetic className="mt-5 w-full sm:w-auto">
-              <Button
-                onClick={startQuiz}
-                className="group relative h-auto min-h-16 w-full gap-4 overflow-hidden rounded-full bg-primary px-8 py-5 text-xl text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.2)] transition-colors duration-300 hover:bg-wine-light sm:min-w-72 sm:px-9 sm:text-2xl"
-              >
-                <motion.span
-                  animate={reduceMotion ? undefined : { rotate: [0, 10, -8, 0], scale: [1, 1.12, 1] }}
-                  transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 2.5 }}
+            <div className="grid gap-10 md:grid-cols-2 md:gap-0">
+              <div className="flex flex-col items-center md:pr-8">
+                <p className="mx-auto flex max-w-lg items-center justify-center text-lg leading-relaxed text-primary sm:text-xl md:min-h-24">
+                  ¿Quieres saber cuál es tu DISC y cómo eres en pareja?
+                </p>
+                <Magnetic className="mt-5 w-full lg:w-80">
+                  <Button
+                    onClick={startQuiz}
+                    className="group relative h-auto min-h-16 w-full gap-4 overflow-hidden rounded-full bg-primary px-8 py-5 text-xl text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.2)] transition-colors duration-300 hover:bg-wine-light lg:w-80 sm:px-9 sm:text-2xl"
+                  >
+                    <motion.span
+                      animate={reduceMotion ? undefined : { rotate: [0, 10, -8, 0], scale: [1, 1.12, 1] }}
+                      transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 2.5 }}
+                    >
+                      <Sparkles className="h-6 w-6 shrink-0" aria-hidden="true" />
+                    </motion.span>
+                    Pulsa aquí
+                    <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </Button>
+                  <HeartExplosion burst={burst} />
+                </Magnetic>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  <AnimatedNumber value={9} /> preguntas · <AnimatedNumber value={2} /> minutos · Descubre tu estilo de querer
+                </p>
+              </div>
+              <div className="flex flex-col items-center md:border-l md:border-primary/10 md:pl-8">
+                <p className="mx-auto flex max-w-lg items-center justify-center text-lg leading-relaxed text-primary sm:text-xl md:min-h-24">
+                  ¿Te atreves a adivinar lo que piensan ellos y ellas?
+                </p>
+                <Button
+                  onClick={() => document.querySelector("#juega")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" })}
+                  className="mt-5 h-auto min-h-16 w-full rounded-full bg-brand-sand px-8 py-5 text-xl text-brand-navy transition-colors hover:bg-brand-sand/85 lg:w-80 sm:px-9 sm:text-2xl"
                 >
-                  <Sparkles className="h-6 w-6 shrink-0" aria-hidden="true" />
-                </motion.span>
-                Pulsa aquí
-                <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Button>
-              <HeartExplosion burst={burst} />
-            </Magnetic>
-            <div className="mt-3">
-              <Button
-                onClick={() => document.querySelector("#juega")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" })}
-                className="h-auto min-h-12 w-full rounded-full bg-brand-sand px-7 py-3 text-base text-brand-navy transition-colors hover:bg-brand-sand/85 sm:w-auto sm:text-lg"
-              >
-                Juega a Lee la mente
-              </Button>
+                  Juega a Lee la mente
+                </Button>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Una pregunta a la semana · Ellas contra ellos
+                </p>
+              </div>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">
-              <AnimatedNumber value={9} /> preguntas · <AnimatedNumber value={2} /> minutos · Descubre tu estilo de querer
-            </p>
             <p className="mx-auto mt-5 max-w-lg text-xs leading-relaxed text-muted-foreground">
               DISC es una metodología usada en RRHH y en Psicología que revela cómo te relacionas, comunicas y conectas con los demás para potenciar tus relaciones personales.
             </p>
