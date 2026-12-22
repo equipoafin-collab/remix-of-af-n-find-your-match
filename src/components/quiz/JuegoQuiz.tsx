@@ -112,7 +112,7 @@ const Pregunta = ({ vista, genero, desfase = 0, onResponder, errorRespuesta }: P
           {adivino ? `Adivina: ¿qué dirá la mayoría de ${responde}?` : "Responde lo que piensas tú."}
         </p>
       </div>
-      <div className="grid gap-2">
+      <div className="grid gap-3.5">
         {vista.opciones.map((opcion, i) => {
           const activa = marcada === i + 1;
           return (

@@ -4,7 +4,7 @@
 
 import { DISC_TEXTOS, porcentajesEnteros, type DiscType, type TextosDisc } from "../../supabase/functions/_shared/discTextos";
 
-export { EXPLICACION_COLORES, FRASE_COLOR, INTRO_COLORES, NOMBRE_COLOR, PISTA_COLORES, nombreArchivoPdfDisc, porcentajesEnteros, PREGUNTA_COLOR } from "../../supabase/functions/_shared/discTextos";
+export { DORSO_COLOR, EXPLICACION_COLORES, INTRO_COLORES, NOMBRE_COLOR, NOMBRE_ESTILO, nombreArchivoPdfDisc, porcentajesEnteros, PREGUNTA_COLOR } from "../../supabase/functions/_shared/discTextos";
 export type { DiscType };
 
 export const DISC_META: Record<DiscType, TextosDisc & { emoji: string; bg: string; text: string; gradient: string; ring: string }> = {

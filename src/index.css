@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&display=swap');
 @import url("https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
@@ -82,6 +83,7 @@
 
     --font-display: 'Varela Round', system-ui, sans-serif;
     --font-body: 'Varela Round', system-ui, sans-serif;
+    --font-mano: 'Caveat Brush', 'Varela Round', system-ui, sans-serif; /* rotulador: titulares y textos cortos */
 
     --gradient-hero: linear-gradient(135deg, hsl(223.64 44% 9.8% / 0.93), hsl(222 30.61% 19.22% / 0.88));
     --gradient-gold: linear-gradient(135deg, hsl(359.37 98.96% 62.35%), hsl(359.37 98.96% 62.35%));
@@ -196,6 +198,81 @@
     color: hsl(var(--brand-cream));
   }
 
+  /* Secciones de color plano de la web pública: sobre los claros, todo el texto va en azul noche. */
+  .afin-home .afin-claro {
+    --foreground: var(--brand-navy);
+    --card: 0 0% 100%;
+    --card-foreground: var(--brand-navy);
+    --muted-foreground: 224 30% 20%;
+    --border: 224 25% 55%;
+    --input: 224 25% 55%;
+    --ring: var(--brand-navy);
+    --primary: var(--brand-navy);
+    --primary-foreground: var(--brand-papel);
+    --gold: var(--brand-navy);
+    --gold-texto: var(--brand-navy);
+    --warm: var(--brand-navy);
+    --cream-dark: 224 25% 32%;
+    --sombra-papel: 0.3;
+    color: hsl(var(--brand-navy));
+  }
+  .afin-home .afin-claro :is(h1, h2, h3, h4) { color: hsl(var(--brand-navy)); }
+  .afin-home :is(.afin-papel, .afin-postit) :is(h1, h2, h3, h4) { color: inherit; }
+  .afin-tono-noche { background: hsl(var(--brand-navy)); }
+  .afin-tono-blanco { background: #F8FAFC; }
+  .afin-tono-azul { background: #BFDDF5; }
+  .afin-tono-naranja { background: #FFB36B; }
+  .afin-tono-amarillo { background: #FFE9A8; }
+
+  /* El test DISC (/quiz) conserva los colores que tenía antes de los rediseños: azul marino, crema y azul claro. */
+  .afin-home.afin-test {
+    --brand-navy: 223.7838 40.6593% 17.8431%;
+    --brand-cream: 44 45.4545% 93.5294%;
+    --brand-sky: 215 40% 88%;
+    --brand-sand: 34.39 75.93% 78.82%;
+    --background: var(--brand-navy);
+    --foreground: var(--brand-cream);
+    --card: 223 38% 22%;
+    --card-foreground: var(--brand-cream);
+    --popover: 220 30% 96%;
+    --popover-foreground: 220 50% 12%;
+    --primary: var(--brand-sky);
+    --primary-foreground: var(--brand-navy);
+    --secondary: 220 15% 90%;
+    --secondary-foreground: 220 50% 15%;
+    --muted: 223 32% 26%;
+    --muted-foreground: 220 24% 82%;
+    --border: 223 28% 31%;
+    --input: 223 28% 31%;
+    --ring: var(--brand-sky);
+    --destructive: 0 60% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --warm: var(--brand-sky);
+    --warm-foreground: 38 30% 97%;
+    --gold: var(--brand-sky);
+    --gold-vivid: 215 48% 80%;
+    --gold-texto: var(--brand-sky);
+    --gradient-gold: linear-gradient(110deg, hsl(var(--brand-sky)), hsl(213 62% 78%), hsl(var(--brand-sky)));
+    --accent: 223 32% 26%;
+    --accent-foreground: var(--brand-navy);
+    --wine: 220 55% 15%;
+    --wine-light: 215 45% 80%;
+    --cream: 38 35% 92%;
+    --cream-dark: 220 20% 62%;
+    --disc: var(--brand-sky);
+    --disc-light: 215 45% 80%;
+    --disc-glow: 213 62% 78%;
+    --gradient-disc: linear-gradient(135deg, hsl(var(--brand-sky)), hsl(213 62% 78%));
+    --shadow-soft: 0 8px 32px hsl(224 45% 7% / 0.28);
+    --shadow-elevated: 0 16px 48px hsl(224 45% 7% / 0.4);
+    --radius: 0.375rem;
+  }
+  .afin-home.afin-test .afin-home-inverse {
+    --primary: 224 38% 24%;
+    --primary-foreground: var(--brand-cream);
+  }
+  .afin-home.afin-test :is(.bg-red-50, .bg-amber-50, .bg-emerald-50, .bg-blue-50) :is(h1, h2, h3, h4) { color: inherit; }
+
   /* Tarjetas claras del informe DISC: sus titulares usan el color de la tarjeta, no el crema. */
   .afin-home :is(.bg-disc-d, .bg-disc-i, .bg-disc-s, .bg-disc-c, .bg-brand-claro) :is(h1, h2, h3, h4) {
     color: inherit;
@@ -217,82 +294,204 @@
 }
 
 @layer components {
-  /* Pulsador principal: un post-it de papel liso, algo girado, con la esquina doblada. Al pasar o pulsar se endereza. */
-  .afin-postit {
+  /*
+   * Post-it de papel, como dibujado: color liso con una textura muy suave, la franja de arriba algo más oscura (donde
+   * pega), la esquina de abajo levantada con su sombra y un giro distinto en cada uno. El papel y la sombra van en
+   * ::after y ::before, por debajo del texto. .afin-postit es el pulsador; .afin-papel, el mismo papel sin pulsar.
+   */
+  .afin-postit, .afin-papel, .afin-respuesta {
+    --papel: #FFB36B; /* naranja suave */
+    --doblez: 1em;
     position: relative;
-    rotate: -1.5deg;
+    isolation: isolate;
+    overflow: visible !important;
     border: 0 !important;
-    border-radius: 2px !important;
-    background: hsl(var(--postit, var(--brand-papel))) !important;
-    box-shadow: 0 8px 16px -6px hsl(0 0% 0% / 0.45) !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
     color: hsl(var(--brand-navy)) !important;
-    transition: rotate 0.2s ease;
   }
-  .afin-postit::after {
+  .afin-postit::before, .afin-papel::before, .afin-respuesta::before {
     content: "";
     position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 0.85em;
-    height: 0.85em;
-    background: linear-gradient(135deg, transparent 50%, hsl(var(--brand-navy) / 0.2) 50%);
+    z-index: -2;
+    left: 8%;
+    right: 2%;
+    bottom: 5px;
+    height: 40%;
+    transform: rotate(1.6deg);
+    transform-origin: left bottom;
+    box-shadow: 0 9px 12px hsl(224 45% 8% / var(--sombra-papel, 0.55)), 8px 12px 9px -3px hsl(224 45% 8% / var(--sombra-papel, 0.4));
     pointer-events: none;
   }
-  .afin-postit-2 { rotate: 1.2deg; }
-  .afin-postit-3 { rotate: -1deg; }
-  .afin-postit-4 { rotate: 2deg; }
+  .afin-postit::after, .afin-papel::after, .afin-respuesta::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--doblez)), calc(100% - var(--doblez)) 100%, 0 100%);
+    background:
+      linear-gradient(135deg, hsl(0 0% 100% / 0.35), hsl(0 0% 0% / 0.22)) right bottom / var(--doblez) var(--doblez) no-repeat,
+      linear-gradient(hsl(0 0% 0% / 0.09), hsl(0 0% 0% / 0.05)) top / 100% clamp(7px, 15%, 26px) no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(170deg, hsl(0 0% 100% / 0.12), transparent 45%, hsl(0 0% 0% / 0.07)),
+      var(--papel);
+    pointer-events: none;
+  }
+  .afin-postit {
+    rotate: -2.5deg;
+    font-family: var(--font-mano) !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.01em;
+    transition: rotate 0.2s ease;
+  }
+  .afin-postit-2 { rotate: 1.8deg; --papel: #BFDDF5; }
+  .afin-postit-3 { rotate: -1.2deg; }
+  .afin-postit-4 { rotate: 3deg; --papel: #BFDDF5; }
   .afin-postit:is(:hover, :focus-visible, :active):not(:disabled, .afin-postit-quieto) {
     rotate: 0deg;
   }
   .afin-postit-quieto { transition: none; }
-  .afin-postit:focus-visible {
+  .afin-postit:focus-visible, .afin-giro:focus-visible {
     outline: 2px dotted hsl(var(--brand-papel));
-    outline-offset: 4px;
+    outline-offset: 5px;
   }
   .afin-postit:disabled { opacity: 0.55; }
+  /* Colores de papel: azul clarito y naranja suave para pulsar; amarillo pálido para los testimonios. */
+  .afin-postit-naranja { --papel: #FFB36B; }
+  .afin-postit-azul { --papel: #BFDDF5; }
+  .afin-postit-palido { --papel: #FFE9A8; }
   /* Los cuatro colores del DISC: solo para sus cuatro post-its. */
-  .afin-postit-d { --postit: var(--disc-d); }
-  .afin-postit-i { --postit: var(--disc-i); }
-  .afin-postit-s { --postit: var(--disc-s); }
-  .afin-postit-c { --postit: var(--disc-c); }
-  .afin-postit-gris { --postit: var(--cream-dark); }
+  .afin-postit-d { --papel: hsl(var(--disc-d)); }
+  .afin-postit-i { --papel: hsl(var(--disc-i)); }
+  .afin-postit-s { --papel: hsl(var(--disc-s)); }
+  .afin-postit-c { --papel: hsl(var(--disc-c)); }
+  .afin-mano { font-family: var(--font-mano); font-weight: 400; }
+  .afin-postit-blanco { --papel: #F8FAFC; }
 
-  /* Respuesta: un post-it blanco (sin color, para no dar pistas). La elegida lleva un borde de puntos rojo. */
+  /* Sección de la web pública: casi una pantalla, de un solo color, con mucho aire. */
+  .afin-seccion {
+    display: flex;
+    min-height: 92svh;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6.5rem 1.25rem 5rem;
+    overflow-x: clip;
+  }
+  /* Titular de rotulador: enorme, corto y sin palabras cortadas. */
+  .afin-rotulo {
+    font-family: var(--font-mano);
+    font-weight: 400;
+    font-size: clamp(3rem, 9vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: 0;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  /* La línea de rotulador: se dibuja sola, de izquierda a derecha, una vez, al llegar a la palabra. */
+  .afin-trazo {
+    clip-path: inset(-40% 104% -40% -4%);
+    transition: clip-path 0.9s ease-in-out 0.35s;
+  }
+  [data-dibujado="true"] > .afin-trazo { clip-path: inset(-40% -4% -40% -4%); }
+  /* «Ver más»: discreto; abre el detalle completo. */
+  .afin-vermas > summary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    font-size: 0.875rem;
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+  }
+  .afin-vermas > summary::-webkit-details-marker { display: none; }
+  .afin-vermas[open] > summary { opacity: 0.7; }
+  .afin-vermas > summary:focus-visible { outline: 2px dotted currentColor; outline-offset: 3px; }
+  /* Post-it que tapa un precio: al pulsar se levanta y deja ver lo que hay debajo. */
+  .afin-tapa {
+    transform-origin: top center;
+    transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.35s ease 0.1s, visibility 0s linear 0.5s;
+  }
+  .afin-tapa[aria-expanded="true"] {
+    transform: perspective(900px) rotateX(78deg) translateY(-12%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+
+  /* Respuesta: todas en el mismo azul clarito (sin pistas). La elegida pasa a naranja. */
   .afin-respuesta {
-    position: relative;
+    --papel: #BFDDF5;
     display: flex;
     width: 100%;
-    min-height: 3.5rem;
+    min-height: 3.75rem;
     cursor: pointer;
     align-items: center;
-    rotate: -1deg;
-    border-radius: 2px;
-    background: hsl(var(--brand-papel));
-    box-shadow: 0 8px 16px -6px hsl(0 0% 0% / 0.45);
-    padding: 0.8rem 1.1rem;
+    rotate: -1.2deg;
+    padding: 1.05rem 1.6rem 0.85rem 1.1rem;
     text-align: left;
-    font-family: var(--font-display);
-    font-size: 1.15rem;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
     line-height: 1.3;
-    color: hsl(var(--brand-navy));
-    outline: 3px dotted transparent;
-    outline-offset: 4px;
+    outline: 2px dotted transparent;
+    outline-offset: 5px;
     transition: rotate 0.2s ease, outline-color 0.2s ease;
   }
-  .afin-respuesta:nth-child(even) { rotate: 1.2deg; }
-  .afin-respuesta::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 0.85em;
-    height: 0.85em;
-    background: linear-gradient(135deg, transparent 50%, hsl(var(--brand-navy) / 0.2) 50%);
-  }
+  .afin-respuesta:nth-child(even) { rotate: 1.4deg; }
+  .afin-respuesta:nth-child(3n) { rotate: -0.6deg; }
   .afin-respuesta:is(:hover, :focus-visible, :has(:focus-visible)):not(:disabled) { rotate: 0deg; }
   .afin-respuesta:is(:focus-visible, :has(:focus-visible)) { outline-color: hsl(var(--brand-papel)); }
-  .afin-respuesta.afin-respuesta[data-elegida="true"] { outline-color: hsl(var(--brand-rojo)); rotate: 0deg; }
+  .afin-respuesta.afin-respuesta[data-elegida="true"] { --papel: #FFB36B; rotate: 0deg; }
   .afin-respuesta:disabled { cursor: default; opacity: 0.6; }
+
+  /* Post-it que se gira: por delante el color, por detrás lo que significa. Con el dedo, el ratón o el teclado. */
+  .afin-giro {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    cursor: pointer;
+    perspective: 800px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .afin-giro-dentro {
+    position: relative;
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .afin-giro-cara {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .afin-giro-detras { transform: rotateY(180deg); }
+  .afin-giro[aria-pressed="true"] .afin-giro-dentro { transform: rotateY(180deg); }
+  @media (hover: hover) and (pointer: fine) {
+    .afin-giro:hover .afin-giro-dentro { transform: rotateY(180deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .afin-giro .afin-giro-dentro { transition: none; transform: none !important; }
+    .afin-giro-detras { transform: none; visibility: hidden; }
+    .afin-giro[aria-pressed="true"] .afin-giro-detras { visibility: visible; }
+    .afin-giro[aria-pressed="true"] .afin-giro-delante { visibility: hidden; }
+    .afin-postit, .afin-respuesta, .afin-tapa { transition: none; }
+    .afin-trazo { clip-path: none; transition: none; }
+    .afin-tapa[aria-expanded="true"] { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+    .afin-giro:hover .afin-giro-detras { visibility: visible; }
+    .afin-giro:hover .afin-giro-delante { visibility: hidden; }
+  }
 
   /* Detalle decorativo: una línea fina de puntos. */
   .afin-puntos {

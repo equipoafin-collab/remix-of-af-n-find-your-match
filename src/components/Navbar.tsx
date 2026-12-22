@@ -2,14 +2,10 @@ import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import AfinLogo from "@/components/AfinLogo";
-import Magnetic from "@/components/motion/Magnetic";
-import { PaidPlans } from "@/components/Pricing";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [pricesOpen, setPricesOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const reduceMotion = useReducedMotion();
@@ -35,9 +31,9 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
       initial={reduceMotion ? false : { y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: reduceMotion ? 0 : 0.6 }}
-      className="fixed left-3 right-3 top-3 z-50 rounded-2xl border border-gold/15 bg-background/70 shadow-[0_10px_40px_hsl(var(--background)/0.18)] backdrop-blur-2xl"
+      className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background"
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:px-6">
         <Link to="/" aria-label="Afín · Inicio" data-afin-intro-target className="shrink-0 text-3xl">
           <AfinLogo className={introHidden ? "opacity-0" : "opacity-100"} />
         </Link>
@@ -52,20 +48,14 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
           <button onClick={() => handleAnchor("#como-funciona")} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
             Cómo funciona
           </button>
-          <button onClick={() => handleAnchor("#diferencia")} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
-            Nuestra diferencia
-          </button>
-          <button onClick={() => handleAnchor("#testimonios")} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
-            Testimonios
-          </button>
-          <Button variant="ghost" onClick={() => setPricesOpen(true)} className="h-auto p-0 font-body text-sm text-muted-foreground hover:text-foreground">
+          <Button variant="ghost" onClick={() => handleAnchor("#precios")} className="h-auto p-0 font-body text-sm text-muted-foreground hover:text-foreground">
             Precios
           </Button>
-          <Magnetic>
-            <button onClick={handleCTA} className="afin-postit afin-postit-3 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">
+          <>
+            <button onClick={handleCTA} className="afin-postit afin-postit-naranja afin-postit-3 min-h-11 px-5 pb-1 pt-2.5 text-xl">
               Comenzar
             </button>
-          </Magnetic>
+          </>
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
@@ -97,24 +87,15 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
             <button onClick={() => handleAnchor("#como-funciona")} className="text-left text-sm text-muted-foreground">Cómo funciona</button>
             <button onClick={() => handleAnchor("#diferencia")} className="text-left text-sm text-muted-foreground">Nuestra diferencia</button>
             <button onClick={() => handleAnchor("#testimonios")} className="text-left text-sm text-muted-foreground">Testimonios</button>
-            <Button variant="ghost" onClick={() => { setIsOpen(false); setPricesOpen(true); }} className="h-auto justify-start p-0 text-sm text-muted-foreground">Precios</Button>
-            <Magnetic className="w-full">
-              <button onClick={handleCTA} className="afin-postit afin-postit-3 w-full rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground">
+            <Button variant="ghost" onClick={() => handleAnchor("#precios")} className="h-auto justify-start p-0 text-sm text-muted-foreground">Precios</Button>
+            <>
+              <button onClick={handleCTA} className="afin-postit afin-postit-naranja afin-postit-3 min-h-12 w-full px-5 pb-2 pt-3.5 text-2xl">
                 Comenzar
               </button>
-            </Magnetic>
+            </>
           </motion.div>
         )}
       </AnimatePresence>
-      <Dialog open={pricesOpen} onOpenChange={setPricesOpen}>
-        <DialogContent className="max-h-[85dvh] max-w-4xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="font-display text-2xl">Precios</DialogTitle>
-            <DialogDescription>Planes Esencial y Premium</DialogDescription>
-          </DialogHeader>
-          <PaidPlans />
-        </DialogContent>
-      </Dialog>
     </motion.nav>
   );
 };

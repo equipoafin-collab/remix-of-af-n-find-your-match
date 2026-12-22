@@ -27,7 +27,7 @@ type Eleccion = Pick<Voto, "prediccion_chicos" | "prediccion_chicas"> & { respue
 const Opciones = ({ nombre, titulo, opciones, valor, onChange }: { nombre: string; titulo: string; opciones: string[]; valor: number | null; onChange: (n: number) => void }) => (
   <fieldset className="space-y-3">
     <legend className="font-display text-lg text-foreground">{titulo}</legend>
-    <div className="grid gap-x-6 gap-y-1 sm:grid-cols-3">
+    <div className="grid gap-x-6 gap-y-3.5 sm:grid-cols-3">
       {opciones.map((opcion, i) => {
         const marcada = valor === i + 1;
         return (

@@ -16,10 +16,10 @@ export const ElegirSexo = ({ onElegir }: { onElegir: (sexo: Sexo) => void }) => 
     <Dibujo nombre="cabezas" className="mx-auto h-20 text-foreground sm:h-24" />
     <h2 className="font-display text-3xl leading-tight">¿Con quién juegas?</h2>
     <div className="grid grid-cols-2 gap-3 sm:gap-5">
-      <button type="button" onClick={() => onElegir("chica")} className={`${sexoBoton} afin-postit afin-postit-3`}>
+      <button type="button" onClick={() => onElegir("chica")} className={`${sexoBoton} afin-postit afin-postit-naranja afin-postit-3`}>
         Soy chica
       </button>
-      <button type="button" onClick={() => onElegir("chico")} className={`${sexoBoton} afin-postit afin-postit-gris afin-postit-2`}>
+      <button type="button" onClick={() => onElegir("chico")} className={`${sexoBoton} afin-postit afin-postit-azul afin-postit-2`}>
         Soy chico
       </button>
     </div>

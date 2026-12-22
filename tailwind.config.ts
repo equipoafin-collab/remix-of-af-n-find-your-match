@@ -15,6 +15,7 @@ export default {
   	},
   	extend: {
   		fontFamily: {
+  			mano: ['var(--font-mano)'],
   			display: [
   				'var(--font-display)',
   				'system-ui',

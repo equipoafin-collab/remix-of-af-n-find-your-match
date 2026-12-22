@@ -44,3 +44,8 @@
 - [x] Reto semanal de tres preguntas (juego, demo, resultado, correo preparado y «Nuevo reto» en el panel), sin romper la web publicada.
 - [x] PDF del DISC en láminas con post-its de colores, puntos finos y dibujos pequeños; cuatro ejemplos (v3).
 - [ ] Pendiente de decidir: los correos del lunes, la pista y el resultado general siguen hablando solo de la primera pregunta del reto (están apagados).
+- [x] Post-its realistas (franja, esquina levantada, textura), azul clarito y naranja, los cuatro del DISC que se giran, testimonios en post-its y el mismo estilo en el PDF (ejemplos v4).
+- [x] Test DISC (/quiz) exactamente como a las 15:30 (colores, tarjetas, letra y transiciones de entonces), con las preguntas nuevas y los porcentajes enteros.
+- [x] Resto de la web: secciones a toda pantalla de colores planos alternos, titulares enormes en rotulador con una palabra rodeada o subrayada que se dibuja sola, muy poco texto con «Ver más», y más post-its (pasos, diferencias, precios que se levantan, pared de testimonios, nota del café).
+- [x] Comprobar portada, test, reto y Quiénes somos en móvil y ordenador.
+- [ ] Pendiente de decidir: llevar las secciones de colores y el rotulador también a la página del reto, «Mi perfil», la demo y las legales (ahora conservan el fondo oscuro con post-its).

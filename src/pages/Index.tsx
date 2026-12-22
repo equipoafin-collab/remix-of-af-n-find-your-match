@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
+import DiscColores from "@/components/DiscColores";
 import PlaySection from "@/components/PlaySection";
 import HowItWorks from "@/components/HowItWorks";
 import Differentiators from "@/components/Differentiators";
@@ -9,9 +10,7 @@ import Pricing from "@/components/Pricing";
 import Testimonials from "@/components/Testimonials";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
-import ScrollReveal from "@/components/ScrollReveal";
 import AfinIntro from "@/components/AfinIntro";
-import AfinMarquee from "@/components/AfinMarquee";
 import ShareAfin from "@/components/ShareAfin";
 
 const INTRO_KEY = "afin-intro-manuscrito-v1";
@@ -45,21 +44,13 @@ const Index = () => {
       <main className="afin-home min-h-screen bg-background text-foreground">
         <Navbar introHidden={showIntro} />
         <HeroSection introHidden={showIntro} introCompleted={introCompleted.current} />
+        <DiscColores />
         <PlaySection />
-        <AfinMarquee />
-        <ScrollReveal>
-          <HowItWorks />
-        </ScrollReveal>
-        <ScrollReveal>
-          <Differentiators />
-        </ScrollReveal>
+        <HowItWorks />
+        <Differentiators />
+        <Testimonials />
         <Pricing />
-        <ScrollReveal>
-          <Testimonials />
-        </ScrollReveal>
-        <ScrollReveal>
-          <CTASection />
-        </ScrollReveal>
+        <CTASection />
         <Footer />
         <ShareAfin />
         {showIntro && <AfinIntro onFinish={finishIntro} />}

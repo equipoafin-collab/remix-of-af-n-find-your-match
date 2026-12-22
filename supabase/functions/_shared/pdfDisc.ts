@@ -215,18 +215,28 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
     for (let px = x + 0.4; px <= x + ancho; px += 2.4) doc.circle(px, yy, 0.42, "F");
   };
   const sombra = (c: RGB): RGB => [Math.round(c[0] * 0.72), Math.round(c[1] * 0.72), Math.round(c[2] * 0.72)];
+  const mezcla = (c: RGB, con: RGB, k: number): RGB => [0, 1, 2].map((i) => Math.round(c[i] * (1 - k) + con[i] * k)) as RGB;
   /**
-   * Post-it: papel liso de color, girado uno o dos grados, con la esquina doblada y una sombra suave. `pinta` recibe
-   * cómo colocar algo dentro (coordenadas desde el centro) y el ángulo con el que escribir el texto.
+   * Post-it como los de verdad: papel de color algo girado, con la franja de arriba un poco más oscura (donde pega) y
+   * la esquina de abajo levantada, con su sombra. `pinta` recibe cómo colocar algo dentro (coordenadas desde el
+   * centro) y el ángulo con el que escribir el texto.
    */
   const postit = (color: RGB, sobre: RGB, cx: number, cy: number, w: number, h: number, grados: number, pinta?: (en: (lx: number, ly: number) => [number, number], angulo: number) => void) => {
     const a = (grados * Math.PI) / 180;
     const en = (lx: number, ly: number): [number, number] => [cx + lx * Math.cos(a) - ly * Math.sin(a), cy + lx * Math.sin(a) + ly * Math.cos(a)];
-    const d = Math.min(5, w * 0.14);
-    const papel: [number, number][] = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2 - d], [w / 2 - d, h / 2], [-w / 2, h / 2]];
-    poligono(sombra(sobre), papel.map(([lx, ly]) => en(lx + 0.9, ly + 1.5)));
-    poligono(color, papel.map(([lx, ly]) => en(lx, ly)));
-    poligono(sombra(color), [en(w / 2, h / 2 - d), en(w / 2 - d, h / 2), en(w / 2 - d, h / 2 - d)]);
+    const d = Math.min(6, w * 0.16);
+    const x0 = -w / 2, x1 = w / 2, y0 = -h / 2, y1 = h / 2;
+    const tira = Math.min(7, h * 0.15);
+    const negro: RGB = [0, 0, 0];
+    // La sombra: suave bajo todo el papel y más larga bajo la esquina levantada.
+    poligono(mezcla(sobre, negro, 0.22), [en(x0 + 1.5, y0 + 3), en(x1 + 0.8, y0 + 3), en(x1 + 2.6, y1 + 3.2), en(x0 + 2, y1 + 1.6)]);
+    poligono(mezcla(sobre, negro, 0.38), [en(x0 + 1.5, y0 + 3), en(x1 + 0.3, y0 + 3), en(x1 + 1.5, y1 + 2), en(x0 + 1.5, y1 + 1)]);
+    // El papel, sin la esquina, y la franja donde pega.
+    poligono(color, [en(x0, y0), en(x1, y0), en(x1, y1 - d), en(x1 - d, y1), en(x0, y1)]);
+    poligono(mezcla(color, negro, 0.09), [en(x0, y0), en(x1, y0), en(x1, y0 + tira), en(x0, y0 + tira)]);
+    // La esquina levantada: se ve el dorso del papel, con su filo en sombra.
+    poligono(mezcla(color, negro, 0.3), [en(x1, y1 - d), en(x1 - d, y1), en(x1 - d - 0.5, y1 - d - 0.5)]);
+    poligono(mezcla(color, [255, 255, 255], 0.3), [en(x1 - 0.2, y1 - d - 0.2), en(x1 - d - 0.2, y1 - 0.2), en(x1 - d + 0.5, y1 - d + 0.5)]);
     pinta?.(en, -grados);
   };
 
@@ -277,11 +287,11 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
     cuerpo(sizeIdea);
     const ideas = o.ideas.map((x) => lineas(x, pw - margenIdea * 2));
     const lhIdea = sizeIdea * PT * 1.36;
-    const ph = Math.max(Math.max(...ideas.map((l) => l.length)) * lhIdea + 15, pw * 0.62);
+    const ph = Math.max(Math.max(...ideas.map((l) => l.length)) * lhIdea + 19, pw * (n >= 4 ? 1 : n === 3 ? 0.9 : 0.6));
     const altoCierre = o.cierre ? 28 : 0;
     const yIdeas = ABAJO - 5 - altoCierre - ph;
     const papeles = [COLOR_DISC.I, PAPEL, COLOR_DISC.S, COLOR_DISC.C, COLOR_DISC.D].filter((c) => c !== o.fondo && !(o.fondo === ROJO && c === COLOR_DISC.D));
-    const giros = [-1.6, 1.2, -1, 1.8];
+    const giros = [-2.6, 1.8, -1.2, 3];
 
     // En medio: la frase grande, todo lo grande que quepa.
     const zona = yIdeas - 16 - finCabecera;
@@ -296,7 +306,7 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
     ideas.forEach((l, i) => {
       postit(papeles[i % papeles.length], o.fondo, M + pw / 2 + i * (pw + hueco), yIdeas + ph / 2, pw, ph, giros[i % giros.length], (en, angulo) => {
         cuerpo(sizeIdea, NOCHE);
-        const y0 = -(l.length * lhIdea) / 2 + lhIdea * 0.74;
+        const y0 = -(l.length * lhIdea) / 2 + lhIdea * 0.74 + 2;
         l.forEach((x, j) => doc.text(x, ...en(-pw / 2 + margenIdea, y0 + j * lhIdea), { angle: angulo }));
       });
     });

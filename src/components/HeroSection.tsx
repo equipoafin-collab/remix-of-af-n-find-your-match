@@ -1,15 +1,9 @@
-import ManchasDisc from "@/components/ManchasDisc";
-import { PREGUNTA_COLOR } from "@/lib/disc";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useRef, type PointerEvent } from "react";
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import AfinLogo from "@/components/AfinLogo";
 import logoMaskUrl from "@/assets/afin-logo-manuscrito.svg";
-import ConnectionField from "@/components/motion/ConnectionField";
-import Magnetic from "@/components/motion/Magnetic";
-import HeartExplosion from "@/components/motion/HeartExplosion";
+import { Frase, Rotulador, Titular, VerMas } from "@/components/Seccion";
 import { useFinePointer } from "@/hooks/use-fine-pointer";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -23,8 +17,6 @@ type HeroSectionProps = {
 const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectionProps) => {
   const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement>(null);
-  const navigationTimer = useRef<number | null>(null);
-  const [burst, setBurst] = useState(0);
   const reduceMotion = useReducedMotion();
   const finePointer = useFinePointer();
   const isMobile = useIsMobile();
@@ -36,10 +28,6 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
   const rawRotateY = useMotionValue(0);
   const rotateX = useSpring(rawRotateX, { stiffness: 150, damping: 22 });
   const rotateY = useSpring(rawRotateY, { stiffness: 150, damping: 22 });
-
-  useEffect(() => () => {
-    if (navigationTimer.current) window.clearTimeout(navigationTimer.current);
-  }, []);
 
   const cascade = (delay: number) => ({
     initial: reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 },
@@ -59,43 +47,14 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
     rawRotateY.set(0);
   };
 
-  const startQuiz = () => {
-    if (reduceMotion) {
-      navigate("/quiz");
-      return;
-    }
-    setBurst((value) => value + 1);
-    navigationTimer.current = window.setTimeout(() => navigate("/quiz"), 620);
-  };
-
   const copyDelay = (delay: number) => introCompleted ? delay * 0.12 : delay;
 
   return (
-    <section ref={sectionRef} className="relative flex min-h-[100svh] items-center overflow-hidden bg-background px-3 py-24 sm:px-6 sm:py-32">
-      <motion.div
-        aria-hidden="true"
-        className="afin-aurora pointer-events-none absolute -inset-1/4 opacity-70"
-        animate={reduceMotion ? undefined : { x: [0, 55, -25, 0], y: [0, -35, 25, 0], scale: [1, 1.08, 0.97, 1] }}
-        transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <ConnectionField />
-
-      <motion.div
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.985 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.9, ease: elegantEase }}
-        className="relative z-10 mx-auto w-full max-w-6xl overflow-hidden rounded-[1.75rem] border border-gold/15 bg-card/80 shadow-[var(--shadow-soft)] backdrop-blur-sm sm:rounded-[2rem]"
-      >
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-32 -top-32 hidden h-96 w-96 rounded-full border-[60px] border-gold/10"
-          animate={reduceMotion ? undefined : { rotate: [0, 18, 0], scale: [1, 1.05, 1] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <div className="relative z-10 mx-auto max-w-4xl px-4 py-9 text-center sm:px-12 sm:py-14">
+    <section ref={sectionRef} className="afin-seccion afin-tono-noche relative min-h-[100svh] overflow-hidden">
+      <div className="relative z-10 mx-auto w-full max-w-5xl text-center">
           <motion.div
             style={reduceMotion ? undefined : { scale: scrollScale, y: scrollY, opacity: scrollOpacity }}
-            className="relative mx-auto mb-7 flex justify-center [perspective:1200px] sm:mb-8"
+            className="relative mx-auto mb-6 flex justify-center [perspective:1200px]"
           >
             <motion.div
               onPointerMove={tiltName}
@@ -129,7 +88,7 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
                       className="absolute left-1/2 top-1/2 -z-10 h-20 w-52 -translate-x-1/2 -translate-y-1/2 hidden rounded-full bg-gold/25 blur-3xl sm:w-80"
                     />
                   )}
-                  <AfinLogo className="text-[4rem] sm:text-[5.5rem] lg:text-[7rem]" />
+                  <AfinLogo className="text-[4rem] sm:text-[5rem]" />
                   {!introHidden && !reduceMotion && (
                     <span
                       aria-hidden="true"
@@ -156,58 +115,21 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
             </motion.div>
           </motion.div>
 
-          <motion.div {...cascade(copyDelay(1.15))} className="relative mx-auto mb-5 max-w-lg overflow-hidden">
-            <p className="text-gradient-gold text-xs uppercase leading-relaxed tracking-[0.14em] sm:text-sm">
-              Detrás de cada conexión hay una entrevista real
-            </p>
-            {!reduceMotion && (
-              <motion.span
-                aria-hidden="true"
-                animate={{ opacity: [0, 0.45, 0], x: ["-120%", "420%"] }}
-                transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 3.5, ease: "easeInOut" }}
-                className="absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-gold/40 to-transparent"
-              />
-            )}
+          <motion.div {...cascade(copyDelay(1.2))}>
+            <Titular nivel="h1">Te escuchamos y encontramos a tu <Rotulador>pareja perfecta</Rotulador></Titular>
           </motion.div>
-          <motion.h1
-            {...cascade(copyDelay(1.3))}
-            className="font-display text-[1.75rem] leading-[1.25] tracking-tight text-primary sm:text-5xl lg:text-[3.25rem]"
-          >
-            Te escuchamos, te conocemos
-            <span className="mt-3 block text-warm">y encontramos a tu pareja perfecta</span>
-          </motion.h1>
-          <motion.p {...cascade(copyDelay(1.45))} className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            A través de entrevistas personales.<br />
-            Porque lo importante no se mide en algoritmos.
-          </motion.p>
-          <motion.div {...cascade(copyDelay(1.6))} className="mt-8 border-t border-primary/10 pt-7">
-            <div className="flex flex-col items-center">
-              <h2 className="font-display text-5xl leading-none tracking-tight sm:text-7xl">{PREGUNTA_COLOR}</h2>
-              <p className="mt-4 max-w-md font-display text-xl leading-snug text-muted-foreground sm:text-2xl">Averigua tu color y te diremos cómo quieres, según el DISC</p>
-              <ManchasDisc className="mt-7" />
-                <Magnetic className="mt-7 w-full sm:w-80">
-                  <Button
-                    onClick={startQuiz}
-                    className="afin-postit afin-postit-1 group relative h-auto min-h-16 w-full gap-4 overflow-hidden rounded-full bg-primary px-8 py-5 text-xl text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.2)] transition-colors duration-300 hover:bg-wine-light sm:w-80 sm:px-9 sm:text-2xl"
-                  >
-                    <motion.span
-                      animate={reduceMotion ? undefined : { rotate: [0, 10, -8, 0], scale: [1, 1.12, 1] }}
-                      transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 2.5 }}
-                    >
-                      <Sparkles className="h-6 w-6 shrink-0" aria-hidden="true" />
-                    </motion.span>
-                    Pulsa aquí
-                    <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </Button>
-                  <HeartExplosion burst={burst} />
-                </Magnetic>
-              <p className="mt-4 text-sm text-muted-foreground">
-                9 preguntas · 2 minutos
-              </p>
+          <motion.div {...cascade(copyDelay(1.4))}>
+            <Frase className="text-muted-foreground">A través de entrevistas personales. Porque lo importante no se mide en algoritmos.</Frase>
+            <button onClick={() => navigate("/quiz")} className="afin-postit afin-postit-naranja afin-postit-1 mt-9 inline-flex min-h-20 w-56 items-center justify-center px-6 pb-3 pt-5 text-3xl">
+              Comenzar
+            </button>
+            <div>
+              <VerMas className="mt-4 text-muted-foreground">
+                <p>Te escuchamos, te conocemos y encontramos a tu pareja perfecta. Detrás de cada conexión hay una entrevista real.</p>
+              </VerMas>
             </div>
           </motion.div>
-        </div>
-      </motion.div>
+      </div>
     </section>
   );
 };
