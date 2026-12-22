@@ -39,7 +39,7 @@ const QuienesSomos = () => (
     <Navbar />
 
     {/* a) Portada: la taza de café que cuenta la historia, sorbo a sorbo */}
-    <Seccion tono="noche">
+    <Seccion tono="noche" className="!pb-6 !pt-20 md:!pb-20 md:!pt-[6.5rem]">
       <TazaCafe />
     </Seccion>
 

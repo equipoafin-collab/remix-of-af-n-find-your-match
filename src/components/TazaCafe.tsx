@@ -60,26 +60,26 @@ const TazaCafe = () => {
         className={`col-start-1 row-start-1 self-center transition-[opacity,visibility] duration-500 motion-reduce:transition-none ${activo ? "visible opacity-100" : "invisible opacity-0"}`}
       >
         <p
-          className={`${p.lectura ? "font-body text-2xl leading-snug sm:text-3xl" : "afin-rotulo !text-[clamp(2.25rem,5.2vw,3.5rem)]"} ${p.fantasma && activo ? "afin-fantasma" : ""}`}
+          className={`${p.lectura ? "font-body text-xl leading-snug md:text-3xl" : "afin-rotulo !text-[2rem] md:!text-[clamp(2.25rem,5.2vw,3.5rem)]"} ${p.fantasma && activo ? "afin-fantasma" : ""}`}
         >
           {p.titular}
         </p>
         {p.resto.map((t) => (
-          <p key={t} className="mt-4 font-body text-lg leading-relaxed text-muted-foreground sm:text-xl">{t}</p>
+          <p key={t} className="mt-3 font-body text-base leading-relaxed text-muted-foreground md:mt-4 md:text-xl">{t}</p>
         ))}
       </div>
     );
   });
 
   return (
-    <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+    <div className="grid items-center gap-4 md:grid-cols-2 md:gap-12">
       <h1 className="sr-only">Quiénes somos</h1>
       <button
         type="button"
         onClick={sorbo}
         aria-label={vacia ? "Taza vacía: Verónica & Teresa" : "Taza de café: dar un sorbo"}
         aria-disabled={vacia}
-        className={`mx-auto block w-full max-w-[15rem] rounded-full outline-none focus-visible:outline-dotted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[hsl(var(--brand-papel))] sm:max-w-xs md:max-w-sm ${vacia ? "cursor-default" : "cursor-pointer"}`}
+        className={`mx-auto block w-full max-w-[190px] rounded-full outline-none focus-visible:outline-dotted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[hsl(var(--brand-papel))] md:max-w-sm ${vacia ? "cursor-default" : "cursor-pointer"}`}
       >
         <svg viewBox="0 0 310 310" aria-hidden="true" focusable="false" className="block h-auto w-full">
           {/* Plato */}
@@ -114,7 +114,7 @@ const TazaCafe = () => {
 
       <div className="text-center md:text-left">
         <div aria-live="polite" className="grid">{texto}</div>
-        <div className="mt-8 flex flex-col items-center gap-2 md:items-start">
+        <div className="mt-4 flex flex-col items-center gap-2 md:mt-8 md:items-start">
           {vacia ? (
             <a ref={accion} href={RESERVA_DESCUBRIMIENTO} target="_blank" rel="noopener noreferrer" className={boton}>
               Sí, me apetece
