@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, ArrowLeft, Heart, Sparkles, Zap, Sun, Shield, Target, Check, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import AfinLogo from "@/components/AfinLogo";
 import { generateDiscPdf } from "@/lib/generateDiscPdf";
 import { DISC_META } from "@/lib/disc";
-import { VERSION_CONSENTIMIENTO } from "@/lib/rgpd";
+import { VERSION_CONSENTIMIENTO, VERSION_PERMISO_CORREOS } from "@/lib/rgpd";
+import { edadCumplida, esMayorDeEdad, fechaLocal, GENEROS, type Genero } from "@/lib/perfilDisc";
 import { enlaceReserva, RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
 import { useToast } from "@/hooks/use-toast";
 
@@ -158,7 +160,14 @@ const DiscQuiz = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [telefono, setTelefono] = useState("");
+  // Las dos casillas empiezan sin marcar: guardar los datos es obligatorio y los correos, opcionales.
   const [consent, setConsent] = useState(false);
+  const [consentCorreos, setConsentCorreos] = useState(false);
+  const [fechaNacimiento, setFechaNacimiento] = useState("");
+  const [puertaEdad, setPuertaEdad] = useState(false);
+  const [genero, setGenero] = useState<Genero | "">("");
+  const mayorDeEdad = esMayorDeEdad(fechaNacimiento);
+  const esMenor = !!fechaNacimiento && !mayorDeEdad && edadCumplida(fechaNacimiento) !== null;
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<{
@@ -192,7 +201,7 @@ const DiscQuiz = () => {
   }, [answers]);
 
   const handleSubmit = async () => {
-    if (!name.trim() || !email.trim() || !telefono.trim() || !consent) return;
+    if (!name.trim() || !email.trim() || !telefono.trim() || !consent || !genero || !mayorDeEdad) return;
     setSaving(true);
     const res = calculateResults();
 
@@ -204,6 +213,11 @@ const DiscQuiz = () => {
       email: email.trim(),
       telefono: telefono.trim(),
       consentimiento_version: VERSION_CONSENTIMIENTO, // T10.1: qué texto aceptó (la fecha la pone la BD)
+      // La BD vuelve a comprobar la edad y sella cada permiso con su fecha.
+      fecha_nacimiento: fechaNacimiento,
+      genero,
+      consentimiento_correos: consentCorreos,
+      consentimiento_correos_version: consentCorreos ? VERSION_PERMISO_CORREOS : null,
       score_d: res.scores.D,
       score_i: res.scores.I,
       score_s: res.scores.S,
@@ -232,7 +246,12 @@ const DiscQuiz = () => {
     // Sin guardar, el contacto se perdería: se avisa y se puede reintentar.
     if (error) {
       setSaving(false);
-      toast({ title: "No hemos podido guardar tu resultado", description: "Inténtalo de nuevo en unos segundos.", variant: "destructive" });
+      const menor = error.message.includes("menor_de_edad");
+      toast({
+        title: menor ? "Este test es solo para mayores de 18 años" : "No hemos podido guardar tu resultado",
+        description: menor ? "No hemos guardado ningún dato." : "Inténtalo de nuevo en unos segundos.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -251,16 +270,16 @@ const DiscQuiz = () => {
   const totalSteps = 11;
 
   return (
-    <main className="min-h-screen bg-background flex flex-col">
+    <main className="afin-home min-h-screen bg-background text-foreground flex flex-col">
       {/* Top bar */}
       <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-lg border-b border-border/50">
         <div className="max-w-lg mx-auto px-5 py-3 flex items-center justify-between">
           <button
-            onClick={() => step > 0 ? goBack() : navigate("/")}
+            onClick={() => step > 0 ? goBack() : puertaEdad ? setPuertaEdad(false) : navigate("/")}
             className="flex items-center gap-1.5 text-sm font-body text-muted-foreground hover:text-foreground transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-            {step === 0 ? "Inicio" : "Atrás"}
+            {step === 0 && !puertaEdad ? "Inicio" : "Atrás"}
           </button>
 
           {step >= 1 && step <= 9 && (
@@ -269,9 +288,9 @@ const DiscQuiz = () => {
             </span>
           )}
 
-          <a href="/" className="font-display text-lg font-bold text-foreground tracking-tight">
-            Afín
-          </a>
+          <Link to="/" aria-label="Afín · Inicio" className="text-2xl">
+            <AfinLogo />
+          </Link>
         </div>
 
         {/* Progress bar */}
@@ -292,7 +311,7 @@ const DiscQuiz = () => {
         <div className="w-full max-w-lg">
           <AnimatePresence mode="wait" custom={direction}>
             {/* STEP 0: Intro */}
-            {step === 0 && (
+            {step === 0 && !puertaEdad && (
               <motion.div
                 key="intro"
                 custom={direction}
@@ -341,8 +360,8 @@ const DiscQuiz = () => {
                   className="space-y-4"
                 >
                   <button
-                    onClick={goNext}
-                    className="group relative inline-flex items-center gap-3 px-10 py-4 rounded-full bg-gradient-to-r from-disc to-disc-glow text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                    onClick={() => { setDirection(1); setPuertaEdad(true); }}
+                    className="group relative inline-flex items-center gap-3 px-10 py-4 rounded-full bg-primary text-primary-foreground font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                   >
                     Comenzar
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
@@ -364,6 +383,52 @@ const DiscQuiz = () => {
                   </div>
                 </motion.div>
 
+              </motion.div>
+            )}
+
+            {/* Antes de empezar: fecha de nacimiento (solo mayores de 18) */}
+            {step === 0 && puertaEdad && (
+              <motion.div
+                key="edad"
+                custom={direction}
+                variants={pageVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-8"
+              >
+                <div className="text-center space-y-3">
+                  <h2 className="font-display text-3xl font-bold text-foreground">Antes de empezar</h2>
+                  <p className="font-body text-muted-foreground text-base max-w-xs mx-auto">
+                    ¿Cuál es tu fecha de nacimiento? El test es solo para mayores de 18 años.
+                  </p>
+                </div>
+                <div className="space-y-3 bg-card rounded-2xl p-6 border border-border shadow-sm">
+                  <label htmlFor="fecha-nacimiento" className="font-body text-sm font-medium text-foreground">Fecha de nacimiento</label>
+                  <Input
+                    id="fecha-nacimiento"
+                    type="date"
+                    value={fechaNacimiento}
+                    max={fechaLocal(new Date())}
+                    onChange={(e) => setFechaNacimiento(e.target.value)}
+                    aria-describedby={esMenor ? "aviso-edad" : undefined}
+                    className="rounded-xl h-12 bg-background border-border text-base [color-scheme:dark] focus:ring-2 focus:ring-disc/30 transition-shadow"
+                  />
+                  {esMenor && (
+                    <p id="aviso-edad" role="alert" className="font-body text-sm leading-relaxed text-rose-300">
+                      Este test es solo para mayores de 18 años. ¡Te esperamos cuando los cumplas!
+                    </p>
+                  )}
+                </div>
+                <button
+                  onClick={goNext}
+                  disabled={!mayorDeEdad}
+                  className="w-full group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-primary-foreground font-body font-semibold text-base shadow-lg transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                >
+                  Continuar
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                </button>
               </motion.div>
             )}
 
@@ -531,12 +596,34 @@ const DiscQuiz = () => {
                       className="rounded-xl h-12 bg-background border-border focus:ring-2 focus:ring-disc/30 transition-shadow"
                     />
                   </div>
+                  <fieldset className="space-y-2">
+                    <legend className="font-body text-sm font-medium text-foreground">Género</legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {GENEROS.map((g) => (
+                        <label
+                          key={g.valor}
+                          className={`flex h-12 cursor-pointer items-center justify-center rounded-xl border px-3 font-body text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
+                            genero === g.valor ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:border-primary/60"
+                          }`}
+                        >
+                          <input type="radio" name="genero" value={g.valor} checked={genero === g.valor} onChange={() => setGenero(g.valor)} className="sr-only" />
+                          {g.etiqueta}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                   <label className="flex items-start gap-3 cursor-pointer">
-                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[hsl(var(--ring))] rounded" />
+                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 w-5 h-5 shrink-0 accent-[hsl(var(--ring))] rounded" />
                     <span className="font-body text-sm text-muted-foreground leading-relaxed">
-                      He leído y acepto la{" "}
-                      <a href="/privacidad" target="_blank" className="text-gold-texto underline hover:opacity-80">política de privacidad</a>.
-                      Consiento que Afín guarde mi resultado y mis datos de contacto para contactarme sobre sus servicios.
+                      He leído la{" "}
+                      <a href="/privacidad" target="_blank" className="text-gold-texto underline hover:opacity-80">política de privacidad</a>{" "}
+                      y acepto que Afín guarde mis datos y mi resultado. <span className="text-foreground">(Obligatorio)</span>
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input type="checkbox" checked={consentCorreos} onChange={(e) => setConsentCorreos(e.target.checked)} className="mt-0.5 w-5 h-5 shrink-0 accent-[hsl(var(--ring))] rounded" />
+                    <span className="font-body text-sm text-muted-foreground leading-relaxed">
+                      Quiero recibir por correo encuestas semanales, resultados y avisos de juegos. <span className="text-foreground">(Opcional)</span>
                     </span>
                   </label>
                 </motion.div>
@@ -546,14 +633,14 @@ const DiscQuiz = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.45 }}
                   onClick={handleSubmit}
-                  disabled={!name.trim() || !email.trim() || !telefono.trim() || !consent || saving}
-                  className="w-full group relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-disc to-disc-glow text-white font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  disabled={!name.trim() || !email.trim() || !telefono.trim() || !consent || !genero || saving}
+                  className="w-full group relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-primary-foreground font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
                   {saving ? (
                     <motion.span
                       animate={{ rotate: 360 }}
                       transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                      className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full inline-block"
+                      className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full inline-block"
                     />
                   ) : (
                     <>
@@ -731,7 +818,7 @@ const DiscQuiz = () => {
                   className="grid grid-cols-1 sm:grid-cols-2 gap-4"
                 >
                   {/* Fortalezas */}
-                  <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-5 space-y-3">
+                  <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-5 space-y-3">
                     <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-emerald-700 flex items-center gap-2">
                       <span className="w-6 h-6 rounded-lg bg-emerald-500 flex items-center justify-center text-white text-[10px]">✦</span>
                       Fortalezas
@@ -745,7 +832,7 @@ const DiscQuiz = () => {
                     </ul>
                   </div>
                   {/* Áreas de mejora */}
-                  <div className="rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-5 space-y-3">
+                  <div className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-5 space-y-3">
                     <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-amber-700 flex items-center gap-2">
                       <span className="w-6 h-6 rounded-lg bg-amber-500 flex items-center justify-center text-white text-[10px]">⚡</span>
                       Áreas de mejora
@@ -869,6 +956,22 @@ const DiscQuiz = () => {
                 </motion.div>
 
 
+                {/* ═══ MI PERFIL ═══ */}
+                <motion.div
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.88 }}
+                  className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-3"
+                >
+                  <h3 className="font-display text-lg font-bold text-foreground">{name}, ya tienes tu perfil en Afín</h3>
+                  <p className="font-body text-sm text-muted-foreground leading-relaxed">
+                    Lo hemos guardado con tu correo. Para volver a ver tu resultado o cambiar tus permisos, entra en «Mi perfil» con un enlace que te enviamos al correo, sin contraseña.
+                  </p>
+                  <Link to="/mi-perfil" className="inline-flex items-center justify-center rounded-full border border-border px-6 py-3 font-body text-sm text-foreground transition-colors hover:bg-muted">
+                    Ir a Mi perfil
+                  </Link>
+                </motion.div>
+
                 {/* ═══ CAL.COM — SESIÓN GRATUITA ═══ */}
                 <motion.div
                   initial={{ opacity: 0, y: 15 }}
@@ -906,7 +1009,7 @@ const DiscQuiz = () => {
                 >
                   <button
                     onClick={() => generateDiscPdf({ userName: name, primary: result.primary, secondary: result.secondary, percents: result.percents, pri, sec })}
-                    className="flex-1 group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-disc to-disc-glow text-white font-body font-semibold text-sm shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    className="flex-1 group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-primary-foreground font-body font-semibold text-sm shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <Download className="w-4 h-4" />
                     Descargar mi informe PDF

@@ -1,4 +1,5 @@
 - Keep published marketing prices separate from billing configuration so presentation changes never alter payment amounts implicitly.
 - Use AfinLogo for the public brand identity and derive the favicon from its selected asset so the brand stays consistent.
 - Map body/sans fonts to Varela Round with synthetic weights disabled (one native weight); headings read --font-display, which .afin-home overrides with the brand serif so admin and questionnaires keep Varela Round.
-- Scope the homepage navy palette to .afin-home and inverted promotional panels to .afin-home-inverse so public questionnaires and admin colors remain unchanged.
+- Scope the brand navy palette to .afin-home (public marketing pages, the DISC test and Mi perfil) and inverted promotional panels to .afin-home-inverse so the long questionnaire, client area and admin colors remain unchanged.
+- DISC test takers get a row in perfiles_disc keyed by email, written only by database functions; an existing row changes only after its owner signs in through an emailed link (mi_perfil_disc), because public sign-up is closed and typing an email must never expose or overwrite data.

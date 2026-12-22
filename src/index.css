@@ -165,6 +165,10 @@
     --accent-foreground: var(--brand-navy);
     --wine-light: 215 45% 80%;
     --cream-dark: 220 20% 62%;
+    --disc: var(--brand-sky);
+    --disc-light: 215 45% 80%;
+    --disc-glow: 213 62% 78%;
+    --gradient-disc: linear-gradient(135deg, hsl(var(--brand-sky)), hsl(213 62% 78%));
     --shadow-soft: 0 8px 32px hsl(224 45% 7% / 0.28);
     --shadow-elevated: 0 16px 48px hsl(224 45% 7% / 0.4);
     /* Titulares con una serif cálida que acompaña al logo manuscrito. */

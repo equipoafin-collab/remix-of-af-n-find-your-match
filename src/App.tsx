@@ -9,6 +9,7 @@ import PublicExperience from "@/components/motion/PublicExperience";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 const Perfil = lazy(() => import("./pages/Perfil"));
+const MiPerfil = lazy(() => import("./pages/MiPerfil"));
 const PerfilDocumentos = lazy(() => import("./pages/PerfilDocumentos"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AccesoAdmin = lazy(() => import("./pages/AccesoAdmin"));
@@ -99,6 +100,7 @@ const RouteViews = () => {
             {/* T6.3: el informe se genera ahora dentro de cada match (ficha → Matches). */}
             <Route path="/compatibilidad" element={<Navigate to="/admin" replace />} />
             <Route path="/quiz" element={<DiscQuiz />} />
+            <Route path="/mi-perfil" element={<MiPerfil />} />
             <Route path="/quienes-somos" element={<QuienesSomos />} />
             <Route path="/terminos" element={<Legal />} />
             <Route path="/privacidad" element={<Legal />} />

@@ -2,7 +2,10 @@ import type { Tables } from "@/integrations/supabase/types";
 import { claveSegura } from "@/lib/storage";
 
 /** T9.3 · Versión del texto de consentimiento del cuestionario y de la política de privacidad; se guarda en el perfil. */
-export const VERSION_CONSENTIMIENTO = "2026-10-08";
+export const VERSION_CONSENTIMIENTO = "2026-12-22";
+
+/** Versión del permiso opcional del test DISC para recibir encuestas, resultados y avisos de juegos por correo. */
+export const VERSION_PERMISO_CORREOS = "2026-12-22";
 
 export interface DatosCliente {
   perfil: Tables<"perfiles">;

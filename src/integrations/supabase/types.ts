@@ -221,9 +221,14 @@ export type Database = {
           conflict_style_1: string | null
           conflict_style_2: string | null
           consentimiento_at: string | null
+          consentimiento_correos: boolean
+          consentimiento_correos_at: string | null
+          consentimiento_correos_version: string | null
           consentimiento_version: string | null
           created_at: string
           email: string
+          fecha_nacimiento: string | null
+          genero: string | null
           id: string
           love_language_1: string | null
           love_language_2: string | null
@@ -255,9 +260,14 @@ export type Database = {
           conflict_style_1?: string | null
           conflict_style_2?: string | null
           consentimiento_at?: string | null
+          consentimiento_correos?: boolean
+          consentimiento_correos_at?: string | null
+          consentimiento_correos_version?: string | null
           consentimiento_version?: string | null
           created_at?: string
           email: string
+          fecha_nacimiento?: string | null
+          genero?: string | null
           id?: string
           love_language_1?: string | null
           love_language_2?: string | null
@@ -288,9 +298,14 @@ export type Database = {
           conflict_style_1?: string | null
           conflict_style_2?: string | null
           consentimiento_at?: string | null
+          consentimiento_correos?: boolean
+          consentimiento_correos_at?: string | null
+          consentimiento_correos_version?: string | null
           consentimiento_version?: string | null
           created_at?: string
           email?: string
+          fecha_nacimiento?: string | null
+          genero?: string | null
           id?: string
           love_language_1?: string | null
           love_language_2?: string | null
@@ -949,6 +964,75 @@ export type Database = {
           },
         ]
       }
+      perfiles_disc: {
+        Row: {
+          borrado_solicitado_at: string | null
+          consentimiento_correos: boolean
+          consentimiento_correos_at: string | null
+          consentimiento_correos_retirado_at: string | null
+          consentimiento_correos_version: string | null
+          consentimiento_datos_at: string | null
+          consentimiento_datos_version: string | null
+          created_at: string
+          disc_result_id: string | null
+          email: string
+          fecha_nacimiento: string | null
+          genero: string | null
+          id: string
+          nombre: string | null
+          updated_at: string
+          user_id: string | null
+          verificado_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          borrado_solicitado_at?: string | null
+          consentimiento_correos?: boolean
+          consentimiento_correos_at?: string | null
+          consentimiento_correos_retirado_at?: string | null
+          consentimiento_correos_version?: string | null
+          consentimiento_datos_at?: string | null
+          consentimiento_datos_version?: string | null
+          created_at?: string
+          disc_result_id?: string | null
+          email: string
+          fecha_nacimiento?: string | null
+          genero?: string | null
+          id?: string
+          nombre?: string | null
+          updated_at?: string
+          user_id?: string | null
+          verificado_at?: string | null
+        }
+        Update: {
+          borrado_solicitado_at?: string | null
+          consentimiento_correos?: boolean
+          consentimiento_correos_at?: string | null
+          consentimiento_correos_retirado_at?: string | null
+          consentimiento_correos_version?: string | null
+          consentimiento_datos_at?: string | null
+          consentimiento_datos_version?: string | null
+          created_at?: string
+          disc_result_id?: string | null
+          email?: string
+          fecha_nacimiento?: string | null
+          genero?: string | null
+          id?: string
+          nombre?: string | null
+          updated_at?: string
+          user_id?: string | null
+          verificado_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perfiles_disc_disc_result_id_fkey"
+            columns: ["disc_result_id"]
+            isOneToOne: false
+            referencedRelation: "disc_results"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       propuestas_rondas: {
         Row: {
           caduca_at: string
@@ -1501,6 +1585,7 @@ export type Database = {
       }
       mi_area: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_perfil: { Args: Record<PropertyKey, never>; Returns: Json }
+      mi_perfil_disc: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_perfil_id: { Args: Record<PropertyKey, never>; Returns: string }
       mi_ronda: { Args: Record<PropertyKey, never>; Returns: Json }
       mis_citas: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -1544,6 +1629,10 @@ export type Database = {
       responder_ronda: {
         Args: { _elegido: string; _motivo: string; _ronda_id: string }
         Returns: undefined
+      }
+      retirar_permiso_correos: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       ronda_visible: {
         Args: {
@@ -1625,6 +1714,14 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      sesion_por_enlace_de_correo: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      solicitar_borrado_datos: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       suprimir_cliente: { Args: { _perfil_id: string }; Returns: Json }
       tiene_area: { Args: Record<PropertyKey, never>; Returns: boolean }

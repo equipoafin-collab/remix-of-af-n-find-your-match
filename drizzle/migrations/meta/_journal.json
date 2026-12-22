@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797938340569,
+      "tag": "0000_disc_perfil_propio",
+      "breakpoints": true
+    }
+  ]
+}

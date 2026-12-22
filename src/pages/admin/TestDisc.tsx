@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
 import { useLeadsDisc } from "@/hooks/admin/useLeadsDisc";
+import { useSolicitudesBorradoDisc } from "@/hooks/admin/useSolicitudesBorradoDisc";
 import { DISC_META, type DiscType } from "@/lib/disc";
 
 const estilo = (letra: string) => DISC_META[letra as DiscType]?.title ?? letra;
@@ -9,6 +10,7 @@ const estilo = (letra: string) => DISC_META[letra as DiscType]?.title ?? letra;
 /** T10.5 · Leads del test DISC (`/quiz`): quién lo ha hecho y si ya tiene ficha. */
 const TestDisc = () => {
   const { data: tests = [], isLoading, isError } = useLeadsDisc();
+  const { data: borrados = [] } = useSolicitudesBorradoDisc();
   const [soloSinFicha, setSoloSinFicha] = useState(false);
 
   const sinFicha = tests.filter((t) => !t.ficha).length;
@@ -39,6 +41,20 @@ const TestDisc = () => {
           ))}
         </div>
       </header>
+
+      {borrados.length > 0 && (
+        <section className="border border-amber-200 bg-amber-50 rounded-2xl p-5 space-y-2">
+          <h2 className="font-display text-base font-bold text-amber-900">Peticiones de borrado de datos ({borrados.length})</h2>
+          <p className="font-body text-sm text-amber-800">Estas personas han pedido desde «Mi perfil» que se borren sus datos del test.</p>
+          <ul className="font-body text-sm text-amber-900 space-y-1">
+            {borrados.map((b) => (
+              <li key={b.id}>
+                {b.nombre || "Sin nombre"} · {b.email} · pedido el {new Date(b.borrado_solicitado_at!).toLocaleDateString("es-ES")}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="border border-border rounded-2xl overflow-x-auto bg-card">
         {isLoading ? (
