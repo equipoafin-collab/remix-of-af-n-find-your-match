@@ -46,6 +46,9 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
           <button onClick={() => { setIsOpen(false); navigate("/quienes-somos"); }} className="font-body text-sm font-semibold text-foreground transition-colors hover:text-primary">
             Quiénes somos
           </button>
+          <button onClick={() => handleAnchor("#juega")} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
+            Juega
+          </button>
           <button onClick={() => handleAnchor("#como-funciona")} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
             Cómo funciona
           </button>
@@ -88,6 +91,7 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
             className="flex flex-col gap-4 border-t border-border px-6 py-5 lg:hidden"
           >
             <button onClick={() => { setIsOpen(false); navigate("/quienes-somos"); }} className="text-left text-sm font-semibold text-foreground">Quiénes somos</button>
+            <button onClick={() => handleAnchor("#juega")} className="text-left text-sm text-muted-foreground">Juega</button>
             <button onClick={() => handleAnchor("#como-funciona")} className="text-left text-sm text-muted-foreground">Cómo funciona</button>
             <button onClick={() => handleAnchor("#diferencia")} className="text-left text-sm text-muted-foreground">Nuestra diferencia</button>
             <button onClick={() => handleAnchor("#testimonios")} className="text-left text-sm text-muted-foreground">Testimonios</button>

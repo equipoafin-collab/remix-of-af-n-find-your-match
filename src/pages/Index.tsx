@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
+import PlaySection from "@/components/PlaySection";
 import HowItWorks from "@/components/HowItWorks";
 import Differentiators from "@/components/Differentiators";
 import Pricing from "@/components/Pricing";
@@ -44,6 +45,7 @@ const Index = () => {
       <main className="afin-home min-h-screen bg-background text-foreground">
         <Navbar introHidden={showIntro} />
         <HeroSection introHidden={showIntro} introCompleted={introCompleted.current} />
+        <PlaySection />
         <AfinMarquee />
         <ScrollReveal>
           <HowItWorks />
