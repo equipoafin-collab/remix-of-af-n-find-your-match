@@ -19,6 +19,6 @@
 - [x] Introducción lenta de unos 3,5 s con «Saltar» y sin animación con movimiento reducido.
 - [x] Estilos pendientes, «Quiénes somos», metadatos e imagen para compartir.
 - [x] Comprobar compilación, pruebas y vista a 375, 768 y 1440 px.
-- [ ] Test DISC: fecha de nacimiento (solo mayores de 18, también en servidor), género y dos permisos separados.
-- [ ] Perfil por correo sin duplicados y página «Mi perfil» con enlace al correo, retirada de permiso y petición de borrado.
-- [ ] Colores, letra y logo nuevos en el test; comprobar el test completo y limpiar los datos de prueba.
+- [x] Test DISC: fecha de nacimiento (solo mayores de 18, también en servidor), género y dos permisos separados.
+- [x] Perfil por correo sin duplicados y página «Mi perfil» con enlace al correo, retirada de permiso y petición de borrado.
+- [x] Colores, letra y logo nuevos en el test; comprobar el test completo y limpiar los datos de prueba.
