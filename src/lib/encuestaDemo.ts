@@ -5,11 +5,11 @@ import type { EncuestaHistorial, Voto, VotoSimulado } from "./encuesta";
 
 export const ENCUESTA_DEMO = {
   id: "demo",
-  semana: "2027-02-22",
+  semana: "2027-01-18",
   pregunta: "¿Quién debería escribir después de la primera cita?",
   opciones: ["Ella", "Él", "Quien tenga ganas"],
-  abre_at: "2027-02-22T08:00:00Z",
-  cierra_at: "2027-02-28T19:00:00Z",
+  abre_at: "2027-01-18T08:00:00Z",
+  cierra_at: "2027-01-24T19:00:00Z",
 };
 
 export const PISTA_DEMO = "Ellas y ellos no están contestando lo mismo… y uno de los dos grupos se está equivocando bastante con el otro.";
@@ -39,7 +39,7 @@ export function historialDemo(genero: "chica" | "chico", votoDeEstaSemana: Voto)
   });
   return [
     { ...ENCUESTA_DEMO, cerrada: true, voto: votoDeEstaSemana },
-    anterior("2027-02-15", "¿Se paga a medias en la primera cita?", ["Sí", "Paga quien invita", "Por turnos"], 1, 2, true),
-    anterior("2027-02-08", "¿Cuánto tardas en contestar si alguien te gusta?", ["Al momento", "Unas horas", "Al día siguiente"], 2, 1, false),
+    anterior("2027-01-11", "¿Se paga a medias en la primera cita?", ["Sí", "Paga quien invita", "Por turnos"], 1, 2, true),
+    anterior("2027-01-04", "¿Cuánto tardas en contestar si alguien te gusta?", ["Al momento", "Unas horas", "Al día siguiente"], 2, 1, false),
   ];
 }

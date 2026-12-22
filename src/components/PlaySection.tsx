@@ -39,7 +39,7 @@ const PlaySection = () => (
         <Link to="/encuesta">Ponte a prueba</Link>
       </Button>
       <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-        La primera pregunta sale el 22 de febrero.
+        La primera pregunta ya está abierta.
       </p>
     </div>
   </section>
