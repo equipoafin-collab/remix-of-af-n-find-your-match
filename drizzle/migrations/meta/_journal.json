@@ -29,6 +29,20 @@
       "when": 1797941438007,
       "tag": "0003_encuesta_resultados_y_correos",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797943546682,
+      "tag": "0004_quiz_en_directo",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797943672757,
+      "tag": "0005_quiz_permisos_minimos",
+      "breakpoints": true
     }
   ]
 }

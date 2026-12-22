@@ -2,18 +2,18 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { CalendarClock, Check, Download, Image as ImageIcon, Loader2, LogOut, Share2, Trophy } from "lucide-react";
 import AfinLogo from "@/components/AfinLogo";
+import CompletarDatos from "@/components/perfil/CompletarDatos";
 import PedirEnlace from "@/components/perfil/PedirEnlace";
 import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/hooks/cliente/useMiArea";
-import { useCompletarPerfil, useMiEncuesta, useVotar } from "@/hooks/useEncuesta";
+import { useMiEncuesta, useVotar } from "@/hooks/useEncuesta";
 import { pct, SIN_RESPUESTAS, titularGanador } from "@/lib/correosEncuesta";
 import { entregarFichero, puedeCompartir } from "@/lib/descargas";
 import {
   aciertosDe, ETIQUETA_GRUPO, fechaHoraMadrid, gruposAPredecir, mensajeEncuesta, votoCompleto,
-  type DatoQueFalta, type EncuestaAbierta, type EncuestaCerrada, type Grupo, type MiEncuesta, type ResultadoEncuesta, type ResultadoGrupo, type Voto,
+  type EncuestaAbierta, type EncuestaCerrada, type Grupo, type MiEncuesta, type ResultadoEncuesta, type ResultadoGrupo, type Voto,
 } from "@/lib/encuesta";
 import { crearImagenResultado } from "@/lib/imagenResultado";
-import { esMayorDeEdad, fechaLocal, GENEROS } from "@/lib/perfilDisc";
 
 const tarjeta = "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]";
 const boton = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
@@ -85,54 +85,6 @@ const Votar = ({ encuesta, genero, userId }: { encuesta: EncuestaAbierta; genero
       )}
       <button type="submit" disabled={!completo || sinCambios || votar.isPending} className={`${boton} w-full sm:w-auto`}>
         {votar.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {guardado ? "Cambiar mi voto" : "Guardar mi voto"}
-      </button>
-    </form>
-  );
-};
-
-const CompletarDatos = ({ faltan, userId }: { faltan: DatoQueFalta[]; userId: string }) => {
-  const completar = useCompletarPerfil(userId);
-  const [fechaNacimiento, setFechaNacimiento] = useState("");
-  const [genero, setGenero] = useState("");
-  const pideFecha = faltan.includes("fecha_nacimiento");
-  const pideGenero = faltan.includes("genero");
-  const esMenor = pideFecha && !!fechaNacimiento && !esMayorDeEdad(fechaNacimiento);
-  const listo = (!pideFecha || esMayorDeEdad(fechaNacimiento)) && (!pideGenero || !!genero);
-
-  const enviar = (e: FormEvent) => {
-    e.preventDefault();
-    if (listo) completar.mutate({ fechaNacimiento: pideFecha ? fechaNacimiento : undefined, genero: pideGenero ? genero : undefined });
-  };
-
-  return (
-    <form onSubmit={enviar} className="space-y-5">
-      <p className="font-body text-base leading-relaxed text-muted-foreground">Antes de votar nos falta un dato tuyo. Solo te lo pedimos una vez.</p>
-      {pideFecha && (
-        <div className="space-y-1.5">
-          <label htmlFor="encuesta-nacimiento" className="font-body text-sm text-foreground">Tu fecha de nacimiento</label>
-          <input
-            id="encuesta-nacimiento" type="date" max={fechaLocal(new Date())} value={fechaNacimiento} onChange={(e) => setFechaNacimiento(e.target.value)}
-            className="h-12 w-full rounded-xl border border-border bg-background px-4 font-body text-base text-foreground focus:outline-none focus:ring-2 focus:ring-ring sm:w-64"
-          />
-          {esMenor && <p role="alert" className="font-body text-sm text-rose-300">La encuesta es solo para mayores de 18 años.</p>}
-        </div>
-      )}
-      {pideGenero && (
-        <fieldset className="space-y-3">
-          <legend className="font-body text-sm text-foreground">Tu género</legend>
-          <div className="flex flex-wrap gap-2">
-            {GENEROS.map((g) => (
-              <label key={g.valor} className={`cursor-pointer rounded-full border px-5 py-2.5 font-body text-sm transition-colors focus-within:ring-2 focus-within:ring-ring ${genero === g.valor ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground"}`}>
-                <input type="radio" name="genero" className="sr-only" checked={genero === g.valor} onChange={() => setGenero(g.valor)} />
-                {g.etiqueta}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
-      {completar.isError && <p role="alert" className="font-body text-sm text-rose-300">{mensajeEncuesta(completar.error, "No hemos podido guardar tus datos. Inténtalo de nuevo.")}</p>}
-      <button type="submit" disabled={!listo || completar.isPending} className={boton}>
-        {completar.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Guardar y seguir
       </button>
     </form>
   );

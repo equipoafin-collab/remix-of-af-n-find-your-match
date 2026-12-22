@@ -19,7 +19,7 @@ export function useMiPerfilDisc(userId: string | undefined) {
 }
 
 /** Pide el enlace de entrada; la respuesta es la misma tenga o no perfil ese correo. */
-export function usePedirEnlacePerfil(destino: "/mi-perfil" | "/encuesta" = "/mi-perfil") {
+export function usePedirEnlacePerfil(destino: "/mi-perfil" | "/encuesta" | "/quiz-en-directo" = "/mi-perfil") {
   return useMutation({
     mutationFn: (email: string) =>
       llamarFuncion<{ ok: true }>(

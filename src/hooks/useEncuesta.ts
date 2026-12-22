@@ -48,6 +48,7 @@ export function useCompletarPerfil(userId: string | undefined) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: clave(userId) });
       queryClient.invalidateQueries({ queryKey: ["mi-perfil-disc", userId] });
+      queryClient.invalidateQueries({ queryKey: ["mi-quiz"] });
     },
   });
 }

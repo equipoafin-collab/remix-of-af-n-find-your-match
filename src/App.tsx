@@ -11,6 +11,8 @@ import NotFound from "./pages/NotFound";
 const Perfil = lazy(() => import("./pages/Perfil"));
 const MiPerfil = lazy(() => import("./pages/MiPerfil"));
 const Encuesta = lazy(() => import("./pages/Encuesta"));
+const QuizDirecto = lazy(() => import("./pages/QuizDirecto"));
+const QuizDemo = lazy(() => import("./pages/QuizDemo"));
 const Baja = lazy(() => import("./pages/Baja"));
 const PerfilDocumentos = lazy(() => import("./pages/PerfilDocumentos"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -22,6 +24,7 @@ const PerfilDetalle = lazy(() => import("./pages/admin/PerfilDetalle"));
 const Pagos = lazy(() => import("./pages/admin/Pagos"));
 const TestDisc = lazy(() => import("./pages/admin/TestDisc"));
 const Encuestas = lazy(() => import("./pages/admin/Encuestas"));
+const QuizAdmin = lazy(() => import("./pages/admin/Quiz"));
 const Tareas = lazy(() => import("./pages/admin/Tareas"));
 const Alertas = lazy(() => import("./pages/admin/Alertas"));
 const Configuracion = lazy(() => import("./pages/admin/Configuracion"));
@@ -99,6 +102,7 @@ const RouteViews = () => {
               <Route path="pagos" element={<Pagos />} />
               <Route path="disc" element={<TestDisc />} />
               <Route path="encuestas" element={<Encuestas />} />
+              <Route path="quiz" element={<QuizAdmin />} />
               <Route path="configuracion" element={<Configuracion />} />
             </Route>
             {/* T6.3: el informe se genera ahora dentro de cada match (ficha → Matches). */}
@@ -106,6 +110,8 @@ const RouteViews = () => {
             <Route path="/quiz" element={<DiscQuiz />} />
             <Route path="/mi-perfil" element={<MiPerfil />} />
             <Route path="/encuesta" element={<Encuesta />} />
+            <Route path="/quiz-en-directo" element={<QuizDirecto />} />
+            <Route path="/quiz-demo" element={<QuizDemo />} />
             <Route path="/baja" element={<Baja />} />
             <Route path="/quienes-somos" element={<QuienesSomos />} />
             <Route path="/terminos" element={<Legal />} />

@@ -1355,6 +1355,172 @@ export type Database = {
           },
         ]
       }
+      quiz_jugadores: {
+        Row: {
+          aciertos: number
+          genero: string
+          intentos: number
+          jugadas: number
+          partida_id: string
+          perfil_disc_id: string
+          visto_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aciertos?: number
+          genero: string
+          intentos?: number
+          jugadas?: number
+          partida_id: string
+          perfil_disc_id: string
+          visto_at?: string
+        }
+        Update: {
+          aciertos?: number
+          genero?: string
+          intentos?: number
+          jugadas?: number
+          partida_id?: string
+          perfil_disc_id?: string
+          visto_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_jugadores_partida_id_fkey"
+            columns: ["partida_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_partidas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_jugadores_perfil_disc_id_fkey"
+            columns: ["perfil_disc_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles_disc"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_partidas: {
+        Row: {
+          aciertos_chicas: number
+          aciertos_chicos: number
+          created_at: string
+          empezada_at: string | null
+          estado: string
+          ganador: string | null
+          id: string
+          intentos_chicas: number
+          intentos_chicos: number
+          pregunta_actual: number
+          pregunta_fin: string | null
+          pregunta_inicio: string | null
+          preguntas: NonNullable<Json>
+          rondas: NonNullable<Json>
+          terminada_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aciertos_chicas?: number
+          aciertos_chicos?: number
+          created_at?: string
+          empezada_at?: string | null
+          estado?: string
+          ganador?: string | null
+          id?: string
+          intentos_chicas?: number
+          intentos_chicos?: number
+          pregunta_actual?: number
+          pregunta_fin?: string | null
+          pregunta_inicio?: string | null
+          preguntas?: NonNullable<Json>
+          rondas?: NonNullable<Json>
+          terminada_at?: string | null
+        }
+        Update: {
+          aciertos_chicas?: number
+          aciertos_chicos?: number
+          created_at?: string
+          empezada_at?: string | null
+          estado?: string
+          ganador?: string | null
+          id?: string
+          intentos_chicas?: number
+          intentos_chicos?: number
+          pregunta_actual?: number
+          pregunta_fin?: string | null
+          pregunta_inicio?: string | null
+          preguntas?: NonNullable<Json>
+          rondas?: NonNullable<Json>
+          terminada_at?: string | null
+        }
+        Relationships: []
+      }
+      quiz_preguntas: {
+        Row: {
+          opciones: string[]
+          orden: number
+          pregunta: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          opciones: string[]
+          orden: number
+          pregunta: string
+          updated_at?: string
+        }
+        Update: {
+          opciones?: string[]
+          orden?: number
+          pregunta?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      quiz_respuestas: {
+        Row: {
+          created_at: string
+          genero: string
+          partida_id: string
+          perfil_disc_id: string
+          pregunta: number
+          respuesta: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          genero: string
+          partida_id: string
+          perfil_disc_id: string
+          pregunta: number
+          respuesta: number
+        }
+        Update: {
+          created_at?: string
+          genero?: string
+          partida_id?: string
+          perfil_disc_id?: string
+          pregunta?: number
+          respuesta?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_respuestas_partida_id_fkey"
+            columns: ["partida_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_partidas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_respuestas_perfil_disc_id_fkey"
+            columns: ["perfil_disc_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles_disc"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       secretos_internos: {
         Row: {
           clave: string
@@ -1811,9 +1977,11 @@ export type Database = {
       mi_perfil: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_perfil_disc: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_perfil_id: { Args: Record<PropertyKey, never>; Returns: string }
+      mi_quiz: { Args: { _entrar?: boolean }; Returns: Json }
       mi_ronda: { Args: Record<PropertyKey, never>; Returns: Json }
       mis_citas: { Args: Record<PropertyKey, never>; Returns: Json }
       mis_matches: { Args: Record<PropertyKey, never>; Returns: Json }
+      mis_partidas_quiz: { Args: Record<PropertyKey, never>; Returns: Json }
       pedir_a_psicologa: { Args: { _tipo: string }; Returns: boolean }
       pedir_renovacion: { Args: Record<PropertyKey, never>; Returns: boolean }
       perfil_cambiado_por_cliente: {
@@ -1826,6 +1994,24 @@ export type Database = {
         Returns: undefined
       }
       puede_ver_foto: { Args: { _ruta: string }; Returns: boolean }
+      quiz_admin: { Args: Record<PropertyKey, never>; Returns: Json }
+      quiz_cerrar_pregunta: { Args: { _partida: string }; Returns: undefined }
+      quiz_empezar: { Args: Record<PropertyKey, never>; Returns: undefined }
+      quiz_finalizar: { Args: { _partida: string }; Returns: undefined }
+      quiz_minimo_por_equipo: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      quiz_porcentaje: {
+        Args: { _aciertos: number; _intentos: number }
+        Returns: number
+      }
+      quiz_publicado: { Args: Record<PropertyKey, never>; Returns: boolean }
+      quiz_publicar: { Args: { _publicado: boolean }; Returns: undefined }
+      quiz_responder: { Args: { _respuesta: number }; Returns: undefined }
+      quiz_siguiente: { Args: Record<PropertyKey, never>; Returns: undefined }
+      quiz_terminar: { Args: Record<PropertyKey, never>; Returns: undefined }
+      quiz_vista: { Args: { _partida: string; _perfil: string }; Returns: Json }
       reembolsar_pago_stripe: {
         Args: { _payment_intent: string }
         Returns: Json

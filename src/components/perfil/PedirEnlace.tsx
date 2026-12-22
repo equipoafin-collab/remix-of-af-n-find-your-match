@@ -7,7 +7,7 @@ interface Props {
   /** Ya hay una sesión, pero no se abrió con el enlace del correo. */
   conSesion: boolean;
   /** Página a la que vuelve el enlace. */
-  destino?: "/mi-perfil" | "/encuesta";
+  destino?: "/mi-perfil" | "/encuesta" | "/quiz-en-directo";
   rotulo?: string;
   /** Qué se consigue al entrar: «ver tu perfil», «votar»… */
   para?: string;

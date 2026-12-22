@@ -8,7 +8,7 @@ import { corsHeaders, json } from "../_shared/http.ts";
 // revelar quién ha hecho el test. El registro público está cerrado, así que la cuenta sin contraseña se crea aquí.
 // El enlace vuelve a «Mi perfil» o a la encuesta semanal, según desde dónde se pida. No se registran correos en los logs.
 
-const DESTINOS = ["/mi-perfil", "/encuesta"];
+const DESTINOS = ["/mi-perfil", "/encuesta", "/quiz-en-directo"];
 
 const Entrada = z.object({
   email: z.string().trim().toLowerCase().email().max(255),

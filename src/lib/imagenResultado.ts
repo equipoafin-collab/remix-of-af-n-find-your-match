@@ -130,3 +130,58 @@ export async function crearImagenResultado(datos: { pregunta: string; opciones: 
   return new Promise((resolver, rechazar) =>
     lienzo.toBlob((blob) => (blob ? resolver(blob) : rechazar(new Error("No se pudo crear la imagen."))), "image/png"));
 }
+
+/** Imagen vertical del final de una partida del quiz en directo: quién gana, el marcador y la puntuación de quien la crea. */
+export async function crearImagenQuiz(datos: { titular: string; marcador: { chicas: string; chicos: string }; puntuacion: string | null; demo?: boolean }): Promise<Blob> {
+  await Promise.all([document.fonts.load(`400 64px Fraunces`), document.fonts.load(`400 36px "Varela Round"`)]).catch(() => undefined);
+  const lienzo = document.createElement("canvas");
+  lienzo.width = ANCHO;
+  lienzo.height = ALTO;
+  const ctx = lienzo.getContext("2d");
+  if (!ctx) throw new Error("Este navegador no puede crear la imagen.");
+
+  ctx.fillStyle = AZUL;
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+  ctx.textBaseline = "alphabetic";
+  const logo = await cargarLogo();
+  const anchoLogo = 380;
+  ctx.drawImage(logo, (ANCHO - anchoLogo) / 2, 150, anchoLogo, (anchoLogo * 933) / 2038);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = CIELO;
+  ctx.font = `32px ${SANS}`;
+  ctx.fillText("E L L A S   C O N T R A   E L L O S", ANCHO / 2, 420);
+  ctx.fillStyle = SUAVE;
+  ctx.fillText(datos.demo ? "Quiz en directo · Demo" : "Quiz en directo", ANCHO / 2, 480);
+
+  ctx.fillStyle = CREMA;
+  ctx.font = `120px ${SERIF}`;
+  partir(ctx, datos.titular, ANCHO - MARGEN * 2).forEach((linea, i) => ctx.fillText(linea, ANCHO / 2, 720 + i * 136));
+
+  const anchoCaja = (ANCHO - MARGEN * 2 - 40) / 2;
+  ([["Ellas", datos.marcador.chicas], ["Ellos", datos.marcador.chicos]] as const).forEach(([nombre, valor], i) => {
+    const x = MARGEN + i * (anchoCaja + 40);
+    rectangulo(ctx, x, 960, anchoCaja, 320, 36, TARJETA);
+    ctx.fillStyle = CIELO;
+    ctx.font = `34px ${SANS}`;
+    ctx.fillText(nombre.toUpperCase(), x + anchoCaja / 2, 1040);
+    ctx.fillStyle = CREMA;
+    ctx.font = `96px ${SERIF}`;
+    ctx.fillText(valor, x + anchoCaja / 2, 1170);
+    ctx.fillStyle = SUAVE;
+    ctx.font = `30px ${SANS}`;
+    ctx.fillText("de aciertos", x + anchoCaja / 2, 1230);
+  });
+
+  if (datos.puntuacion) {
+    ctx.fillStyle = CIELO;
+    ctx.font = `60px ${SERIF}`;
+    partir(ctx, datos.puntuacion, ANCHO - MARGEN * 2).forEach((linea, i) => ctx.fillText(linea, ANCHO / 2, 1440 + i * 76));
+  }
+  ctx.fillStyle = SUAVE;
+  ctx.font = `32px ${SANS}`;
+  ctx.fillText(WEB.replace("https://", ""), ANCHO / 2, ALTO - 84);
+
+  return new Promise((resolver, rechazar) =>
+    lienzo.toBlob((blob) => (blob ? resolver(blob) : rechazar(new Error("No se pudo crear la imagen."))), "image/png"));
+}

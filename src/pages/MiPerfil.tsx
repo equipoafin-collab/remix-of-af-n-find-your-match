@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Flame, Loader2, LogOut, MessagesSquare, Radar, ShieldCheck, Trash2 } from "lucide-react";
+import { Flame, Gamepad2, Loader2, LogOut, MessagesSquare, Radar, ShieldCheck, Trash2 } from "lucide-react";
 import AfinLogo from "@/components/AfinLogo";
 import PedirEnlace from "@/components/perfil/PedirEnlace";
 import {
@@ -9,6 +9,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/hooks/cliente/useMiArea";
 import { useMiHistorialEncuestas } from "@/hooks/useEncuesta";
+import { useMisPartidasQuiz } from "@/hooks/useQuiz";
+import { RUTA_QUIZ, titularGanadorQuiz } from "@/lib/quiz";
 import { aciertosDe, ETIQUETA_GRUPO, type MiHistorial } from "@/lib/encuesta";
 import { useMiPerfilDisc, useRetirarPermisoCorreos, useSolicitarBorrado } from "@/hooks/useMiPerfilDisc";
 import { useToast } from "@/hooks/use-toast";
@@ -116,6 +118,31 @@ const MisEncuestas = ({ userId }: { userId: string }) => {
       </p>
       {data && <HistorialEncuestas datos={data} />}
       <Link to="/encuesta" className={boton}>Ir a la encuesta semanal</Link>
+    </section>
+  );
+};
+
+/** Quiz en directo: el enlace aparece solo con el quiz publicado; debajo, mi puntuación en cada partida. */
+const MiQuiz = ({ userId }: { userId: string }) => {
+  const { data } = useMisPartidasQuiz(userId);
+  if (!data || (!data.publicado && data.partidas.length === 0)) return null;
+  return (
+    <section className={`${tarjeta} space-y-4`}>
+      <h2 className="flex items-center gap-2 font-display text-xl"><Gamepad2 className="h-5 w-5 text-gold-texto" aria-hidden="true" /> Quiz en directo</h2>
+      <p className="font-body text-sm leading-relaxed text-muted-foreground">
+        Diez preguntas de 15 segundos, ellas contra ellos. Aquí guardamos tu puntuación de cada partida; solo la ves tú.
+      </p>
+      {data.partidas.length > 0 && (
+        <ul className="divide-y divide-border border-t border-border">
+          {data.partidas.map((p) => (
+            <li key={p.id} className="flex items-baseline justify-between gap-3 py-3 font-body text-sm">
+              <span className="text-muted-foreground">{fecha(p.fecha)} · {titularGanadorQuiz(p.ganador)}</span>
+              <span className="text-foreground tabular-nums">{p.intentos > 0 ? `${p.aciertos} de ${p.intentos} ${p.intentos === 1 ? "acierto" : "aciertos"}` : "Sin adivinar"}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {data.publicado && <Link to={RUTA_QUIZ} className={boton}>Ir al quiz en directo</Link>}
     </section>
   );
 };
@@ -242,6 +269,7 @@ const MiPerfil = () => {
               </p>
             </div>
             <MisEncuestas userId={sesion.user.id} />
+            <MiQuiz userId={sesion.user.id} />
             {data.resultado && <Resultado resultado={data.resultado} />}
             <section className={`${tarjeta} space-y-3`}>
               <h2 className="font-display text-xl">Tus datos</h2>
