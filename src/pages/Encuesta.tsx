@@ -47,8 +47,10 @@ const Opciones = ({ nombre, titulo, opciones, valor, onChange }: { nombre: strin
   </fieldset>
 );
 
-const Votar = ({ encuesta, genero, userId }: { encuesta: EncuestaAbierta; genero: string | null; userId: string }) => {
-  const votar = useVotar(userId);
+/** El formulario del voto, sin saber dónde se guarda: lo usan la encuesta real y la demo. */
+export const FormularioVoto = ({ encuesta, genero, onGuardar, guardando = false, error }: {
+  encuesta: Pick<EncuestaAbierta, "opciones" | "mi_voto">; genero: string | null; onGuardar: (voto: Voto) => void; guardando?: boolean; error?: string | null;
+}) => {
   const guardado = encuesta.mi_voto;
   const [eleccion, setEleccion] = useState<Eleccion>({
     respuesta: guardado?.respuesta ?? null, prediccion_chicos: guardado?.prediccion_chicos ?? null, prediccion_chicas: guardado?.prediccion_chicas ?? null,
@@ -61,7 +63,7 @@ const Votar = ({ encuesta, genero, userId }: { encuesta: EncuestaAbierta; genero
   const enviar = (e: FormEvent) => {
     e.preventDefault();
     if (!completo || eleccion.respuesta === null) return;
-    votar.mutate({ encuestaId: encuesta.id, voto: { ...eleccion, respuesta: eleccion.respuesta } });
+    onGuardar({ ...eleccion, respuesta: eleccion.respuesta });
   };
 
   return (
@@ -77,16 +79,29 @@ const Votar = ({ encuesta, genero, userId }: { encuesta: EncuestaAbierta; genero
           onChange={(n) => setEleccion((v) => ({ ...v, [g === "chicos" ? "prediccion_chicos" : "prediccion_chicas"]: n }))}
         />
       ))}
-      {votar.isError && <p role="alert" className="font-body text-sm text-rose-300">{mensajeEncuesta(votar.error, "No hemos podido guardar tu voto. Inténtalo de nuevo en unos segundos.")}</p>}
+      {error && <p role="alert" className="font-body text-sm text-rose-300">{error}</p>}
       {guardado && sinCambios && (
         <p role="status" className="rounded-xl border border-border bg-background px-4 py-3 font-body text-sm leading-relaxed text-foreground">
           Tu voto está guardado. Puedes cambiarlo hasta el cierre; el resultado se verá el domingo a las 20:00.
         </p>
       )}
-      <button type="submit" disabled={!completo || sinCambios || votar.isPending} className={`${boton} w-full sm:w-auto`}>
-        {votar.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {guardado ? "Cambiar mi voto" : "Guardar mi voto"}
+      <button type="submit" disabled={!completo || sinCambios || guardando} className={`${boton} w-full sm:w-auto`}>
+        {guardando && <Loader2 className="h-4 w-4 animate-spin" />} {guardado ? "Cambiar mi voto" : "Guardar mi voto"}
       </button>
     </form>
+  );
+};
+
+const Votar = ({ encuesta, genero, userId }: { encuesta: EncuestaAbierta; genero: string | null; userId: string }) => {
+  const votar = useVotar(userId);
+  return (
+    <FormularioVoto
+      encuesta={encuesta}
+      genero={genero}
+      guardando={votar.isPending}
+      error={votar.isError ? mensajeEncuesta(votar.error, "No hemos podido guardar tu voto. Inténtalo de nuevo en unos segundos.") : null}
+      onGuardar={(voto) => votar.mutate({ encuestaId: encuesta.id, voto })}
+    />
   );
 };
 
@@ -171,7 +186,7 @@ const Compartir = ({ encuesta, resultado }: { encuesta: EncuestaCerrada; resulta
   );
 };
 
-const Cerrada = ({ encuesta, genero }: { encuesta: EncuestaCerrada; genero: string | null }) => {
+export const Cerrada = ({ encuesta, genero }: { encuesta: EncuestaCerrada; genero: string | null }) => {
   const r = encuesta.resultado;
   const mia = encuesta.mi_voto?.respuesta ?? null;
 

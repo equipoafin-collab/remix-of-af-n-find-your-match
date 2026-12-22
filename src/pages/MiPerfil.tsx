@@ -72,7 +72,7 @@ const Resultado = ({ resultado }: { resultado: ResultadoPerfilDisc }) => {
 const ACIERTO = { acierto: "Acertaste", fallo: "No acertaste", pendiente: "Aún sin suficientes respuestas" };
 const semanas = (n: number) => (n === 1 ? "1 semana seguida" : `${n} semanas seguidas`);
 
-const HistorialEncuestas = ({ datos }: { datos: MiHistorial }) => (
+export const HistorialEncuestas = ({ datos }: { datos: MiHistorial }) => (
   <>
     <dl className="grid gap-3 sm:grid-cols-2">
       <div className="rounded-xl border border-border bg-background px-4 py-3">

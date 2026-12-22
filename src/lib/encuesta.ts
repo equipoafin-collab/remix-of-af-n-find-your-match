@@ -174,3 +174,92 @@ export const mensajeEncuesta = (error: unknown, porDefecto: string) => {
   const texto = error instanceof Error ? error.message : typeof error === "object" && error && "message" in error ? String((error as { message: unknown }).message) : "";
   return Object.entries(MENSAJES).find(([codigo]) => texto.includes(codigo))?.[1] ?? porDefecto;
 };
+
+// ── Cálculo del resultado en el navegador ──────────────────────────────────────────────────────────────────────────
+// El resultado real lo calcula la base de datos al cierre (resultado_encuesta). Esto repite las mismas reglas solo
+// para la demo (/encuesta-demo), con votos simulados que nunca salen del navegador.
+
+export const MINIMO_RESPUESTAS = 30;
+
+export interface VotoSimulado {
+  genero: string;
+  respuesta: number;
+  prediccion_chicos: number | null;
+  prediccion_chicas: number | null;
+}
+
+/** Porcentajes enteros que suman 100: el resto se reparte a quien más decimales pierde (igual que encuesta_porcentajes). */
+export function porcentajesEncuesta(recuento: number[]): number[] | null {
+  const total = recuento.reduce((a, b) => a + b, 0);
+  if (total <= 0) return null;
+  const exactos = recuento.map((n) => (n * 100) / total);
+  const base = exactos.map(Math.floor);
+  const sobran = 100 - base.reduce((a, b) => a + b, 0);
+  const orden = exactos.map((x, i) => ({ i, resto: x - Math.floor(x) })).sort((a, b) => b.resto - a.resto || a.i - b.i);
+  orden.slice(0, sobran).forEach(({ i }) => { base[i] += 1; });
+  return base;
+}
+
+const contar = (valores: (number | null)[]) => [1, 2, 3].map((opcion) => valores.filter((v) => v === opcion).length);
+const masVotadasDe = (recuento: number[]) => {
+  const maximo = Math.max(...recuento);
+  return maximo > 0 ? recuento.flatMap((n, i) => (n === maximo ? [i + 1] : [])) : [];
+};
+
+/** Resultado de una encuesta a partir de sus votos, con las reglas de resultado_encuesta. */
+export function calcularResultado(votos: VotoSimulado[], minimo = MINIMO_RESPUESTAS): ResultadoEncuesta {
+  const chicas = votos.filter((v) => v.genero === "chica");
+  const chicos = votos.filter((v) => v.genero === "chico");
+  const rc = contar(chicas.map((v) => v.respuesta));
+  const ro = contar(chicos.map((v) => v.respuesta));
+  const topC = masVotadasDe(rc);
+  const topO = masVotadasDe(ro);
+  const okC = chicas.length >= minimo;
+  const okO = chicos.length >= minimo;
+  const ambos = okC && okO;
+  const aciertos = (grupo: VotoSimulado[], prediccion: (v: VotoSimulado) => number | null, top: number[]) =>
+    Math.round((1000 * grupo.filter((v) => top.includes(prediccion(v) ?? 0)).length) / grupo.length) / 10;
+  const pctC = ambos ? aciertos(chicas, (v) => v.prediccion_chicos, topO) : null;
+  const pctO = ambos ? aciertos(chicos, (v) => v.prediccion_chicas, topC) : null;
+  return {
+    minimo,
+    chicas: {
+      suficientes: okC,
+      porcentajes: okC ? porcentajesEncuesta(rc) : null,
+      mas_votadas: okC ? topC : null,
+      creen_del_otro: okC ? porcentajesEncuesta(contar(chicas.map((v) => v.prediccion_chicos))) : null,
+      aciertos_pct: pctC,
+    },
+    chicos: {
+      suficientes: okO,
+      porcentajes: okO ? porcentajesEncuesta(ro) : null,
+      mas_votadas: okO ? topO : null,
+      creen_del_otro: okO ? porcentajesEncuesta(contar(chicos.map((v) => v.prediccion_chicas))) : null,
+      aciertos_pct: pctO,
+    },
+    ganador: pctC === null || pctO === null ? null : pctC > pctO ? "chicas" : pctO > pctC ? "chicos" : "empate",
+  };
+}
+
+/** Un voto con sus aciertos: acierta si predijo la más votada del grupo (cualquiera de las empatadas); null si ese grupo no llega al mínimo. */
+export function votoConAciertos(voto: Voto, resultado: ResultadoEncuesta): Voto {
+  const acierto = (prediccion: number | null, grupo: ResultadoEncuesta["chicas"]) =>
+    prediccion && grupo.suficientes && grupo.mas_votadas ? grupo.mas_votadas.includes(prediccion) : null;
+  return { ...voto, acierto_chicos: acierto(voto.prediccion_chicos, resultado.chicos), acierto_chicas: acierto(voto.prediccion_chicas, resultado.chicas) };
+}
+
+/** Racha y «Radar» a partir de un historial (el más reciente primero), como mi_historial_encuestas. */
+export function resumenHistorial(historial: EncuestaHistorial[]): MiHistorial {
+  const evaluadas = historial.filter((h) => h.cerrada).flatMap((h) => aciertosDe(h.voto)).filter((a) => a.acierto !== "pendiente");
+  const aciertos = evaluadas.filter((a) => a.acierto === "acierto").length;
+  let racha = 0;
+  for (const [i, h] of historial.entries()) {
+    if (i > 0 && h.semana !== sumarDias(historial[i - 1].semana, -7)) break;
+    racha += 1;
+  }
+  return {
+    racha,
+    radar: evaluadas.length ? { aciertos, evaluadas: evaluadas.length, porcentaje: Math.round((100 * aciertos) / evaluadas.length) } : null,
+    historial,
+  };
+}

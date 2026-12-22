@@ -13,6 +13,8 @@ const MiPerfil = lazy(() => import("./pages/MiPerfil"));
 const Encuesta = lazy(() => import("./pages/Encuesta"));
 const QuizDirecto = lazy(() => import("./pages/QuizDirecto"));
 const QuizDemo = lazy(() => import("./pages/QuizDemo"));
+const EncuestaDemo = lazy(() => import("./pages/EncuestaDemo"));
+const Demo = lazy(() => import("./pages/Demo"));
 const Baja = lazy(() => import("./pages/Baja"));
 const PerfilDocumentos = lazy(() => import("./pages/PerfilDocumentos"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -112,6 +114,8 @@ const RouteViews = () => {
             <Route path="/encuesta" element={<Encuesta />} />
             <Route path="/quiz-en-directo" element={<QuizDirecto />} />
             <Route path="/quiz-demo" element={<QuizDemo />} />
+            <Route path="/encuesta-demo" element={<EncuestaDemo />} />
+            <Route path="/demo" element={<Demo />} />
             <Route path="/baja" element={<Baja />} />
             <Route path="/quienes-somos" element={<QuienesSomos />} />
             <Route path="/terminos" element={<Legal />} />
