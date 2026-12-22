@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, FileText } from "lucide-react";
 import { useLeadsDisc } from "@/hooks/admin/useLeadsDisc";
 import { useSolicitudesBorradoDisc } from "@/hooks/admin/useSolicitudesBorradoDisc";
 import { DISC_META, type DiscType } from "@/lib/disc";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import PdfResultadoDisc from "@/components/admin/PdfResultadoDisc";
 
 const estilo = (letra: string) => DISC_META[letra as DiscType]?.title ?? letra;
 
@@ -12,6 +14,8 @@ const TestDisc = () => {
   const { data: tests = [], isLoading, isError } = useLeadsDisc();
   const { data: borrados = [] } = useSolicitudesBorradoDisc();
   const [soloSinFicha, setSoloSinFicha] = useState(false);
+  const [abierto, setAbierto] = useState<string | null>(null);
+  const elegido = tests.find((t) => t.id === abierto);
 
   const sinFicha = tests.filter((t) => !t.ficha).length;
   const filtrados = soloSinFicha ? tests.filter((t) => !t.ficha) : tests;
@@ -65,7 +69,7 @@ const TestDisc = () => {
           <table className="w-full">
             <thead>
               <tr className="bg-muted">
-                {["Fecha", "Nombre", "Email", "Teléfono", "Estilo", "Ficha"].map((h) => (
+                {["Fecha", "Nombre", "Email", "Teléfono", "Estilo", "PDF", "Ficha"].map((h) => (
                   <th key={h} className="text-left px-4 py-3 font-body text-xs font-semibold text-muted-foreground uppercase">{h}</th>
                 ))}
               </tr>
@@ -80,6 +84,17 @@ const TestDisc = () => {
                   <td className="px-4 py-3 font-body text-sm text-muted-foreground whitespace-nowrap">
                     {estilo(t.primary_style)} · {estilo(t.secondary_style)}
                   </td>
+                  <td className="px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={() => setAbierto(t.id)}
+                      aria-label={`PDF del resultado de ${t.name}${t.pdf_path ? "" : " (sin generar)"}`}
+                      title={t.pdf_path ? "PDF del resultado" : "PDF sin generar"}
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors hover:bg-muted ${t.pdf_path ? "border-rose-200 bg-rose-50 text-rose-600" : "border-border text-muted-foreground/60"}`}
+                    >
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </td>
                   <td className="px-4 py-3 font-body text-sm whitespace-nowrap">
                     {t.ficha ? (
                       <Link to={`/admin/perfiles/${t.ficha}`} className="text-gold-texto hover:underline font-medium">Ver ficha</Link>
@@ -90,12 +105,22 @@ const TestDisc = () => {
                 </tr>
               ))}
               {filtrados.length === 0 && (
-                <tr><td colSpan={6} className="p-8 text-center font-body text-sm text-muted-foreground">No hay tests</td></tr>
+                <tr><td colSpan={7} className="p-8 text-center font-body text-sm text-muted-foreground">No hay tests</td></tr>
               )}
             </tbody>
           </table>
         )}
       </div>
+
+      <Dialog open={!!elegido} onOpenChange={(o) => !o && setAbierto(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-display">PDF del resultado</DialogTitle>
+            <DialogDescription className="font-body">{elegido?.name} · {elegido && new Date(elegido.created_at).toLocaleDateString("es-ES")}</DialogDescription>
+          </DialogHeader>
+          {elegido && <PdfResultadoDisc test={elegido} />}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -250,6 +250,7 @@ export type Database = {
           love_language_2: string | null
           love_language_3: string | null
           name: string
+          pdf_path: string | null
           percent_c: number
           percent_d: number
           percent_i: number
@@ -289,6 +290,7 @@ export type Database = {
           love_language_2?: string | null
           love_language_3?: string | null
           name: string
+          pdf_path?: string | null
           percent_c?: number
           percent_d?: number
           percent_i?: number
@@ -327,6 +329,7 @@ export type Database = {
           love_language_2?: string | null
           love_language_3?: string | null
           name?: string
+          pdf_path?: string | null
           percent_c?: number
           percent_d?: number
           percent_i?: number

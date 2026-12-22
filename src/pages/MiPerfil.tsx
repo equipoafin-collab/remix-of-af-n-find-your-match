@@ -14,7 +14,7 @@ import { RUTA_QUIZ, titularGanadorQuiz } from "@/lib/quiz";
 import { aciertosDe, ETIQUETA_GRUPO, type MiHistorial } from "@/lib/encuesta";
 import { useMiPerfilDisc, useRetirarPermisoCorreos, useSolicitarBorrado } from "@/hooks/useMiPerfilDisc";
 import { useToast } from "@/hooks/use-toast";
-import { DISC_META, type DiscType } from "@/lib/disc";
+import { DISC_META, porcentajesEnteros, type DiscType } from "@/lib/disc";
 import { etiquetaGenero, type PerfilDisc, type ResultadoPerfilDisc } from "@/lib/perfilDisc";
 
 const tarjeta = "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]";
@@ -32,7 +32,7 @@ const ETIQUETAS: Record<DiscType, string> = { D: "Dominante", I: "Influyente", S
 const Resultado = ({ resultado }: { resultado: ResultadoPerfilDisc }) => {
   const principal = DISC_META[resultado.primary_style];
   const secundario = DISC_META[resultado.secondary_style];
-  const porcentajes: Record<DiscType, number> = { D: resultado.percent_d, I: resultado.percent_i, S: resultado.percent_s, C: resultado.percent_c };
+  const porcentajes = porcentajesEnteros({ D: resultado.percent_d, I: resultado.percent_i, S: resultado.percent_s, C: resultado.percent_c });
 
   return (
     <section className={`${tarjeta} space-y-5`}>

@@ -71,6 +71,13 @@
       "when": 1797951266710,
       "tag": "0009_lee_la_mente_resultado_por_correo",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797957669698,
+      "tag": "0010_pdf_resultado_disc",
+      "breakpoints": true
     }
   ]
 }

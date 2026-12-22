@@ -35,3 +35,4 @@
 - [x] Demo de la encuesta en /encuesta-demo (cuatro pasos, votos simulados, correos en pantalla) y página /demo con accesos.
 - [x] «Lee la mente» separado del test DISC: se juega sin test ni registro (sexo, pregunta, formulario de datos), lista «Jugadores» en el panel con CSV, política de privacidad y demo con el mismo recorrido.
 - [x] Correo de resultado de «Lee la mente» a quien jugó cada pregunta: preparado y apagado (falta dominio de correo propio, conectar la entrega y la tarea de envío al cierre).
+- [x] PDF del resultado DISC con la paleta nueva (azul noche #0E1424, rojo #FE4042, Jost y DM Sans), preguntas del test, porcentajes enteros y PDF en el panel.

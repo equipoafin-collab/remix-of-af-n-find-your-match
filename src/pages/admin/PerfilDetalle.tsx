@@ -7,6 +7,7 @@ import { useAprenderDelArea } from "@/hooks/admin/useAprendizaje";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Perfil } from "@/types/admin";
 import CabeceraFicha from "@/components/admin/ficha/CabeceraFicha";
+import PdfDiscFicha from "@/components/admin/ficha/PdfDiscFicha";
 import AlertasCliente from "@/components/admin/ficha/AlertasCliente";
 import ResumenTab from "@/components/admin/ficha/ResumenTab";
 import SugerenciasTab from "@/components/admin/ficha/SugerenciasTab";
@@ -50,6 +51,7 @@ const PerfilDetalle = () => {
       </button>
 
       <CabeceraFicha cliente={cliente} />
+      <PdfDiscFicha perfil={cliente} />
       <AlertasCliente perfilId={cliente.id} />
 
       <Tabs value={pestana} onValueChange={(tab) => setParams({ tab }, { replace: true })}>

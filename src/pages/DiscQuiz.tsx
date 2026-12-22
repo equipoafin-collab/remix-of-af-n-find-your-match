@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Link, useNavigate } from "react-router-dom";
 import AfinLogo from "@/components/AfinLogo";
 import { generateDiscPdf } from "@/lib/generateDiscPdf";
-import { DISC_META } from "@/lib/disc";
+import { DISC_META, porcentajesEnteros } from "@/lib/disc";
 import { VERSION_CONSENTIMIENTO, VERSION_PERMISO_CORREOS } from "@/lib/rgpd";
 import { edadCumplida, esMayorDeEdad, fechaLocal, GENEROS, type Genero } from "@/lib/perfilDisc";
 import { enlaceReserva, RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
@@ -48,12 +48,12 @@ const QUESTIONS: QuizQuestion[] = [
     ],
   },
   {
-    question: "Cuando algo cambia en la relación:",
+    question: "Cuando algo cambia en la relación, ¿cómo reaccionas?",
     subtitle: "¿Cuál es tu primera reacción?",
     options: [
       { text: "Actúo inmediatamente", disc: "D", icon: <Target className="w-6 h-6" /> },
       { text: "Me adapto con entusiasmo", disc: "I", icon: <Sun className="w-6 h-6" /> },
-      { text: "Prefiero cambios graduales", disc: "S", icon: <Shield className="w-6 h-6" /> },
+      { text: "Me tomo mi tiempo y voy poco a poco", disc: "S", icon: <Shield className="w-6 h-6" /> },
       { text: "Evalúo antes de moverme", disc: "C", icon: <Zap className="w-6 h-6" /> },
     ],
   },
@@ -88,13 +88,13 @@ const QUESTIONS: QuizQuestion[] = [
     ],
   },
   {
-    question: "¿Qué te hace sentir más querido/a?",
+    question: "¿Qué es lo que más necesitas de tu pareja para que, por tu parte, la relación funcione?",
     subtitle: "Eso que necesitas de tu pareja",
     options: [
-      { text: "Que confíen en mí para decidir", disc: "D", icon: <Target className="w-6 h-6" /> },
-      { text: "Las palabras bonitas y el cariño", disc: "I", icon: <Sun className="w-6 h-6" /> },
-      { text: "Los gestos constantes del día a día", disc: "S", icon: <Shield className="w-6 h-6" /> },
-      { text: "Que respeten mi espacio y mis tiempos", disc: "C", icon: <Zap className="w-6 h-6" /> },
+      { text: "Que hable claro y avancemos sin rodeos", disc: "D", icon: <Target className="w-6 h-6" /> },
+      { text: "Alegría, cariño y compartir planes", disc: "I", icon: <Sun className="w-6 h-6" /> },
+      { text: "Calma, paciencia y sentir que está ahí", disc: "S", icon: <Shield className="w-6 h-6" /> },
+      { text: "Coherencia y que cumpla lo que dice", disc: "C", icon: <Zap className="w-6 h-6" /> },
     ],
   },
   {
@@ -114,7 +114,7 @@ const QUESTIONS: QuizQuestion[] = [
       { text: "Un equipo que conquista retos juntos", disc: "D", icon: <Target className="w-6 h-6" /> },
       { text: "Una aventura llena de risas y sorpresas", disc: "I", icon: <Sun className="w-6 h-6" /> },
       { text: "Un refugio de calma y confianza", disc: "S", icon: <Shield className="w-6 h-6" /> },
-      { text: "Una construcción sólida, paso a paso", disc: "C", icon: <Zap className="w-6 h-6" /> },
+      { text: "Cuidar los detalles y demostrarlo con hechos", disc: "C", icon: <Zap className="w-6 h-6" /> },
     ],
   },
 ];
@@ -189,13 +189,8 @@ const DiscQuiz = () => {
   const calculateResults = useCallback(() => {
     const scores: Record<DiscType, number> = { D: 0, I: 0, S: 0, C: 0 };
     Object.values(answers).forEach((d) => { scores[d]++; });
-    const total = Object.values(scores).reduce((a, b) => a + b, 0);
-    const percents: Record<DiscType, number> = {
-      D: total > 0 ? (scores.D / total) * 100 : 0,
-      I: total > 0 ? (scores.I / total) * 100 : 0,
-      S: total > 0 ? (scores.S / total) * 100 : 0,
-      C: total > 0 ? (scores.C / total) * 100 : 0,
-    };
+    // Enteros que suman 100: los mismos números en la pantalla, el PDF y el panel.
+    const percents = porcentajesEnteros(scores);
     const sorted = (Object.entries(scores) as [DiscType, number][]).sort((a, b) => b[1] - a[1]);
     return { scores, percents, primary: sorted[0][0], secondary: sorted[1][0] };
   }, [answers]);
@@ -208,7 +203,10 @@ const DiscQuiz = () => {
     const primary = DISC_DESCRIPTIONS[res.primary];
     const secondary = DISC_DESCRIPTIONS[res.secondary];
 
+    // El identificador lo elige este navegador: solo así puede pedir después que se guarde el PDF de este test.
+    const id = crypto.randomUUID();
     const { error } = await supabase.from("disc_results").insert({
+      id,
       name: name.trim(),
       email: email.trim(),
       telefono: telefono.trim(),
@@ -257,12 +255,12 @@ const DiscQuiz = () => {
 
     setResult(res);
     setSaving(false);
+    // El servidor genera el mismo PDF con lo guardado y lo deja en la ficha (privado). Si falla, el equipo puede
+    // generarlo desde el panel; a la persona no le afecta.
+    void supabase.functions.invoke("pdf-disc", { body: { id } }).catch(() => undefined);
     // Descarga automática del informe nada más terminar.
-    try {
-      generateDiscPdf({ userName: name.trim(), primary: res.primary, secondary: res.secondary, percents: res.percents, pri: DISC_DESCRIPTIONS[res.primary], sec: DISC_DESCRIPTIONS[res.secondary] });
-    } catch (e) {
-      console.error("No se pudo generar el PDF automáticamente", e);
-    }
+    generateDiscPdf({ userName: name.trim(), primary: res.primary, secondary: res.secondary, percents: res.percents })
+      .catch((e) => console.error("No se pudo generar el PDF automáticamente", e));
     goNext();
   };
 
