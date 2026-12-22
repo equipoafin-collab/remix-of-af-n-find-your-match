@@ -1243,6 +1243,7 @@ export type Database = {
           genero: string | null
           id: string
           nombre: string | null
+          resultados_correo_retirado_at: string | null
           updated_at: string
           user_id: string | null
           verificado_at: string | null
@@ -1264,6 +1265,7 @@ export type Database = {
           genero?: string | null
           id?: string
           nombre?: string | null
+          resultados_correo_retirado_at?: string | null
           updated_at?: string
           user_id?: string | null
           verificado_at?: string | null
@@ -1284,6 +1286,7 @@ export type Database = {
           genero?: string | null
           id?: string
           nombre?: string | null
+          resultados_correo_retirado_at?: string | null
           updated_at?: string
           user_id?: string | null
           verificado_at?: string | null
@@ -1896,6 +1899,7 @@ export type Database = {
         Returns: undefined
       }
       baja_correos: { Args: { _token: string }; Returns: boolean }
+      baja_resultados: { Args: { _token: string }; Returns: boolean }
       borrar_encuesta: { Args: { _id: string }; Returns: undefined }
       buscar_notas: { Args: { _texto: string }; Returns: Json }
       cambiar_estado_cliente: {
@@ -2012,6 +2016,10 @@ export type Database = {
           _telefono: string
         }
         Returns: string
+      }
+      juego_resultado_por_correo: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       juego_votar: {
         Args: {
@@ -2174,6 +2182,16 @@ export type Database = {
           email: string
           envio_id: string
           nombre: string
+        }[]
+      }
+      reservar_resultados_juego: {
+        Args: { _encuesta_id: string }
+        Returns: {
+          baja_token: string
+          email: string
+          envio_id: string
+          nombre: string
+          voto: Json
         }[]
       }
       responder_ronda: {

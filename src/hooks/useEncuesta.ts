@@ -67,11 +67,11 @@ export function useMiHistorialEncuestas(userId: string | undefined) {
 }
 
 /** Baja de los correos con la llave del enlace: no necesita sesión. Devuelve si la llave existe. */
-export function useBajaCorreos(token: string) {
+export function useBajaCorreos(token: string, soloResultados = false) {
   return useQuery({
-    queryKey: ["baja-correos", token],
+    queryKey: ["baja-correos", token, soloResultados],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("baja_correos", { _token: token });
+      const { data, error } = await supabase.rpc(soloResultados ? "baja_resultados" : "baja_correos", { _token: token });
       if (error) throw error;
       return data;
     },

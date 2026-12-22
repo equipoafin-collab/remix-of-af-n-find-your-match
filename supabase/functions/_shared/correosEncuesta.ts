@@ -53,6 +53,9 @@ export function masVotadas(grupo: ResultadoGrupo, opciones: string[]): string | 
 
 export type TipoCorreo = "lunes" | "pista" | "resultado";
 
+/** Días tras el cierre en que aún se envía el resultado personal de «Lee la mente» (lo mismo que aplica la base de datos). */
+export const DIAS_RESULTADO_JUEGO = 7;
+
 const HORA = 3600_000;
 
 /**
@@ -103,11 +106,16 @@ const SERIF = "Georgia, 'Times New Roman', serif";
 const SANS = "'Varela Round', Verdana, Arial, sans-serif";
 
 export const enlaceBaja = (token: string) => `${WEB}/baja?t=${encodeURIComponent(token)}`;
+/** Baja solo de los correos de resultado de «Lee la mente». */
+export const enlaceBajaResultados = (token: string) => `${enlaceBaja(token)}&de=resultados`;
 
-function plantilla(d: DatosCorreo, p: { avance: string; rotulo: string; titulo: string; cuerpo: string; boton: string; texto: string[] }, asunto: string): Correo {
+interface Pie { baja: string; motivo: string; enlace: string }
+
+function plantilla(d: DatosCorreo, p: { avance: string; rotulo: string; titulo: string; cuerpo: string; boton: string; texto: string[]; pie?: Pie }, asunto: string): Correo {
   const nombre = primerNombre(d.nombre);
   const saludo = nombre ? `Hola, ${nombre}:` : "Hola:";
-  const baja = enlaceBaja(d.bajaToken);
+  const pie: Pie = p.pie ?? { baja: enlaceBaja(d.bajaToken), motivo: "Recibes este correo porque aceptaste recibir las encuestas semanales de Afín al hacer el test.", enlace: "Darme de baja" };
+  const baja = esc(pie.baja);
   const destino = `${WEB}/encuesta`;
   const html = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>${esc(asunto)}</title></head>
@@ -126,11 +134,11 @@ ${p.cuerpo}
 </td></tr></table>
 </td></tr>
 <tr><td style="padding:24px 8px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:${SUAVE};">
-Recibes este correo porque aceptaste recibir las encuestas semanales de Afín al hacer el test.
-<a href="${baja}" style="color:${CIELO};text-decoration:underline;">Darme de baja</a> con un clic.
+${esc(pie.motivo)}
+<a href="${baja}" style="color:${CIELO};text-decoration:underline;">${esc(pie.enlace)}</a> con un clic.
 </td></tr>
 </table></td></tr></table></body></html>`;
-  const texto = [saludo, "", ...p.texto, "", `${p.boton}: ${destino}`, "", `Recibes este correo porque aceptaste recibir las encuestas semanales de Afín. Darme de baja: ${baja}`].join("\n");
+  const texto = [saludo, "", ...p.texto, "", `${p.boton}: ${destino}`, "", p.pie ? `${pie.motivo} ${pie.enlace}: ${pie.baja}` : `Recibes este correo porque aceptaste recibir las encuestas semanales de Afín. Darme de baja: ${pie.baja}`].join("\n");
   return { asunto, html, texto };
 }
 
@@ -189,4 +197,62 @@ export function correoResultado(d: DatosCorreo & { resultado: ResultadoEncuesta 
     boton: "Ver resultado",
     texto: [`La pregunta era: ${d.pregunta}`, "", titular, ...lineas],
   }, `Ellas contra ellos: ${titular.charAt(0).toLowerCase()}${titular.slice(1)}`);
+}
+
+/** Lo que respondió una persona y si acertó (encuesta_mi_voto más su sexo). Solo viaja en su propio correo. */
+export interface VotoCorreo {
+  genero: string;
+  respuesta: number;
+  prediccion_chicos: number | null;
+  prediccion_chicas: number | null;
+  /** null: el otro grupo no llegó al mínimo de respuestas. */
+  acierto_chicos?: boolean | null;
+  acierto_chicas?: boolean | null;
+}
+
+const filaPorcentajes = (titulo: string, grupo: ResultadoGrupo | undefined, opciones: string[]) => {
+  const celda = `padding:10px 14px;border:1px solid #3A466B;border-radius:12px;font-family:${SANS};font-size:15px;line-height:1.6;color:${CREMA};`;
+  const dentro = grupo?.porcentajes
+    ? opciones.map((o, i) => `${esc(o)}: <strong>${pct(grupo.porcentajes![i])}</strong>`).join("<br>")
+    : `<span style="color:${SUAVE};">${SIN_RESPUESTAS}</span>`;
+  return `<tr><td style="${celda}"><span style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${CIELO};">${titulo}</span><br>${dentro}</td></tr><tr><td style="height:8px;line-height:8px;font-size:0;">&nbsp;</td></tr>`;
+};
+const textoPorcentajes = (titulo: string, grupo: ResultadoGrupo | undefined, opciones: string[]) =>
+  `${titulo}: ${grupo?.porcentajes ? opciones.map((o, i) => `${o} ${pct(grupo.porcentajes![i])}`).join(" · ") : SIN_RESPUESTAS}`;
+
+/**
+ * Al cierre de una pregunta de «Lee la mente»: el resultado de quien jugó. Su respuesta, su predicción, si acertó y
+ * los porcentajes de ellas y de ellos. Sin publicidad; un grupo sin el mínimo de respuestas no enseña cifras.
+ */
+export function correoMiResultado(d: DatosCorreo & { resultado: ResultadoEncuesta | null; voto: VotoCorreo }): Correo {
+  const { resultado: r, voto: v, opciones } = d;
+  const op = (n: number) => `«${opciones[n - 1]}»`;
+  const predicciones = [
+    { quien: "ellos", grupo: r?.chicos, prediccion: v.prediccion_chicos, acierto: v.acierto_chicos },
+    { quien: "ellas", grupo: r?.chicas, prediccion: v.prediccion_chicas, acierto: v.acierto_chicas },
+  ].filter((p): p is typeof p & { prediccion: number } => p.prediccion !== null);
+  const sabidos = predicciones.filter((p) => typeof p.acierto === "boolean");
+  const titulo = !sabidos.length ? "Ya está el resultado de tu pregunta"
+    : sabidos.every((p) => p.acierto) ? "¡Has acertado!"
+    : sabidos.some((p) => p.acierto) ? "Has acertado una de dos" : "Esta vez no has acertado";
+  const lineas = [`Tú respondiste ${op(v.respuesta)}.`, ...predicciones.map((p) => {
+    const creiste = `Creíste que ${p.quien} dirían ${op(p.prediccion)}.`;
+    const real = p.grupo ? masVotadas(p.grupo, opciones) : null;
+    if (typeof p.acierto !== "boolean" || !real) return `${creiste} Aún no hay suficientes respuestas de ${p.quien} para saber si has acertado.`;
+    return `${creiste} Lo más votado por ${p.quien} fue ${real}: ${p.acierto ? "¡has acertado!" : "esta vez no has acertado."}`;
+  })];
+  return plantilla(d, {
+    avance: `${titulo} Mira qué respondieron ellas y ellos.`,
+    rotulo: "Lee la mente · Tu resultado",
+    titulo,
+    cuerpo: parrafo(`La pregunta era: <span style="color:${CREMA};">${esc(d.pregunta)}</span>`) + lineas.map((l) => parrafo(esc(l))).join("") +
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0;">${filaPorcentajes("Ellas", r?.chicas, opciones)}${filaPorcentajes("Ellos", r?.chicos, opciones)}</table>`,
+    boton: "Jugar la siguiente pregunta",
+    texto: [`La pregunta era: ${d.pregunta}`, "", ...lineas, "", textoPorcentajes("Ellas", r?.chicas, opciones), textoPorcentajes("Ellos", r?.chicos, opciones)],
+    pie: {
+      baja: enlaceBajaResultados(d.bajaToken),
+      motivo: "Recibes este correo porque jugaste a «Lee la mente»: es el resultado de tu respuesta.",
+      enlace: "No quiero recibir más resultados por correo",
+    },
+  }, `Lee la mente: ${titulo.replace(/^¡?./, (m) => m.toLowerCase())}`);
 }

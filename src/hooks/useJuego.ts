@@ -3,6 +3,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { VERSION_CONSENTIMIENTO } from "@/lib/rgpd";
 import type { DatosJugador, Sexo, VotoLocal } from "@/lib/juego";
 import { prediccionDe } from "@/lib/juego";
+import { ENTREGA_CONFIGURADA } from "@/lib/correosEncuesta";
+
+/** ¿Se envía el resultado por correo al cierre? Solo se pregunta cuando el proyecto ya puede entregar correos. */
+export function useResultadoPorCorreo() {
+  const { data } = useQuery({
+    queryKey: ["juego-resultado-por-correo"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("juego_resultado_por_correo");
+      if (error) throw error;
+      return data === true;
+    },
+    enabled: ENTREGA_CONFIGURADA,
+    staleTime: 5 * 60_000,
+  });
+  return ENTREGA_CONFIGURADA && data === true;
+}
 
 /** ¿Sigue valiendo la llave de este dispositivo? Devuelve el sexo con el que juega, o null si ya no vale. */
 export function useDispositivoJuego(llave: string | null) {

@@ -74,7 +74,7 @@ export function useCorreosEncuesta() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("encuesta_correos_resumen");
       if (error) throw error;
-      return data as unknown as { activos: boolean; destinatarios: number };
+      return data as unknown as { activos: boolean; destinatarios: number; resultados_activos: boolean; esperando_resultado: number };
     },
   });
 }
@@ -82,8 +82,9 @@ export function useCorreosEncuesta() {
 export function useActivarCorreosEncuesta() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (activos: boolean) => {
-      const { error } = await supabase.from("configuracion").upsert({ clave: "correos_encuesta_activos", valor: activos });
+    mutationFn: async (cambio: boolean | { resultadosJuego: boolean }) => {
+      const fila = typeof cambio === "boolean" ? { clave: "correos_encuesta_activos", valor: cambio } : { clave: "correos_resultado_juego_activos", valor: cambio.resultadosJuego };
+      const { error } = await supabase.from("configuracion").upsert(fila);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE_CORREOS }),

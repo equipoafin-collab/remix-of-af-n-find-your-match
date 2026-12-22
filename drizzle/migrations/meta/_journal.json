@@ -64,6 +64,13 @@
       "when": 1797950072514,
       "tag": "0008_lee_la_mente_permisos_minimos",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797951266710,
+      "tag": "0009_lee_la_mente_resultado_por_correo",
+      "breakpoints": true
     }
   ]
 }

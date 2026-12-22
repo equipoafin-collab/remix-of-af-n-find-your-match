@@ -7,7 +7,9 @@ import { useBajaCorreos } from "@/hooks/useEncuesta";
 const Baja = () => {
   const [parametros] = useSearchParams();
   const token = parametros.get("t") ?? "";
-  const { data, isLoading, isError, isFetched } = useBajaCorreos(token);
+  // «de=resultados»: el enlace viene de un correo de resultado de «Lee la mente» y solo da de baja esos correos.
+  const soloResultados = parametros.get("de") === "resultados";
+  const { data, isLoading, isError, isFetched } = useBajaCorreos(token, soloResultados);
   const hecho = data === true;
 
   return (
@@ -21,11 +23,13 @@ const Baja = () => {
             <p className="flex items-center gap-2 font-body text-sm text-muted-foreground" aria-busy="true"><Loader2 className="h-4 w-4 animate-spin" /> Un momento…</p>
           ) : hecho ? (
             <>
-              <h1 className="flex items-center gap-3 font-display text-3xl leading-tight"><MailX className="h-7 w-7 shrink-0 text-gold-texto" aria-hidden="true" /> Ya no recibirás nuestros correos</h1>
+              <h1 className="flex items-center gap-3 font-display text-3xl leading-tight"><MailX className="h-7 w-7 shrink-0 text-gold-texto" aria-hidden="true" /> {soloResultados ? "Ya no recibirás los resultados por correo" : "Ya no recibirás nuestros correos"}</h1>
               <p role="status" className="font-body text-base leading-relaxed text-muted-foreground">
-                Hemos retirado tu permiso de correos. Puedes seguir votando en la encuesta cuando quieras, y volver a activarlos repitiendo el test.
+                {soloResultados
+                  ? "No te enviaremos más resultados de «Lee la mente». Puedes seguir jugando cuando quieras y ver el resultado en la página del juego."
+                  : "Hemos retirado tu permiso de correos. Puedes seguir votando en la encuesta cuando quieras, y volver a activarlos repitiendo el test."}
               </p>
-              <Link to="/encuesta" className="inline-flex rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90">Ir a la encuesta</Link>
+              <Link to="/encuesta" className="inline-flex rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90">{soloResultados ? "Ir al juego" : "Ir a la encuesta"}</Link>
             </>
           ) : (
             <>

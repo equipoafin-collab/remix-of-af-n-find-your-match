@@ -3,11 +3,13 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, json } from "../_shared/http.ts";
 import { exigirAdminOCron } from "../_shared/auth.ts";
 import {
-  correoLunes, correoPista, correoResultado, correosQueTocan, ENTREGA_CONFIGURADA,
-  type Correo, type ResultadoEncuesta, type TipoCorreo,
+  correoLunes, correoMiResultado, correoPista, correoResultado, correosQueTocan, DIAS_RESULTADO_JUEGO, ENTREGA_CONFIGURADA,
+  type Correo, type ResultadoEncuesta, type TipoCorreo, type VotoCorreo,
 } from "../_shared/correosEncuesta.ts";
 
 // Correos de la encuesta semanal: aviso del lunes, pista del miércoles y resultado del domingo.
+// Además, al cierre, el resultado personal de «Lee la mente» a quien jugó esa pregunta (interruptor propio:
+// configuracion.correos_resultado_juego_activos); quien lo recibe no recibe el resultado general, y al revés.
 // DESACTIVADO por dos llaves: el interruptor del panel (configuracion.correos_encuesta_activos, apagado) y
 // ENTREGA_CONFIGURADA (falso mientras el proyecto no tenga un dominio de envío). Con cualquiera de las dos cerrada
 // no aparta ni envía nada. Solo la llaman el equipo o la tarea programada (que aún no existe).
@@ -51,6 +53,26 @@ async function enviarTipo(supabase: SupabaseClient, encuesta: { id: string; preg
   return enviados;
 }
 
+/** Resultado personal de una pregunta cerrada, una vez por persona: la lista y los votos los da la base de datos. */
+async function enviarMisResultados(supabase: SupabaseClient, encuesta: { id: string; pregunta: string; opciones: string[] }) {
+  const { data: resultado, error: errorResultado } = await supabase.rpc("resultado_encuesta", { _encuesta_id: encuesta.id });
+  if (errorResultado) throw errorResultado;
+  const { data: destinatarios, error } = await supabase.rpc("reservar_resultados_juego", { _encuesta_id: encuesta.id });
+  if (error) throw error;
+  let enviados = 0;
+  for (const d of (destinatarios ?? []) as { envio_id: string; email: string; nombre: string | null; baja_token: string; voto: VotoCorreo }[]) {
+    const correo = correoMiResultado({ nombre: d.nombre, pregunta: encuesta.pregunta, opciones: encuesta.opciones, bajaToken: d.baja_token, resultado: resultado as ResultadoEncuesta | null, voto: d.voto });
+    try {
+      await entregar(d.email, correo, d.baja_token);
+      await supabase.from("encuesta_envios").update({ enviado_at: new Date().toISOString() }).eq("id", d.envio_id);
+      enviados += 1;
+    } catch (e) {
+      await supabase.from("encuesta_envios").update({ error: e instanceof Error ? e.name : "error" }).eq("id", d.envio_id);
+    }
+  }
+  return enviados;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
@@ -60,22 +82,27 @@ serve(async (req) => {
     if (acceso instanceof Response) return acceso;
     const { supabase } = acceso;
 
-    const { data: interruptor, error: errorConfig } = await supabase.from("configuracion").select("valor").eq("clave", "correos_encuesta_activos").maybeSingle();
+    const { data: interruptores, error: errorConfig } = await supabase.from("configuracion").select("clave, valor").in("clave", ["correos_encuesta_activos", "correos_resultado_juego_activos"]);
     if (errorConfig) throw errorConfig;
-    if (interruptor?.valor !== true) return json({ enviados: 0, motivo: "desactivado" });
+    const encendido = (clave: string) => (interruptores ?? []).some((i) => i.clave === clave && i.valor === true);
+    const semanales = encendido("correos_encuesta_activos");
+    const resultadosJuego = encendido("correos_resultado_juego_activos");
+    if (!semanales && !resultadosJuego) return json({ enviados: 0, motivo: "desactivado" });
     if (!ENTREGA_CONFIGURADA) return json({ enviados: 0, motivo: "sin_dominio_de_envio" });
 
     // Encuestas en marcha o recién cerradas (el resultado se envía durante los dos días siguientes al cierre).
     const ahora = new Date();
     const { data: encuestas, error } = await supabase
       .from("encuestas").select("id, pregunta, opciones, abre_at, cierra_at")
-      .lte("abre_at", ahora.toISOString()).gte("cierra_at", new Date(ahora.getTime() - 48 * 3600_000).toISOString());
+      .lte("abre_at", ahora.toISOString()).gte("cierra_at", new Date(ahora.getTime() - DIAS_RESULTADO_JUEGO * 24 * 3600_000).toISOString());
     if (error) throw error;
 
     let enviados = 0;
     for (const encuesta of encuestas ?? []) {
       // La pista se comprueba dentro (solo sale si está aprobada).
-      for (const tipo of correosQueTocan(ahora, encuesta, true)) enviados += await enviarTipo(supabase, encuesta, tipo);
+      // Primero el resultado personal: quien lo recibe ya no entra en el resultado general.
+      if (resultadosJuego && new Date(encuesta.cierra_at) <= ahora) enviados += await enviarMisResultados(supabase, encuesta);
+      if (semanales) for (const tipo of correosQueTocan(ahora, encuesta, true)) enviados += await enviarTipo(supabase, encuesta, tipo);
     }
     return json({ enviados });
   } catch (e) {

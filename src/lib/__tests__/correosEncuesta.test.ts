@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  correoLunes, correoPista, correoResultado, correosQueTocan, ENTREGA_CONFIGURADA, enlaceBaja, masVotadas, pct, SIN_RESPUESTAS, titularGanador,
+  correoLunes, correoMiResultado, correoPista, correoResultado, correosQueTocan, ENTREGA_CONFIGURADA, enlaceBaja, enlaceBajaResultados, masVotadas, pct, SIN_RESPUESTAS, titularGanador,
   type ResultadoEncuesta, type ResultadoGrupo,
 } from "../correosEncuesta";
 
@@ -75,5 +75,53 @@ describe("correos de la encuesta", () => {
   });
   it("el texto que escribe el equipo no puede romper el correo", () => {
     expect(correoPista({ ...datos, pista: "<b>Ojo</b> & cuidado" }).html).toContain("&lt;b&gt;Ojo&lt;/b&gt; &amp; cuidado");
+  });
+});
+
+describe("correo de resultado de «Lee la mente» para quien jugó", () => {
+  const r = resultado("chicas", grupo({ porcentajes: [30, 60, 10], mas_votadas: [2] }), grupo({ porcentajes: [63, 25, 12], mas_votadas: [1] }));
+  const chica = { genero: "chica", respuesta: 2, prediccion_chicos: 1, prediccion_chicas: null, acierto_chicos: true };
+
+  it("lleva la pregunta, su respuesta, su predicción, el acierto, los porcentajes de cada grupo y el botón para seguir jugando", () => {
+    const c = correoMiResultado({ ...datos, nombre: null, resultado: r, voto: chica });
+    expect(c.asunto).toBe("Lee la mente: ¡has acertado!");
+    for (const cuerpo of [c.html, c.texto]) {
+      expect(cuerpo).toContain(datos.pregunta);
+      expect(cuerpo).toContain("Tú respondiste «Paga quien invita».");
+      expect(cuerpo).toContain("Creíste que ellos dirían «Sí».");
+      expect(cuerpo).toContain("Lo más votado por ellos fue «Sí»: ¡has acertado!");
+      expect(cuerpo).toContain("https://afinafin.lovable.app/encuesta");
+    }
+    expect(c.html).toContain("Paga quien invita: <strong>60 %</strong>");
+    expect(c.html).toContain("Sí: <strong>63 %</strong>");
+    expect(c.texto).toContain("Ellas: Sí 30 % · Paga quien invita 60 % · Por turnos 10 %");
+    expect(c.texto).toContain("Ellos: Sí 63 % · Paga quien invita 25 % · Por turnos 12 %");
+    expect(c.html).toContain(">Jugar la siguiente pregunta</a>");
+  });
+  it("dice cuándo no se acierta, y un chico ve su predicción sobre ellas", () => {
+    const c = correoMiResultado({ ...datos, resultado: r, voto: { genero: "chico", respuesta: 1, prediccion_chicos: null, prediccion_chicas: 3, acierto_chicas: false } });
+    expect(c.asunto).toBe("Lee la mente: esta vez no has acertado");
+    expect(c.texto).toContain("Creíste que ellas dirían «Por turnos». Lo más votado por ellas fue «Paga quien invita»: esta vez no has acertado.");
+    expect(c.texto).toContain("Hola, Marta:");
+  });
+  it("no menciona el test ni lleva publicidad, y su baja es solo la de los resultados", () => {
+    const c = correoMiResultado({ ...datos, resultado: r, voto: chica });
+    expect(`${c.html}${c.texto}`).not.toMatch(/DISC|test|precio|plan|novedades/i);
+    expect(c.texto).toContain(enlaceBajaResultados(datos.bajaToken));
+    expect(c.html).toContain(`/baja?t=${datos.bajaToken}&amp;de=resultados`);
+    expect(enlaceBajaResultados(datos.bajaToken)).not.toBe(enlaceBaja(datos.bajaToken));
+  });
+  it("con un grupo por debajo del mínimo no enseña sus cifras ni dice si se acertó", () => {
+    const c = correoMiResultado({ ...datos, resultado: resultado(null, grupo({ porcentajes: [30, 60, 10], aciertos_pct: null }), vacio), voto: { ...chica, acierto_chicos: null } });
+    expect(c.asunto).toBe("Lee la mente: ya está el resultado de tu pregunta");
+    expect(c.texto).toContain("Aún no hay suficientes respuestas de ellos para saber si has acertado.");
+    expect(c.texto).toContain(`Ellos: ${SIN_RESPUESTAS}`);
+    expect(c.texto).toContain("Ellas: Sí 30 %");
+    expect(c.html).not.toContain("63 %");
+  });
+  it("los correos semanales conservan su pie y su baja", () => {
+    const c = correoLunes(datos);
+    expect(c.html).toContain("Recibes este correo porque aceptaste recibir las encuestas semanales");
+    expect(c.html).toContain(">Darme de baja</a>");
   });
 });

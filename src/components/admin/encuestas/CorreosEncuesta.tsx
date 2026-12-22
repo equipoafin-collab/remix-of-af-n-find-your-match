@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Mail } from "lucide-react";
+import { Mail, Zap } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useActivarCorreosEncuesta, useCorreosEncuesta, useGuardarPista, useResultadoEncuesta } from "@/hooks/admin/useEncuestas";
 import { toast } from "@/hooks/use-toast";
-import { correoLunes, correoPista, correoResultado, ENTREGA_CONFIGURADA, type Correo, type ResultadoEncuesta } from "@/lib/correosEncuesta";
+import { correoLunes, correoMiResultado, correoPista, correoResultado, DIAS_RESULTADO_JUEGO, ENTREGA_CONFIGURADA, type Correo, type ResultadoEncuesta } from "@/lib/correosEncuesta";
 import { estadoEncuesta, mensajeEncuesta, type EncuestaAdmin } from "@/lib/encuesta";
 
 const botonClaro = "px-4 py-2 rounded-full text-sm font-body font-medium border border-border text-muted-foreground hover:text-foreground disabled:opacity-50";
@@ -17,8 +17,44 @@ export const InterruptorCorreos = () => {
   const { data } = useCorreosEncuesta();
   const activar = useActivarCorreosEncuesta();
   const activos = data?.activos ?? false;
+  const resultados = data?.resultados_activos ?? false;
+  const esperando = data?.esperando_resultado ?? 0;
+  const personas = (n: number) => `${n} ${n === 1 ? "persona" : "personas"}`;
 
   return (
+    <>
+    <section className="border border-border rounded-2xl bg-card p-5 space-y-3">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-display text-base font-bold text-foreground flex items-center gap-2"><Zap className="w-4 h-4 text-gold" /> Resultado de «Lee la mente» por correo</h2>
+          <p className="font-body text-sm text-muted-foreground mt-1">
+            Al cerrar cada pregunta, un solo correo a cada persona que jugó (con o sin test): su respuesta, su predicción, si acertó y los
+            porcentajes de ellas y de ellos. Sin publicidad y con enlace para dejar de recibirlos.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="font-body text-sm text-muted-foreground" id="estado-resultados">{resultados ? "Activado" : "Apagado"}</span>
+          <Switch
+            aria-label="Enviar el resultado de Lee la mente por correo"
+            aria-describedby="estado-resultados"
+            checked={resultados}
+            disabled={!ENTREGA_CONFIGURADA || activar.isPending}
+            onCheckedChange={(valor) => activar.mutate({ resultadosJuego: valor }, { onError: () => toast({ title: "No se ha podido cambiar", variant: "destructive" }) })}
+          />
+        </div>
+      </div>
+      <p role="status" className="font-body text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+        {!ENTREGA_CONFIGURADA ? (
+          <>
+            <strong>Apagado: no se envía ningún resultado.</strong> Falta conectar un dominio de correo propio de Afín (en Lovable: Más → Correos)
+            y, después, pedir que se active el envío. {data ? <strong>{personas(esperando)} {esperando === 1 ? "está esperando" : "están esperando"} su resultado.</strong> : null}{" "}
+            El formulario del juego no promete ningún correo mientras esté apagado. Una pregunta que lleve más de {DIAS_RESULTADO_JUEGO} días cerrada ya no se enviará.
+          </>
+        ) : (
+          <>{data ? `${personas(esperando)} ${esperando === 1 ? "está esperando" : "están esperando"} su resultado.` : ""} {resultados ? "Lo recibirán al cierre de su pregunta." : "Enciende el interruptor para que lo reciban."}</>
+        )}
+      </p>
+    </section>
     <section className="border border-border rounded-2xl bg-card p-5 space-y-3">
       <div className="flex items-start justify-between gap-4">
         <div>
@@ -46,6 +82,7 @@ export const InterruptorCorreos = () => {
         </p>
       )}
     </section>
+    </>
   );
 };
 
@@ -94,10 +131,11 @@ export const CorreosDeEncuesta = ({ encuesta, onCerrar }: { encuesta: EncuestaAd
           <DialogDescription>{encuesta.pregunta} · Vista previa con un nombre de ejemplo. Desde aquí no se envía nada.</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="lunes">
-          <TabsList className="grid grid-cols-3 w-full">
+          <TabsList className="grid grid-cols-2 sm:grid-cols-4 w-full h-auto">
             <TabsTrigger value="lunes">Lunes · Aviso</TabsTrigger>
             <TabsTrigger value="pista">Miércoles · Pista</TabsTrigger>
             <TabsTrigger value="resultado">Domingo · Resultado</TabsTrigger>
+            <TabsTrigger value="mio">Cierre · A quien jugó</TabsTrigger>
           </TabsList>
           <TabsContent value="lunes" className="pt-3">
             <VistaPrevia correo={correoLunes(datos)} />
@@ -128,6 +166,12 @@ export const CorreosDeEncuesta = ({ encuesta, onCerrar }: { encuesta: EncuestaAd
             <VistaPrevia
               correo={correoResultado({ ...datos, resultado: cerrada ? resultado ?? null : EJEMPLO })}
               aviso={cerrada ? undefined : "Ejemplo con cifras inventadas: el resultado real no se conoce hasta el cierre del domingo a las 20:00."}
+            />
+          </TabsContent>
+          <TabsContent value="mio" className="pt-3">
+            <VistaPrevia
+              correo={correoMiResultado({ ...datos, nombre: null, resultado: cerrada ? resultado ?? null : EJEMPLO, voto: { genero: "chica", respuesta: 2, prediccion_chicos: 1, prediccion_chicas: null, acierto_chicos: (cerrada ? resultado?.chicos.mas_votadas?.includes(1) : true) ?? null } })}
+              aviso={cerrada ? "Ejemplo de una chica que respondió la segunda opción y creyó que ellos dirían la primera. Cada persona recibe solo el suyo." : "Ejemplo con cifras y respuestas inventadas: cada persona recibe solo su propio resultado, al cierre."}
             />
           </TabsContent>
         </Tabs>

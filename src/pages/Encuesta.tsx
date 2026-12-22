@@ -7,7 +7,7 @@ import PedirEnlace from "@/components/perfil/PedirEnlace";
 import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/hooks/cliente/useMiArea";
 import { useMiEncuesta, useVotar } from "@/hooks/useEncuesta";
-import { useDispositivoJuego, useGuardarJuego, useVotarJuego } from "@/hooks/useJuego";
+import { useDispositivoJuego, useGuardarJuego, useResultadoPorCorreo, useVotarJuego } from "@/hooks/useJuego";
 import { pct, SIN_RESPUESTAS, titularGanador } from "@/lib/correosEncuesta";
 import { entregarFichero, puedeCompartir } from "@/lib/descargas";
 import {
@@ -311,6 +311,7 @@ const Juego = ({ abierta, conSesion }: { abierta: EncuestaAbierta; conSesion: bo
   const comprobacion = useDispositivoJuego(disp.llave);
   const registrar = useGuardarJuego();
   const votar = useVotarJuego();
+  const resultadoPorCorreo = useResultadoPorCorreo();
   const recordar = (d: Dispositivo) => { guardarDispositivo(d); setDisp(d); };
 
   // La llave ya no vale (se borraron los datos): se olvida y se vuelve a empezar, conservando los votos anotados aquí.
@@ -328,6 +329,7 @@ const Juego = ({ abierta, conSesion }: { abierta: EncuestaAbierta; conSesion: bo
         encuesta={abierta}
         generoConocido={disp.llave && !llaveCaducada ? comprobacion.data ?? disp.genero : null}
         guardado={disp.votos[abierta.id] ?? null}
+        nota={resultadoPorCorreo ? "Te enviaremos el resultado a este correo." : undefined}
         guardando={mutacion.isPending}
         error={mutacion.isError ? mensajeEncuesta(mutacion.error, "No hemos podido guardar tu respuesta. Inténtalo de nuevo en unos segundos.") : null}
         onVotar={(voto) => disp.llave && votar.mutate({ llave: disp.llave, encuestaId: abierta.id, voto }, {
