@@ -25,3 +25,6 @@
 - [x] Seguridad: el test ya no acepta cualquier envío y la subida de fotos queda limitada a su formato.
 - [x] Encuesta semanal «Ellas contra ellos» en /encuesta, panel de preguntas y 17 preguntas de 2027.
 - [ ] Tras publicar la web: aplicar docs/pendiente/cerrar_tras_publicar.sql (cerrar la subida de fotos sin identificarse y exigir fecha y género en todos los tests). Espera a que la usuaria publique.
+- [x] Resultados de la encuesta al cierre, con mínimo de 30 respuestas por grupo, historial, racha y «Radar» en «Mi perfil».
+- [x] Imagen vertical para compartir el resultado; pista del miércoles y vista previa de los tres correos en el panel.
+- [ ] Correos de la encuesta: conectar el envío y su programación (lunes, miércoles y domingo). Espera a que la usuaria configure un dominio de envío propio; el interruptor sigue apagado.
