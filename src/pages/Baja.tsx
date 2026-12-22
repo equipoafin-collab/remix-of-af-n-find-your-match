@@ -29,7 +29,7 @@ const Baja = () => {
                   ? "No te enviaremos más resultados de «Lee la mente». Puedes seguir jugando cuando quieras y ver el resultado en la página del juego."
                   : "Hemos retirado tu permiso de correos. Puedes seguir votando en la encuesta cuando quieras, y volver a activarlos repitiendo el test."}
               </p>
-              <Link to="/encuesta" className="inline-flex rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90">{soloResultados ? "Ir al juego" : "Ir a la encuesta"}</Link>
+              <Link to="/encuesta" className="inline-flex afin-postit afin-postit-2 min-h-12 rounded-full bg-primary px-7 py-3.5 font-body text-base text-primary-foreground transition-opacity hover:opacity-90">{soloResultados ? "Ir al juego" : "Ir a la encuesta"}</Link>
             </>
           ) : (
             <>
@@ -39,7 +39,7 @@ const Baja = () => {
                   ? "El enlace no es válido o ha habido un problema. Ábrelo de nuevo desde el correo o retira el permiso desde «Mi perfil»."
                   : "Este enlace ya no corresponde a ningún perfil. Si sigues recibiendo correos, retira el permiso desde «Mi perfil»."}
               </p>
-              <Link to="/mi-perfil" className="inline-flex rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90">Ir a Mi perfil</Link>
+              <Link to="/mi-perfil" className="inline-flex afin-postit afin-postit-2 min-h-12 rounded-full bg-primary px-7 py-3.5 font-body text-base text-primary-foreground transition-opacity hover:opacity-90">Ir a Mi perfil</Link>
             </>
           )}
         </section>

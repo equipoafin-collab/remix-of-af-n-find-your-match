@@ -102,6 +102,19 @@ export interface EncuestaCerrada {
   resultado: ResultadoEncuesta | null;
 }
 
+/** Una pregunta del reto de la semana. */
+export type PreguntaReto = Pick<EncuestaAbierta, "id" | "pregunta" | "opciones" | "mi_voto">;
+/** El reto semanal: tres preguntas que abren y cierran a la vez. */
+export interface RetoAbierto { semana: string; abre_at: string; cierra_at: string; preguntas: PreguntaReto[] }
+export interface RetoCerrado { semana: string; cierra_at: string; preguntas: EncuestaCerrada[] }
+export const PREGUNTAS_POR_RETO = 3;
+
+/** Cuántas preguntas del reto se han acertado; `sabidas` son las que ya se pueden valorar (hay respuestas suficientes). */
+export function aciertosDelReto(votos: (Voto | null | undefined)[]): { aciertos: number; sabidas: number; total: number } {
+  const valoradas = votos.map((v) => (v ? aciertosDe(v) : [])).filter((a) => a.length > 0 && a.every((x) => x.acierto !== "pendiente"));
+  return { aciertos: valoradas.filter((a) => a.every((x) => x.acierto === "acierto")).length, sabidas: valoradas.length, total: votos.length };
+}
+
 export type DatoQueFalta = "fecha_nacimiento" | "genero";
 
 export interface MiEncuesta {
@@ -110,8 +123,11 @@ export interface MiEncuesta {
   genero: string | null;
   nombre: string | null;
   siguiente_abre_at: string | null;
+  /** Primera pregunta del reto abierto: la usa la versión anterior de la web. */
   abierta: EncuestaAbierta | null;
   cerradas: EncuestaCerrada[];
+  reto: RetoAbierto | null;
+  retos_cerrados: RetoCerrado[];
 }
 
 export interface EncuestaAdmin {
@@ -125,6 +141,10 @@ export interface EncuestaAdmin {
   chicos: number;
   otros: number;
   /** Pista del miércoles, escrita por el equipo. */
+  /** Lugar dentro del reto de su semana (1 a 3). */
+  orden: number;
+  /** Guardada sin programar: no se abre ni se muestra. */
+  borrador: boolean;
   pista: string | null;
   pista_aprobada_at: string | null;
   /** Ayuda para escribir la pista, sin porcentajes; null si la pregunta aún no ha abierto. */
@@ -163,7 +183,9 @@ const MENSAJES: Record<string, string> = {
   genero_no_valido: "Elige una de las opciones de género.",
   prediccion_no_valida: "Te falta alguna predicción.",
   respuesta_no_valida: "Elige tu respuesta.",
-  semana_ocupada: "Esa semana ya tiene una pregunta. Elige otro lunes.",
+  semana_ocupada: "Esa semana ya tiene su reto. Elige otro lunes.",
+  reto_no_valido: "El reto ha cambiado mientras respondías. Recarga la página y vuelve a intentarlo.",
+  reto_ya_respondido: "Ya has respondido este reto: solo hay un intento por reto.",
   semana_pasada: "Esa semana ya ha terminado. Elige un lunes posterior.",
   semana_no_es_lunes: "La semana tiene que empezar en lunes.",
   encuesta_con_votos: "Esta pregunta ya tiene votos: solo se puede corregir el texto de la pregunta.",

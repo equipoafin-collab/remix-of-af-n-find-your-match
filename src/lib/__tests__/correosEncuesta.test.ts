@@ -125,3 +125,22 @@ describe("correo de resultado de «Lee la mente» para quien jugó", () => {
     expect(c.html).toContain(">Darme de baja</a>");
   });
 });
+
+describe("reto semanal de tres preguntas", () => {
+  it("cuenta cuántas ha acertado de tres y lo dice en un solo correo con las tres preguntas", async () => {
+    const { correoMiReto, aciertosDelReto } = await import("@/lib/correosEncuesta");
+    const g = (mas: number[]) => ({ suficientes: true, porcentajes: [50, 30, 20], creen_del_otro: [40, 40, 20], mas_votadas: mas, aciertos_pct: 40 });
+    const r = { ganador: null, chicas: g([1]), chicos: g([1]) } as never;
+    const voto = (acierto: boolean) => ({ genero: "chica", respuesta: 2, prediccion_chicos: acierto ? 1 : 3, prediccion_chicas: null, acierto_chicos: acierto });
+    const preguntas = [
+      { pregunta: "Uno", opciones: ["a", "b", "c"], resultado: r, voto: voto(true) },
+      { pregunta: "Dos", opciones: ["a", "b", "c"], resultado: r, voto: voto(false) },
+      { pregunta: "Tres", opciones: ["a", "b", "c"], resultado: r, voto: voto(true) },
+    ];
+    expect(aciertosDelReto(preguntas)).toEqual({ aciertos: 2, sabidas: 3, total: 3 });
+    const c = correoMiReto({ nombre: null, bajaToken: "t", preguntas });
+    expect(c.asunto).toContain("has acertado 2 de 3");
+    for (const q of ["Pregunta 1 de 3: Uno", "Pregunta 2 de 3: Dos", "Pregunta 3 de 3: Tres"]) expect(c.texto).toContain(q);
+    expect(c.html).not.toMatch(/DISC/);
+  });
+});

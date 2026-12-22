@@ -2,23 +2,23 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, CalendarClock, Check, Download, Image as ImageIcon, Loader2, LogOut, Share2, Trophy } from "lucide-react";
 import AfinLogo from "@/components/AfinLogo";
-import { ElegirSexo, FormularioDatos, RespuestaGuardada } from "@/components/juego/PasosJuego";
+import { ElegirSexo, FormularioDatos } from "@/components/juego/PasosJuego";
 import PedirEnlace from "@/components/perfil/PedirEnlace";
 import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/hooks/cliente/useMiArea";
-import { useMiEncuesta, useVotar } from "@/hooks/useEncuesta";
+import { useMiEncuesta, useVotarReto } from "@/hooks/useEncuesta";
 import { useDispositivoJuego, useGuardarJuego, useResultadoPorCorreo, useVotarJuego } from "@/hooks/useJuego";
 import { pct, SIN_RESPUESTAS, titularGanador } from "@/lib/correosEncuesta";
 import { entregarFichero, puedeCompartir } from "@/lib/descargas";
 import {
-  aciertosDe, ETIQUETA_GRUPO, fechaHoraMadrid, gruposAPredecir, mensajeEncuesta, votoCompleto, votoConAciertos,
-  type EncuestaAbierta, type EncuestaCerrada, type Grupo, type MiEncuesta, type ResultadoEncuesta, type ResultadoGrupo, type Voto,
+  aciertosDe, aciertosDelReto, ETIQUETA_GRUPO, fechaHoraMadrid, gruposAPredecir, mensajeEncuesta, votoCompleto, votoConAciertos,
+  type EncuestaAbierta, type EncuestaCerrada, type Grupo, type MiEncuesta, type PreguntaReto, type ResultadoEncuesta, type RetoAbierto, type RetoCerrado, type ResultadoGrupo, type Voto,
 } from "@/lib/encuesta";
 import { crearImagenResultado } from "@/lib/imagenResultado";
 import { guardarDispositivo, leerDispositivo, votoLocal, type DatosJugador, type Dispositivo, type Sexo, type VotoLocal } from "@/lib/juego";
 
 const tarjeta = "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]";
-const boton = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
+const boton = "inline-flex items-center justify-center gap-2 afin-postit afin-postit-1 min-h-12 rounded-full bg-primary px-7 py-3.5 font-body text-base text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
 const botonSecundario = "inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3 font-body text-sm text-foreground transition-colors hover:bg-muted disabled:opacity-60";
 const rotulo = "font-body text-xs uppercase tracking-[0.2em] text-gold-texto";
 
@@ -27,21 +27,13 @@ type Eleccion = Pick<Voto, "prediccion_chicos" | "prediccion_chicas"> & { respue
 const Opciones = ({ nombre, titulo, opciones, valor, onChange }: { nombre: string; titulo: string; opciones: string[]; valor: number | null; onChange: (n: number) => void }) => (
   <fieldset className="space-y-3">
     <legend className="font-display text-lg text-foreground">{titulo}</legend>
-    <div className="grid gap-2 sm:grid-cols-3">
+    <div className="grid gap-x-6 gap-y-1 sm:grid-cols-3">
       {opciones.map((opcion, i) => {
         const marcada = valor === i + 1;
         return (
-          <label
-            key={opcion}
-            className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 font-body text-sm transition-colors focus-within:ring-2 focus-within:ring-ring ${
-              marcada ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:border-primary/60"
-            }`}
-          >
+          <label key={opcion} data-elegida={marcada} className="afin-respuesta sm:text-xl">
             <input type="radio" name={nombre} className="sr-only" checked={marcada} onChange={() => onChange(i + 1)} />
-            <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${marcada ? "border-primary-foreground" : "border-muted-foreground/60"}`} aria-hidden="true">
-              {marcada && <Check className="h-3 w-3" />}
-            </span>
-            {opcion}
+            <span>{opcion}</span>
           </label>
         );
       })}
@@ -91,19 +83,6 @@ export const FormularioVoto = ({ encuesta, genero, onGuardar, guardando = false,
         {guardando && <Loader2 className="h-4 w-4 animate-spin" />} {guardado ? "Cambiar mi voto" : textoBoton}
       </button>
     </form>
-  );
-};
-
-const Votar = ({ encuesta, genero, userId }: { encuesta: EncuestaAbierta; genero: string | null; userId: string }) => {
-  const votar = useVotar(userId);
-  return (
-    <FormularioVoto
-      encuesta={encuesta}
-      genero={genero}
-      guardando={votar.isPending}
-      error={votar.isError ? mensajeEncuesta(votar.error, "No hemos podido guardar tu voto. Inténtalo de nuevo en unos segundos.") : null}
-      onGuardar={(voto) => votar.mutate({ encuestaId: encuesta.id, voto })}
-    />
   );
 };
 
@@ -225,24 +204,92 @@ export const Cerrada = ({ encuesta, genero }: { encuesta: EncuestaCerrada; gener
   );
 };
 
-const Pregunta = ({ encuesta }: { encuesta: Pick<EncuestaAbierta, "pregunta" | "cierra_at"> }) => (
-  <div className="space-y-2">
-    <p className={rotulo}>Pregunta de la semana · cierra el {fechaHoraMadrid(encuesta.cierra_at)}</p>
-    <h2 className="font-display text-3xl leading-tight">{encuesta.pregunta}</h2>
-  </div>
+type PreguntaJuego = Pick<PreguntaReto, "id" | "pregunta" | "opciones">;
+type RetoJuego = { cierra_at: string; preguntas: PreguntaJuego[] };
+type VotoSimple = Pick<Voto, "respuesta" | "prediccion_chicos" | "prediccion_chicas">;
+
+const volver = (alVolver: () => void, texto: string) => (
+  <button type="button" onClick={alVolver} className="inline-flex items-center gap-2 font-body text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+    <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {texto}
+  </button>
+);
+
+/** Las tres preguntas del reto, una por pantalla, con su indicador 1/3, 2/3, 3/3. Al terminar entrega las tres respuestas. */
+const TresPreguntas = ({ reto, genero, textoFinal, guardando, error, onTerminar, alSalir }: {
+  reto: RetoJuego; genero: string | null; textoFinal: string; guardando?: boolean; error?: string | null;
+  onTerminar: (votos: VotoSimple[]) => void; alSalir?: () => void;
+}) => {
+  const [votos, setVotos] = useState<VotoSimple[]>([]);
+  const [i, setI] = useState(0);
+  const total = reto.preguntas.length;
+  const pregunta = reto.preguntas[i];
+  const ultima = i === total - 1;
+  return (
+    <section className={`${tarjeta} space-y-6`}>
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <p className={rotulo}>Reto de la semana · cierra el {fechaHoraMadrid(reto.cierra_at)}</p>
+          <p className="shrink-0 font-display text-xl text-gold-texto" aria-label={`Pregunta ${i + 1} de ${total}`}>{i + 1}/{total}</p>
+        </div>
+        <div className="flex gap-2" aria-hidden="true">
+          {reto.preguntas.map((q, n) => <span key={q.id} className={`h-1 flex-1 rounded-full ${n <= i ? "bg-primary" : "bg-border"}`} />)}
+        </div>
+        <h2 className="font-display text-3xl leading-tight">{pregunta.pregunta}</h2>
+      </div>
+      <FormularioVoto
+        key={pregunta.id}
+        encuesta={{ opciones: pregunta.opciones, mi_voto: null }}
+        genero={genero}
+        guardando={guardando}
+        error={ultima ? error : null}
+        textoBoton={ultima ? textoFinal : "Siguiente pregunta"}
+        onGuardar={(v) => {
+          const nuevos = [...votos.slice(0, i), v];
+          setVotos(nuevos);
+          if (ultima) onTerminar(nuevos); else setI(i + 1);
+        }}
+      />
+      {i > 0 ? volver(() => setI(i - 1), "Pregunta anterior") : alSalir ? volver(alSalir, "Volver") : null}
+    </section>
+  );
+};
+
+/** Reto respondido: mis tres respuestas y cuándo se verá el resultado. No promete avisos. */
+const RetoGuardado = ({ reto, votos, genero }: { reto: RetoJuego; votos: VotoSimple[]; genero: string | null }) => (
+  <section className={`${tarjeta} space-y-5`}>
+    <h2 role="status" className="flex items-center gap-2 font-display text-2xl text-gold-texto"><Check className="h-6 w-6 shrink-0" aria-hidden="true" /> Respuestas guardadas</h2>
+    <ol className="space-y-4">
+      {reto.preguntas.map((q, n) => {
+        const v = votos[n];
+        return (
+          <li key={q.id} className="space-y-1 border-l-2 border-primary pl-4 font-body text-sm leading-relaxed">
+            <p className="font-display text-lg leading-snug text-foreground">{n + 1}. {q.pregunta}</p>
+            {v && <p className="text-foreground">Tú respondes «{q.opciones[v.respuesta - 1]}».</p>}
+            {v && gruposAPredecir(genero).map((g) => {
+              const pr = g === "chicos" ? v.prediccion_chicos : v.prediccion_chicas;
+              return pr ? <p key={g} className="text-muted-foreground">Crees que {ETIQUETA_GRUPO[g]} dirán «{q.opciones[pr - 1]}».</p> : null;
+            })}
+          </li>
+        );
+      })}
+    </ol>
+    <p className="font-body text-base leading-relaxed text-muted-foreground">
+      El resultado se verá el <strong className="text-foreground">{fechaHoraMadrid(reto.cierra_at)}</strong> (hora de Madrid). Vuelve entonces a esta página para descubrir cuántas has acertado de {reto.preguntas.length}.
+    </p>
+  </section>
 );
 
 /**
- * El recorrido del juego sin entrar con correo: «Soy chica / Soy chico», la pregunta, el formulario de datos y la
- * respuesta guardada. No sabe dónde se guarda: lo usan el juego real y la demo. Quien ya dejó sus datos en este
- * dispositivo (generoConocido) ve la pregunta directamente.
+ * El recorrido del reto sin entrar con correo: «Soy chica / Soy chico», las tres preguntas seguidas, el formulario
+ * de datos (una sola vez) y las respuestas guardadas. No sabe dónde se guarda: lo usan el juego real y la demo.
+ * Quien ya dejó sus datos en este dispositivo (generoConocido) ve las preguntas directamente.
  */
-export const RecorridoJuego = ({ encuesta, generoConocido, guardado, onVotar, onRegistrar, guardando = false, error, nota, pie, despues }: {
-  encuesta: Pick<EncuestaAbierta, "pregunta" | "opciones" | "cierra_at">;
+export const RecorridoJuego = ({ reto, generoConocido, guardado, onVotar, onRegistrar, guardando = false, error, nota, pie, despues }: {
+  reto: RetoJuego;
   generoConocido: Sexo | null;
-  guardado: VotoLocal | null;
-  onVotar: (voto: VotoLocal) => void;
-  onRegistrar: (voto: VotoLocal, datos: DatosJugador) => void;
+  guardado: VotoLocal[] | null;
+  onVotar: (votos: VotoLocal[]) => void;
+  onRegistrar: (votos: VotoLocal[], datos: DatosJugador) => void;
   guardando?: boolean;
   error?: string | null;
   /** Aviso sobre el formulario de datos (la demo dice que no guarda nada). */
@@ -253,23 +300,11 @@ export const RecorridoJuego = ({ encuesta, generoConocido, guardado, onVotar, on
   despues?: ReactNode;
 }) => {
   const [sexo, setSexo] = useState<Sexo | null>(null);
-  const [voto, setVoto] = useState<VotoLocal | null>(null);
+  const [votos, setVotos] = useState<VotoLocal[] | null>(null);
 
-  if (guardado) {
-    return (
-      <section className={`${tarjeta} space-y-6`}>
-        <Pregunta encuesta={encuesta} />
-        <RespuestaGuardada opciones={encuesta.opciones} voto={guardado} cierraAt={encuesta.cierra_at} />
-      </section>
-    );
-  }
+  if (guardado) return <RetoGuardado reto={reto} votos={guardado} genero={guardado[0]?.genero ?? null} />;
   if (generoConocido) {
-    return (
-      <section className={`${tarjeta} space-y-6`}>
-        <Pregunta encuesta={encuesta} />
-        <FormularioVoto encuesta={{ opciones: encuesta.opciones, mi_voto: null }} genero={generoConocido} guardando={guardando} error={error} textoBoton="Guardar mi respuesta" onGuardar={(v) => onVotar(votoLocal(generoConocido, v))} />
-      </section>
-    );
+    return <TresPreguntas reto={reto} genero={generoConocido} guardando={guardando} error={error} textoFinal="Guardar mis respuestas" onTerminar={(vs) => onVotar(vs.map((v) => votoLocal(generoConocido, v)))} />;
   }
   if (!sexo) {
     return (
@@ -282,30 +317,33 @@ export const RecorridoJuego = ({ encuesta, generoConocido, guardado, onVotar, on
       </>
     );
   }
-  const volver = (alVolver: () => void, texto: string) => (
-    <button type="button" onClick={alVolver} className="inline-flex items-center gap-2 font-body text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {texto}
-    </button>
-  );
-  if (!voto) {
-    return (
-      <section className={`${tarjeta} space-y-6`}>
-        <Pregunta encuesta={encuesta} />
-        <FormularioVoto encuesta={{ opciones: encuesta.opciones, mi_voto: null }} genero={sexo} textoBoton="Continuar" onGuardar={(v) => setVoto(votoLocal(sexo, v))} />
-        {volver(() => setSexo(null), "Volver")}
-      </section>
-    );
+  if (!votos) {
+    return <TresPreguntas reto={reto} genero={sexo} textoFinal="Continuar" onTerminar={(vs) => setVotos(vs.map((v) => votoLocal(sexo, v)))} alSalir={() => setSexo(null)} />;
   }
   return (
     <section className={`${tarjeta} space-y-6`}>
-      <FormularioDatos nota={nota} enviando={guardando} error={error} onEnviar={(datos) => onRegistrar(voto, datos)} />
-      {volver(() => setVoto(null), "Cambiar mi respuesta")}
+      <FormularioDatos nota={nota} enviando={guardando} error={error} onEnviar={(datos) => onRegistrar(votos, datos)} />
+      {volver(() => setVotos(null), "Cambiar mis respuestas")}
     </section>
   );
 };
 
+/** El reto con la sesión iniciada: tres respuestas de una vez y un solo intento. */
+const RetoSesion = ({ reto, genero, userId }: { reto: RetoAbierto; genero: string | null; userId: string }) => {
+  const votar = useVotarReto(userId);
+  const mios = reto.preguntas.map((q) => q.mi_voto);
+  if (mios.some(Boolean)) return <RetoGuardado reto={reto} votos={mios as VotoSimple[]} genero={genero} />;
+  return (
+    <TresPreguntas
+      reto={reto} genero={genero} textoFinal="Guardar mis respuestas" guardando={votar.isPending}
+      error={votar.isError ? mensajeEncuesta(votar.error, "No hemos podido guardar tus respuestas. Inténtalo de nuevo en unos segundos.") : null}
+      onTerminar={(vs) => votar.mutate(vs.map((voto, n) => ({ encuestaId: reto.preguntas[n].id, voto })))}
+    />
+  );
+};
+
 /** El juego real sin sesión: lo que este dispositivo recuerda decide si hay que pedir el sexo y los datos. */
-const Juego = ({ abierta, conSesion }: { abierta: EncuestaAbierta; conSesion: boolean }) => {
+const Juego = ({ reto, conSesion }: { reto: RetoAbierto; conSesion: boolean }) => {
   const [disp, setDisp] = useState<Dispositivo>(leerDispositivo);
   const [pedirEnlace, setPedirEnlace] = useState(false);
   const comprobacion = useDispositivoJuego(disp.llave);
@@ -321,40 +359,57 @@ const Juego = ({ abierta, conSesion }: { abierta: EncuestaAbierta; conSesion: bo
   }, [llaveCaducada, disp]);
 
   if (disp.llave && comprobacion.isLoading) {
-    return <p className="flex items-center justify-center gap-2 py-12 font-body text-sm text-muted-foreground" aria-busy="true"><Loader2 className="h-4 w-4 animate-spin" /> Cargando la pregunta…</p>;
+    return <p className="flex items-center justify-center gap-2 py-12 font-body text-sm text-muted-foreground" aria-busy="true"><Loader2 className="h-4 w-4 animate-spin" /> Cargando el reto…</p>;
   }
   const mutacion = disp.llave ? votar : registrar;
+  const anotados = reto.preguntas.map((q) => disp.votos[q.id]);
+  const conIds = (votos: VotoLocal[]) => votos.map((voto, n) => ({ encuestaId: reto.preguntas[n].id, voto }));
+  const anotar = (votos: VotoLocal[]) => ({ ...disp.votos, ...Object.fromEntries(votos.map((v, n) => [reto.preguntas[n].id, v])) });
   return (
     <RecorridoJuego
-        encuesta={abierta}
-        generoConocido={disp.llave && !llaveCaducada ? comprobacion.data ?? disp.genero : null}
-        guardado={disp.votos[abierta.id] ?? null}
-        nota={resultadoPorCorreo ? "Te enviaremos el resultado a este correo." : undefined}
-        guardando={mutacion.isPending}
-        error={mutacion.isError ? mensajeEncuesta(mutacion.error, "No hemos podido guardar tu respuesta. Inténtalo de nuevo en unos segundos.") : null}
-        onVotar={(voto) => disp.llave && votar.mutate({ llave: disp.llave, encuestaId: abierta.id, voto }, {
-          onSuccess: () => recordar({ ...disp, votos: { ...disp.votos, [abierta.id]: voto } }),
-        })}
-        onRegistrar={(voto, datos) => registrar.mutate({ encuestaId: abierta.id, voto, datos }, {
-          onSuccess: (llave) => recordar({ llave, genero: voto.genero, votos: { ...disp.votos, [abierta.id]: voto } }),
-        })}
-        pie={
-          <button type="button" onClick={() => setPedirEnlace((v) => !v)} aria-expanded={pedirEnlace} className="font-body text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
-            Ya he jugado antes
-          </button>
-        }
+      reto={reto}
+      generoConocido={disp.llave && !llaveCaducada ? comprobacion.data ?? disp.genero : null}
+      guardado={anotados.every(Boolean) ? anotados : null}
+      nota={resultadoPorCorreo ? "Te enviaremos el resultado a este correo." : undefined}
+      guardando={mutacion.isPending}
+      error={mutacion.isError ? mensajeEncuesta(mutacion.error, "No hemos podido guardar tus respuestas. Inténtalo de nuevo en unos segundos.") : null}
+      onVotar={(votos) => disp.llave && votar.mutate({ llave: disp.llave, votos: conIds(votos) }, {
+        onSuccess: () => recordar({ ...disp, votos: anotar(votos) }),
+      })}
+      onRegistrar={(votos, datos) => registrar.mutate({ votos: conIds(votos), datos }, {
+        onSuccess: (llave) => recordar({ llave, genero: votos[0].genero, votos: anotar(votos) }),
+      })}
+      pie={
+        <button type="button" onClick={() => setPedirEnlace((v) => !v)} aria-expanded={pedirEnlace} className="font-body text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+          Ya he jugado antes
+        </button>
+      }
       despues={pedirEnlace && <PedirEnlace conSesion={conSesion} destino="/encuesta" rotulo="Ya he jugado antes" para="seguir jugando" nivel={2} juego />}
     />
   );
 };
 
+/** Un reto cerrado: cuántas he acertado de tres y el resultado de cada pregunta. */
+export const RetoCerradoVista = ({ reto, genero }: { reto: RetoCerrado; genero: string | null }) => {
+  const { aciertos, sabidas, total } = aciertosDelReto(reto.preguntas.map((q) => q.mi_voto));
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1">
+        <p className={rotulo}>Reto cerrado el {fechaHoraMadrid(reto.cierra_at)}</p>
+        {sabidas > 0 && <p className="font-display text-3xl leading-tight text-gold-texto">Has acertado {aciertos} de {total}</p>}
+      </div>
+      {reto.preguntas.map((q) => <Cerrada key={q.id} encuesta={q} genero={genero} />)}
+    </div>
+  );
+};
+
 const Siguiente = ({ abreAt }: { abreAt: string | null }) => (
   <section className={`${tarjeta} space-y-3`}>
-    <h2 className="flex items-center gap-2 font-display text-2xl"><CalendarClock className="h-5 w-5 shrink-0 text-gold-texto" aria-hidden="true" /> Ahora no hay ninguna pregunta abierta</h2>
+    <h2 className="flex items-center gap-2 font-display text-2xl"><CalendarClock className="h-5 w-5 shrink-0 text-gold-texto" aria-hidden="true" /> Ahora no hay ningún reto abierto</h2>
     <p className="font-body text-base leading-relaxed text-muted-foreground">
       {abreAt
-        ? <>La siguiente empieza el <strong className="text-foreground">{fechaHoraMadrid(abreAt)}</strong> (hora de Madrid). Vuelve entonces a esta página para jugar.</>
-        : "Estamos preparando la siguiente pregunta. Vuelve pronto."}
+        ? <>El siguiente empieza el <strong className="text-foreground">{fechaHoraMadrid(abreAt)}</strong> (hora de Madrid). Vuelve entonces a esta página para jugar.</>
+        : "Estamos preparando el siguiente reto. Vuelve pronto."}
     </p>
   </section>
 );
@@ -370,7 +425,7 @@ const Encuesta = () => {
   const local = leerDispositivo();
 
   // La página se queda abierta: al llegar la hora de apertura o de cierre se vuelve a pedir el estado.
-  const proximoCambio = data?.abierta?.cierra_at ?? data?.siguiente_abre_at ?? null;
+  const proximoCambio = data?.reto?.cierra_at ?? data?.siguiente_abre_at ?? null;
   useEffect(() => {
     if (!proximoCambio) return;
     const espera = new Date(proximoCambio).getTime() - Date.now() + 1500;
@@ -398,43 +453,40 @@ const Encuesta = () => {
           <p className={rotulo}>Lee la mente</p>
           <h1 className="font-display text-4xl leading-tight sm:text-5xl">Ellas contra ellos</h1>
           <p className="font-body text-base leading-relaxed text-muted-foreground">
-            {nombre ? `Hola, ${nombre}. ` : ""}Cada lunes, una pregunta sobre citas y amor: responde tú y adivina qué dirá el otro grupo. El domingo por la noche descubrimos quién conoce mejor a quién.
+            {nombre ? `Hola, ${nombre}. ` : ""}Cada lunes, un reto de tres preguntas sobre citas y amor: responde tú y adivina qué dirá el otro grupo. El domingo por la noche descubrimos quién conoce mejor a quién.
           </p>
         </div>
 
         {cargando ? (
           <p className="flex items-center justify-center gap-2 py-20 font-body text-sm text-muted-foreground" aria-busy="true">
-            <Loader2 className="h-4 w-4 animate-spin" /> Cargando la pregunta…
+            <Loader2 className="h-4 w-4 animate-spin" /> Cargando el reto…
           </p>
         ) : isError || !data ? (
           <p role="alert" className={`${tarjeta} font-body text-sm text-muted-foreground`}>
-            No hemos podido cargar la pregunta. Recarga la página en unos segundos.
+            No hemos podido cargar el reto. Recarga la página en unos segundos.
           </p>
         ) : (
           <>
-            {!data.abierta ? (
+            {!data.reto ? (
               <Siguiente abreAt={data.siguiente_abre_at} />
             ) : conPerfil ? (
-              <section className={`${tarjeta} space-y-6`}>
-                <Pregunta encuesta={data.abierta} />
-                <Votar key={data.abierta.id} encuesta={data.abierta} genero={data.genero} userId={userId} />
-              </section>
+              <RetoSesion key={data.reto.semana} reto={data.reto} genero={data.genero} userId={userId} />
             ) : data.estado === "menor" ? (
               <section className={`${tarjeta} space-y-6`}>
-                <Pregunta encuesta={data.abierta} />
                 <p role="alert" className="font-body text-sm text-muted-foreground">El juego es solo para mayores de 18 años.</p>
               </section>
             ) : (
-              <Juego key={data.abierta.id} abierta={data.abierta} conSesion={!!sesion} />
+              <Juego key={data.reto.semana} reto={data.reto} conSesion={!!sesion} />
             )}
-            {data.cerradas.length > 0 && (
-              <div className="space-y-4 pt-4">
+            {data.retos_cerrados.length > 0 && (
+              <div className="space-y-8 pt-4">
                 <h2 className="font-display text-2xl">Resultados de las últimas semanas</h2>
-                {data.cerradas.map((c) => {
-                  const mio = conPerfil ? null : local.votos[c.id];
-                  return mio
-                    ? <Cerrada key={c.id} encuesta={{ ...c, mi_voto: c.resultado ? votoConAciertos(mio, c.resultado) : mio }} genero={mio.genero} />
-                    : <Cerrada key={c.id} encuesta={c} genero={conPerfil ? data.genero : local.genero} />;
+                {data.retos_cerrados.map((r) => {
+                  const preguntas = conPerfil ? r.preguntas : r.preguntas.map((q) => {
+                    const mio = local.votos[q.id];
+                    return mio ? { ...q, mi_voto: q.resultado ? votoConAciertos(mio, q.resultado) : mio } : q;
+                  });
+                  return <RetoCerradoVista key={r.semana} reto={{ ...r, preguntas }} genero={conPerfil ? data.genero : local.genero} />;
                 })}
               </div>
             )}

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, json } from "../_shared/http.ts";
 import { exigirAdminOCron } from "../_shared/auth.ts";
 import {
-  correoLunes, correoMiResultado, correoPista, correoResultado, correosQueTocan, DIAS_RESULTADO_JUEGO, ENTREGA_CONFIGURADA,
+  correoLunes, correoMiReto, correoPista, correoResultado, correosQueTocan, DIAS_RESULTADO_JUEGO, ENTREGA_CONFIGURADA,
   type Correo, type ResultadoEncuesta, type TipoCorreo, type VotoCorreo,
 } from "../_shared/correosEncuesta.ts";
 
@@ -53,15 +53,29 @@ async function enviarTipo(supabase: SupabaseClient, encuesta: { id: string; preg
   return enviados;
 }
 
-/** Resultado personal de una pregunta cerrada, una vez por persona: la lista y los votos los da la base de datos. */
-async function enviarMisResultados(supabase: SupabaseClient, encuesta: { id: string; pregunta: string; opciones: string[] }) {
-  const { data: resultado, error: errorResultado } = await supabase.rpc("resultado_encuesta", { _encuesta_id: encuesta.id });
-  if (errorResultado) throw errorResultado;
-  const { data: destinatarios, error } = await supabase.rpc("reservar_resultados_juego", { _encuesta_id: encuesta.id });
+/** Resultado personal del reto cerrado (sus tres preguntas), una vez por persona: la lista y los votos los da la base de datos. */
+async function enviarMisResultados(supabase: SupabaseClient, encuesta: { id: string; semana: string }) {
+  const { data: preguntas, error: errorPreguntas } = await supabase
+    .from("encuestas").select("id, pregunta, opciones").eq("semana", encuesta.semana).eq("borrador", false).order("orden");
+  if (errorPreguntas) throw errorPreguntas;
+  const resultados = new Map<string, ResultadoEncuesta | null>();
+  for (const q of preguntas ?? []) {
+    const { data, error } = await supabase.rpc("resultado_encuesta", { _encuesta_id: q.id });
+    if (error) throw error;
+    resultados.set(q.id, data as ResultadoEncuesta | null);
+  }
+  const { data: destinatarios, error } = await supabase.rpc("reservar_resultados_reto", { _encuesta_id: encuesta.id });
   if (error) throw error;
   let enviados = 0;
-  for (const d of (destinatarios ?? []) as { envio_id: string; email: string; nombre: string | null; baja_token: string; voto: VotoCorreo }[]) {
-    const correo = correoMiResultado({ nombre: d.nombre, pregunta: encuesta.pregunta, opciones: encuesta.opciones, bajaToken: d.baja_token, resultado: resultado as ResultadoEncuesta | null, voto: d.voto });
+  type Fila = { envio_id: string; email: string; nombre: string | null; baja_token: string; genero: string; votos: { encuesta_id: string; voto: Omit<VotoCorreo, "genero"> | null }[] };
+  for (const d of (destinatarios ?? []) as Fila[]) {
+    const correo = correoMiReto({
+      nombre: d.nombre, bajaToken: d.baja_token,
+      preguntas: (preguntas ?? []).map((q) => {
+        const voto = d.votos?.find((v) => v.encuesta_id === q.id)?.voto ?? null;
+        return { pregunta: q.pregunta, opciones: q.opciones, resultado: resultados.get(q.id) ?? null, voto: voto ? { ...voto, genero: d.genero } : null };
+      }),
+    });
     try {
       await entregar(d.email, correo, d.baja_token);
       await supabase.from("encuesta_envios").update({ enviado_at: new Date().toISOString() }).eq("id", d.envio_id);
@@ -90,10 +104,10 @@ serve(async (req) => {
     if (!semanales && !resultadosJuego) return json({ enviados: 0, motivo: "desactivado" });
     if (!ENTREGA_CONFIGURADA) return json({ enviados: 0, motivo: "sin_dominio_de_envio" });
 
-    // Encuestas en marcha o recién cerradas (el resultado se envía durante los dos días siguientes al cierre).
+    // Un correo por reto, no por pregunta: se parte de la primera pregunta de cada reto en marcha o recién cerrado (el resultado se envía durante los dos días siguientes al cierre).
     const ahora = new Date();
     const { data: encuestas, error } = await supabase
-      .from("encuestas").select("id, pregunta, opciones, abre_at, cierra_at")
+      .from("encuestas").select("id, semana, pregunta, opciones, abre_at, cierra_at").eq("orden", 1).eq("borrador", false)
       .lte("abre_at", ahora.toISOString()).gte("cierra_at", new Date(ahora.getTime() - DIAS_RESULTADO_JUEGO * 24 * 3600_000).toISOString());
     if (error) throw error;
 

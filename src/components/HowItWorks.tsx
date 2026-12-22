@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import Dibujo from "@/components/Dibujo";
 import WordReveal from "@/components/motion/WordReveal";
 import Parallax from "@/components/motion/Parallax";
 
@@ -108,6 +109,8 @@ const HowItWorks = () => {
         >
           <p className="mb-4 font-body text-sm font-semibold uppercase tracking-[0.2em] text-gold-texto">El proceso</p>
           <WordReveal text="Cómo funciona" className="font-display text-4xl font-bold text-foreground md:text-5xl" />
+          <span aria-hidden="true" className="afin-puntos mx-auto mt-4 w-40" />
+          <Dibujo nombre="hablando" className="mx-auto mt-6 h-20 text-foreground md:h-24" />
         </motion.div>
 
         {reduceMotion ? <StepGrid /> : (

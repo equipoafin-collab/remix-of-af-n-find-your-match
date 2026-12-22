@@ -2,22 +2,22 @@ import { useMemo, useState } from "react";
 import { ArrowRight, Lightbulb, Mail, MessagesSquare, RotateCcw } from "lucide-react";
 import AfinLogo from "@/components/AfinLogo";
 import { useNoIndexar } from "@/hooks/useNoIndexar";
-import { correoLunes, correoPista, correoResultado, type Correo } from "@/lib/correosEncuesta";
+import { correoLunes, correoMiReto, correoPista, correoResultado, type Correo } from "@/lib/correosEncuesta";
 import { calcularResultado, resumenHistorial, votoConAciertos, type Voto } from "@/lib/encuesta";
-import { ENCUESTA_DEMO, historialDemo, PISTA_DEMO, votosDemo } from "@/lib/encuestaDemo";
+import { ENCUESTA_DEMO, historialDemo, PISTA_DEMO, RETO_DEMO, votosDemo } from "@/lib/encuestaDemo";
 import { votoLocal, type Sexo } from "@/lib/juego";
-import { Cerrada, RecorridoJuego } from "./Encuesta";
+import { RecorridoJuego, RetoCerradoVista } from "./Encuesta";
 import { HistorialEncuestas } from "./MiPerfil";
 
 const tarjeta = "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]";
-const boton = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
+const boton = "inline-flex items-center justify-center gap-2 afin-postit afin-postit-4 min-h-12 rounded-full bg-primary px-7 py-3.5 font-body text-base text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
 const rotulo = "font-body text-xs uppercase tracking-[0.2em] text-gold-texto";
 
 const PASOS = ["Lunes", "Miércoles", "Domingo", "Mi perfil"] as const;
 const EXPLICACION = [
-  "El lunes a las 09:00 se abre la pregunta de la semana. Dices si eres chica o chico, respondes, adivinas qué dirá el otro grupo y dejas tus datos para guardar la respuesta.",
+  "El lunes a las 09:00 se abre el reto de la semana: tres preguntas seguidas. Dices si eres chica o chico, en cada una respondes y adivinas qué dirá el otro grupo, y al final dejas tus datos una sola vez.",
   "El miércoles llega una pista, escrita por el equipo, para afinar la predicción. Aún no se ve ningún porcentaje.",
-  "El domingo a las 20:00 se cierra la encuesta y se descubre el resultado.",
+  "El domingo a las 20:00 se cierra el reto y se descubre el resultado de las tres preguntas y cuántas has acertado.",
   "En «Mi perfil» queda tu historial, tu racha y tu Radar. Aquí, con dos semanas anteriores de ejemplo.",
 ];
 
@@ -46,12 +46,20 @@ const EncuestaDemo = () => {
   const [paso, setPaso] = useState(0);
   const [genero, setGenero] = useState<Sexo>("chica");
   const [vuelta, setVuelta] = useState(0);
-  const [voto, setVoto] = useState<Voto | null>(null);
+  const [votos, setVotos] = useState<Voto[] | null>(null);
+  const voto = votos?.[0] ?? null;
 
-  const resultado = useMemo(() => calcularResultado(voto ? [...votosDemo(), { genero, ...voto }] : votosDemo()), [genero, voto]);
-  const miVoto = voto ? votoConAciertos(voto, resultado) : null;
+  // Cada pregunta del reto con los mismos votos simulados más el mío.
+  const resultados = useMemo(() => RETO_DEMO.preguntas.map((_, n) => calcularResultado(votos ? [...votosDemo(), { genero, ...votos[n] }] : votosDemo())), [genero, votos]);
+  const resultado = resultados[0];
+  const misVotos = votos ? votos.map((v, n) => votoConAciertos(v, resultados[n])) : null;
+  const miVoto = misVotos?.[0] ?? null;
   const datosCorreo = { nombre: null, pregunta: ENCUESTA_DEMO.pregunta, opciones: ENCUESTA_DEMO.opciones, bajaToken: "00000000-0000-4000-8000-000000000000", origen: window.location.origin };
-  const correos = [correoLunes(datosCorreo), correoPista({ ...datosCorreo, pista: PISTA_DEMO }), correoResultado({ ...datosCorreo, resultado })];
+  const correoReto = correoMiReto({
+    ...datosCorreo,
+    preguntas: RETO_DEMO.preguntas.map((q, n) => ({ pregunta: q.pregunta, opciones: q.opciones, resultado: resultados[n], voto: misVotos ? { ...misVotos[n], genero } : null })),
+  });
+  const correos = [correoLunes(datosCorreo), correoPista({ ...datosCorreo, pista: PISTA_DEMO }), misVotos ? correoReto : correoResultado({ ...datosCorreo, resultado })];
 
   const ir = (n: number) => {
     setPaso(n);
@@ -87,12 +95,12 @@ const EncuestaDemo = () => {
         {paso === 0 && (
           <RecorridoJuego
             key={`juego-${vuelta}`}
-            encuesta={ENCUESTA_DEMO}
+            reto={RETO_DEMO}
             generoConocido={null}
-            guardado={voto ? votoLocal(genero, voto) : null}
+            guardado={votos ? votos.map((v) => votoLocal(genero, v)) : null}
             nota="Esto es una demo: lo que escribas aquí no se guarda ni se envía a ningún sitio."
             onVotar={() => undefined}
-            onRegistrar={(v) => { setGenero(v.genero); setVoto(v); }}
+            onRegistrar={(vs) => { setGenero(vs[0].genero); setVotos(vs); }}
           />
         )}
 
@@ -108,7 +116,7 @@ const EncuestaDemo = () => {
         )}
 
         {paso === 2 && (
-          <Cerrada encuesta={{ ...ENCUESTA_DEMO, mi_voto: miVoto, resultado }} genero={genero} />
+          <RetoCerradoVista genero={genero} reto={{ semana: RETO_DEMO.semana, cierra_at: RETO_DEMO.cierra_at, preguntas: RETO_DEMO.preguntas.map((q, n) => ({ ...q, cierra_at: RETO_DEMO.cierra_at, mi_voto: misVotos?.[n] ?? null, resultado: resultados[n] })) }} />
         )}
 
         {paso === 3 && miVoto && (
@@ -129,11 +137,11 @@ const EncuestaDemo = () => {
               Siguiente <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : (
-            <button type="button" onClick={() => { setVoto(null); setVuelta((n) => n + 1); ir(0); }} className={`${boton} w-full sm:w-auto`}>
+            <button type="button" onClick={() => { setVotos(null); setVuelta((n) => n + 1); ir(0); }} className={`${boton} w-full sm:w-auto`}>
               <RotateCcw className="h-4 w-4" aria-hidden="true" /> Volver a empezar
             </button>
           )}
-          {!voto && <p className="font-body text-sm text-muted-foreground">Guarda tu respuesta para seguir.</p>}
+          {!voto && <p className="font-body text-sm text-muted-foreground">Responde las tres preguntas y guarda tus respuestas para seguir.</p>}
         </div>
       </div>
     </main>

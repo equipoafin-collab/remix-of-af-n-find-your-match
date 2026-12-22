@@ -37,6 +37,23 @@ export function useVotar(userId: string | undefined) {
   });
 }
 
+/** Responde el reto de la semana con mi sesión: tres respuestas de una vez y un solo intento. */
+export function useVotarReto(userId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (votos: { encuestaId: string; voto: Pick<Voto, "respuesta" | "prediccion_chicos" | "prediccion_chicas"> }[]) => {
+      const { error } = await supabase.rpc("votar_reto", {
+        _votos: votos.map(({ encuestaId, voto }) => ({ encuesta_id: encuestaId, respuesta: voto.respuesta, prediccion_chicos: voto.prediccion_chicos, prediccion_chicas: voto.prediccion_chicas })),
+      });
+      if (error) throw error;
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: clave(userId) });
+      queryClient.invalidateQueries({ queryKey: ["mi-historial-encuestas", userId] });
+    },
+  });
+}
+
 /** Completa la fecha de nacimiento o el género que falten en mi perfil; no cambia lo ya guardado. */
 export function useCompletarPerfil(userId: string | undefined) {
   const queryClient = useQueryClient();

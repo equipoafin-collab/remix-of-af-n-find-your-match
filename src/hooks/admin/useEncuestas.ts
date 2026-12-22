@@ -42,6 +42,18 @@ export function useGuardarEncuesta() {
   });
 }
 
+/** Crea un reto nuevo: tres preguntas, cada una con tres opciones, en un lunes libre. */
+export function useGuardarReto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ semana, preguntas }: { semana: string; preguntas: { pregunta: string; opciones: string[] }[] }) => {
+      const { error } = await supabase.rpc("guardar_reto", { _semana: semana, _preguntas: preguntas });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE }),
+  });
+}
+
 export function useBorrarEncuesta() {
   const queryClient = useQueryClient();
   return useMutation({

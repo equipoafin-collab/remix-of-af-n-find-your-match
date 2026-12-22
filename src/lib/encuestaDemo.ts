@@ -12,6 +12,16 @@ export const ENCUESTA_DEMO = {
   cierra_at: "2027-01-24T19:00:00Z",
 };
 
+/** El reto de la demo: tres preguntas reales. Las tres usan los mismos votos simulados. */
+export const RETO_DEMO = {
+  semana: ENCUESTA_DEMO.semana, abre_at: ENCUESTA_DEMO.abre_at, cierra_at: ENCUESTA_DEMO.cierra_at,
+  preguntas: [
+    { id: "demo", pregunta: ENCUESTA_DEMO.pregunta, opciones: ENCUESTA_DEMO.opciones },
+    { id: "demo-2", pregunta: "¿Se paga a medias en la primera cita?", opciones: ["Sí", "Paga quien invita", "Por turnos"] },
+    { id: "demo-3", pregunta: "¿Cuánto tardas en contestar si alguien te gusta?", opciones: ["Al momento", "Unas horas", "Al día siguiente"] },
+  ],
+};
+
 export const PISTA_DEMO = "Ellas y ellos no están contestando lo mismo… y uno de los dos grupos se está equivocando bastante con el otro.";
 
 /** Reparte recuentos por opción en una lista de opciones (1-3). */
@@ -39,7 +49,7 @@ export function historialDemo(genero: "chica" | "chico", votoDeEstaSemana: Voto)
   });
   return [
     { ...ENCUESTA_DEMO, cerrada: true, voto: votoDeEstaSemana },
-    anterior("2027-01-11", "¿Se paga a medias en la primera cita?", ["Sí", "Paga quien invita", "Por turnos"], 1, 2, true),
-    anterior("2027-01-04", "¿Cuánto tardas en contestar si alguien te gusta?", ["Al momento", "Unas horas", "Al día siguiente"], 2, 1, false),
+    anterior("2027-01-11", "¿Se puede ser amigo de un ex?", ["Sí", "No", "Depende del ex"], 1, 2, true),
+    anterior("2027-01-04", "¿Qué te conquista antes?", ["Que me haga reír", "Que me escuche", "Que tenga un plan"], 2, 1, false),
   ];
 }

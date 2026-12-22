@@ -4,7 +4,7 @@ import { useCompletarPerfil } from "@/hooks/useEncuesta";
 import { mensajeEncuesta, type DatoQueFalta } from "@/lib/encuesta";
 import { esMayorDeEdad, fechaLocal, GENEROS } from "@/lib/perfilDisc";
 
-const boton = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
+const boton = "inline-flex items-center justify-center gap-2 afin-postit afin-postit-4 min-h-12 rounded-full bg-primary px-7 py-3.5 font-body text-base text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
 
 interface Props {
   faltan: DatoQueFalta[];

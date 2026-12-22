@@ -39,3 +39,8 @@
 - [x] Web con el diseño de antes del rediseño (recuperado del historial, sin tocar secciones, textos, animaciones ni letras) cambiando solo los colores: fondo #0E1424, tarjetas #222B40, rojo #FE4042 en lo que era arena o azul claro, colores DISC solo en el resultado del test.
 - [x] PDF del DISC muy visual (nombre en pincel, colores clásicos DISC, rueda de porcentajes) con las letras de la web de entonces; cuatro PDF de ejemplo.
 - [x] Pregunta nueva «¿Qué es lo que más necesitas de tu pareja…?» en el cuestionario largo.
+- [x] Botones y respuestas como post-its blancos (elegida con borde de puntos rojo), detalles de puntos finos y dibujos de trazo fino; sin pinceladas ni resplandores; blanco y #0E1424 como colores principales.
+- [x] Portada: «¿De qué color eres?» con cuatro colores pulsables y poco texto; el juego una sola vez como «El juego de la semana»; enlace de texto en el menú; el logo sigue viniendo de lejos al entrar.
+- [x] Reto semanal de tres preguntas (juego, demo, resultado, correo preparado y «Nuevo reto» en el panel), sin romper la web publicada.
+- [x] PDF del DISC en láminas con post-its de colores, puntos finos y dibujos pequeños; cuatro ejemplos (v3).
+- [ ] Pendiente de decidir: los correos del lunes, la pista y el resultado general siguen hablando solo de la primera pregunta del reto (están apagados).

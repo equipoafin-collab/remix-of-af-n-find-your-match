@@ -220,39 +220,80 @@ const filaPorcentajes = (titulo: string, grupo: ResultadoGrupo | undefined, opci
 const textoPorcentajes = (titulo: string, grupo: ResultadoGrupo | undefined, opciones: string[]) =>
   `${titulo}: ${grupo?.porcentajes ? opciones.map((o, i) => `${o} ${pct(grupo.porcentajes![i])}`).join(" · ") : SIN_RESPUESTAS}`;
 
+type Prediccion = { quien: string; grupo: ResultadoGrupo | undefined; prediccion: number; acierto: boolean | null | undefined };
+const prediccionesDe = (r: ResultadoEncuesta | null, v: VotoCorreo): Prediccion[] => [
+  { quien: "ellos", grupo: r?.chicos, prediccion: v.prediccion_chicos, acierto: v.acierto_chicos },
+  { quien: "ellas", grupo: r?.chicas, prediccion: v.prediccion_chicas, acierto: v.acierto_chicas },
+].filter((p): p is Prediccion => p.prediccion !== null);
+/** Lo que respondió, lo que creyó del otro grupo y si acertó, en frases. */
+const lineasVoto = (r: ResultadoEncuesta | null, v: VotoCorreo, opciones: string[]) => {
+  const op = (n: number) => `«${opciones[n - 1]}»`;
+  return [`Tú respondiste ${op(v.respuesta)}.`, ...prediccionesDe(r, v).map((p) => {
+    const creiste = `Creíste que ${p.quien} dirían ${op(p.prediccion)}.`;
+    const real = p.grupo ? masVotadas(p.grupo, opciones) : null;
+    if (typeof p.acierto !== "boolean" || !real) return `${creiste} Aún no hay suficientes respuestas de ${p.quien} para saber si has acertado.`;
+    return `${creiste} Lo más votado por ${p.quien} fue ${real}: ${p.acierto ? "¡has acertado!" : "esta vez no has acertado."}`;
+  })];
+};
+const tablaPorcentajes = (r: ResultadoEncuesta | null, opciones: string[]) =>
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0;">${filaPorcentajes("Ellas", r?.chicas, opciones)}${filaPorcentajes("Ellos", r?.chicos, opciones)}</table>`;
+const PIE_RESULTADO = (token: string) => ({
+  baja: enlaceBajaResultados(token),
+  motivo: "Recibes este correo porque jugaste a «Lee la mente»: es el resultado de tus respuestas.",
+  enlace: "No quiero recibir más resultados por correo",
+});
+
 /**
  * Al cierre de una pregunta de «Lee la mente»: el resultado de quien jugó. Su respuesta, su predicción, si acertó y
  * los porcentajes de ellas y de ellos. Sin publicidad; un grupo sin el mínimo de respuestas no enseña cifras.
  */
 export function correoMiResultado(d: DatosCorreo & { resultado: ResultadoEncuesta | null; voto: VotoCorreo }): Correo {
   const { resultado: r, voto: v, opciones } = d;
-  const op = (n: number) => `«${opciones[n - 1]}»`;
-  const predicciones = [
-    { quien: "ellos", grupo: r?.chicos, prediccion: v.prediccion_chicos, acierto: v.acierto_chicos },
-    { quien: "ellas", grupo: r?.chicas, prediccion: v.prediccion_chicas, acierto: v.acierto_chicas },
-  ].filter((p): p is typeof p & { prediccion: number } => p.prediccion !== null);
-  const sabidos = predicciones.filter((p) => typeof p.acierto === "boolean");
+  const sabidos = prediccionesDe(r, v).filter((p) => typeof p.acierto === "boolean");
   const titulo = !sabidos.length ? "Ya está el resultado de tu pregunta"
     : sabidos.every((p) => p.acierto) ? "¡Has acertado!"
     : sabidos.some((p) => p.acierto) ? "Has acertado una de dos" : "Esta vez no has acertado";
-  const lineas = [`Tú respondiste ${op(v.respuesta)}.`, ...predicciones.map((p) => {
-    const creiste = `Creíste que ${p.quien} dirían ${op(p.prediccion)}.`;
-    const real = p.grupo ? masVotadas(p.grupo, opciones) : null;
-    if (typeof p.acierto !== "boolean" || !real) return `${creiste} Aún no hay suficientes respuestas de ${p.quien} para saber si has acertado.`;
-    return `${creiste} Lo más votado por ${p.quien} fue ${real}: ${p.acierto ? "¡has acertado!" : "esta vez no has acertado."}`;
-  })];
+  const lineas = lineasVoto(r, v, opciones);
   return plantilla(d, {
     avance: `${titulo} Mira qué respondieron ellas y ellos.`,
     rotulo: "Lee la mente · Tu resultado",
     titulo,
-    cuerpo: parrafo(`La pregunta era: <span style="color:${CREMA};">${esc(d.pregunta)}</span>`) + lineas.map((l) => parrafo(esc(l))).join("") +
-      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0;">${filaPorcentajes("Ellas", r?.chicas, opciones)}${filaPorcentajes("Ellos", r?.chicos, opciones)}</table>`,
+    cuerpo: parrafo(`La pregunta era: <span style="color:${CREMA};">${esc(d.pregunta)}</span>`) + lineas.map((l) => parrafo(esc(l))).join("") + tablaPorcentajes(r, opciones),
     boton: "Jugar la siguiente pregunta",
     texto: [`La pregunta era: ${d.pregunta}`, "", ...lineas, "", textoPorcentajes("Ellas", r?.chicas, opciones), textoPorcentajes("Ellos", r?.chicos, opciones)],
-    pie: {
-      baja: enlaceBajaResultados(d.bajaToken),
-      motivo: "Recibes este correo porque jugaste a «Lee la mente»: es el resultado de tu respuesta.",
-      enlace: "No quiero recibir más resultados por correo",
-    },
+    pie: PIE_RESULTADO(d.bajaToken),
   }, `Lee la mente: ${titulo.replace(/^¡?./, (m) => m.toLowerCase())}`);
+}
+
+/** Una pregunta del reto con su resultado y lo que respondió esa persona (null si esa no la contestó). */
+export interface PreguntaCorreo { pregunta: string; opciones: string[]; resultado: ResultadoEncuesta | null; voto: VotoCorreo | null }
+
+/** Cuántas preguntas del reto ha acertado: cuenta la que tiene todas sus predicciones acertadas. `sabidas`: las que ya se pueden valorar. */
+export function aciertosDelReto(preguntas: { resultado: ResultadoEncuesta | null; voto: VotoCorreo | null }[]) {
+  const valoradas = preguntas.map((q) => (q.voto ? prediccionesDe(q.resultado, q.voto) : [])).filter((ps) => ps.length > 0 && ps.every((p) => typeof p.acierto === "boolean"));
+  return { aciertos: valoradas.filter((ps) => ps.every((p) => p.acierto)).length, sabidas: valoradas.length, total: preguntas.length };
+}
+
+/**
+ * Al cierre del reto semanal de «Lee la mente»: un solo correo con las tres preguntas, lo que respondió esa persona,
+ * lo que creyó del otro grupo, cuántas ha acertado de tres y los porcentajes de ellas y de ellos. Sin publicidad.
+ */
+export function correoMiReto(d: Omit<DatosCorreo, "pregunta" | "opciones"> & { preguntas: PreguntaCorreo[] }): Correo {
+  const { aciertos, sabidas, total } = aciertosDelReto(d.preguntas);
+  const titulo = sabidas ? `Has acertado ${aciertos} de ${total}` : "Ya está el resultado de tu reto";
+  const bloques = d.preguntas.map((q, i) => ({
+    cabeza: `Pregunta ${i + 1} de ${d.preguntas.length}: ${q.pregunta}`,
+    lineas: q.voto ? lineasVoto(q.resultado, q.voto, q.opciones) : ["Esta pregunta no la respondiste."],
+    q,
+  }));
+  return plantilla({ ...d, pregunta: d.preguntas[0]?.pregunta ?? "", opciones: d.preguntas[0]?.opciones ?? [] }, {
+    avance: `${titulo}. Mira qué respondieron ellas y ellos en las tres preguntas.`,
+    rotulo: "Lee la mente · Tu reto de la semana",
+    titulo,
+    cuerpo: bloques.map((b) =>
+      parrafo(`<span style="color:${CREMA};">${esc(b.cabeza)}</span>`) + b.lineas.map((l) => parrafo(esc(l))).join("") + tablaPorcentajes(b.q.resultado, b.q.opciones)).join(""),
+    boton: "Jugar el siguiente reto",
+    texto: bloques.flatMap((b) => [b.cabeza, ...b.lineas, textoPorcentajes("Ellas", b.q.resultado?.chicas, b.q.opciones), textoPorcentajes("Ellos", b.q.resultado?.chicos, b.q.opciones), ""]),
+    pie: PIE_RESULTADO(d.bajaToken),
+  }, `Lee la mente: ${titulo.replace(/^./, (m) => m.toLowerCase())}`);
 }

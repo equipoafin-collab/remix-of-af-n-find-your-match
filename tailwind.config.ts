@@ -126,7 +126,9 @@ export default {
         sky: 'hsl(var(--brand-sky))',
         sand: 'hsl(var(--brand-sand))',
         claro: 'hsl(var(--brand-claro))',
-        sobre: 'hsl(var(--brand-sobre))'
+        sobre: 'hsl(var(--brand-sobre))',
+        papel: 'hsl(var(--brand-papel))',
+        rojo: 'hsl(var(--brand-rojo))'
       },
   			disc: {
   				DEFAULT: 'hsl(var(--disc))',

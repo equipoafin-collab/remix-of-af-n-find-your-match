@@ -48,7 +48,7 @@ const AccesoAdmin = () => {
           <p className="font-body text-sm text-muted-foreground">
             Este enlace ya se ha usado o ha caducado. Pide uno nuevo con «Crear o recuperar contraseña».
           </p>
-          <Link to="/admin/login" className="block w-full py-3 rounded-full bg-gold text-accent-foreground font-medium hover:opacity-90 transition-opacity">
+          <Link to="/admin/login" className="afin-postit afin-postit-2 block w-full py-3 rounded-full bg-gold text-accent-foreground font-medium hover:opacity-90 transition-opacity">
             Ir a la entrada del panel
           </Link>
         </div>

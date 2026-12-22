@@ -111,7 +111,7 @@ const Pricing = () => {
               <li className="flex items-center gap-2"><Check className="h-4 w-4 text-gold" />Sin tarjeta de crédito</li>
               <li className="flex items-center gap-2"><Check className="h-4 w-4 text-gold" />Sin compromiso</li>
             </ul>
-            <a href={RESERVA_DESCUBRIMIENTO} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-gold px-8 py-3.5 text-sm font-medium text-accent-foreground shadow-lg transition-colors duration-200 hover:bg-gold/85">
+            <a href={RESERVA_DESCUBRIMIENTO} target="_blank" rel="noopener noreferrer" className="afin-postit afin-postit-2 afin-postit-quieto inline-block rounded-full bg-gold px-8 py-3.5 text-sm font-medium text-accent-foreground shadow-lg transition-colors duration-200 hover:bg-gold/85">
               Reservar sesión gratis
             </a>
           </div>
@@ -149,7 +149,7 @@ export const PaidPlans = () => {
             </ul>
             <Button
               onClick={() => navigate(`/perfil?plan=${plan.name.toLowerCase()}`)}
-              className={`w-full rounded-full py-3.5 text-sm font-medium transition-colors duration-200 ${plan.highlighted ? "bg-gold text-accent-foreground hover:bg-gold/85" : "bg-primary text-primary-foreground hover:bg-primary/85"}`}
+              className={`afin-postit afin-postit-quieto ${plan.highlighted ? "afin-postit-3" : "afin-postit-4"} w-full rounded-full py-3.5 text-sm font-medium transition-colors duration-200 ${plan.highlighted ? "bg-gold text-accent-foreground hover:bg-gold/85" : "bg-primary text-primary-foreground hover:bg-primary/85"}`}
             >
               {plan.cta}
             </Button>

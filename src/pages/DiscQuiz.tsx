@@ -1,3 +1,4 @@
+import ManchasDisc from "@/components/ManchasDisc";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Link, useNavigate } from "react-router-dom";
 import AfinLogo from "@/components/AfinLogo";
 import { generateDiscPdf } from "@/lib/generateDiscPdf";
-import { DISC_META, porcentajesEnteros } from "@/lib/disc";
+import { DISC_META, NOMBRE_COLOR, porcentajesEnteros, PREGUNTA_COLOR } from "@/lib/disc";
 import { VERSION_CONSENTIMIENTO, VERSION_PERMISO_CORREOS } from "@/lib/rgpd";
 import { edadCumplida, esMayorDeEdad, fechaLocal, GENEROS, type Genero } from "@/lib/perfilDisc";
 import { enlaceReserva, RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
@@ -338,19 +339,10 @@ const DiscQuiz = () => {
                     transition={{ delay: 0.25, duration: 0.5 }}
                     className="font-display text-4xl md:text-5xl font-bold text-foreground leading-tight"
                   >
-                    Descubre tu estilo
-                    <br />
-                    <span className="text-gradient-disc italic font-normal">de querer</span>
+                    {PREGUNTA_COLOR}
                   </motion.h1>
 
-                  <motion.p
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4, duration: 0.5 }}
-                    className="font-body text-muted-foreground text-base md:text-lg max-w-sm mx-auto leading-relaxed"
-                  >
-                    Responde 9 preguntas rápidas y obtén tu perfil DISC en pareja
-                  </motion.p>
+                  <ManchasDisc />
                 </div>
 
                 <motion.div
@@ -361,7 +353,7 @@ const DiscQuiz = () => {
                 >
                   <button
                     onClick={() => { setDirection(1); setPuertaEdad(true); }}
-                    className="group relative inline-flex items-center gap-3 px-10 py-4 rounded-full bg-primary text-primary-foreground font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                    className="afin-postit afin-postit-1 group relative inline-flex items-center gap-3 px-10 py-4 rounded-full bg-primary text-primary-foreground font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                   >
                     Comenzar
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
@@ -424,7 +416,7 @@ const DiscQuiz = () => {
                 <button
                   onClick={goNext}
                   disabled={!mayorDeEdad}
-                  className="w-full group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-primary-foreground font-body font-semibold text-base shadow-lg transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="afin-postit afin-postit-2 w-full group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-primary-foreground font-body font-semibold text-base shadow-lg transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
                   Continuar
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
@@ -467,7 +459,7 @@ const DiscQuiz = () => {
                   variants={cardStagger}
                   initial="hidden"
                   animate="show"
-                  className="grid gap-3"
+                  className="grid gap-2"
                 >
                   {QUESTIONS[step - 1].options.map((opt) => {
                     const isSelected = answers[step - 1] === opt.disc;
@@ -475,45 +467,14 @@ const DiscQuiz = () => {
                     return (
                       <motion.button
                         key={opt.disc}
+                        type="button"
                         variants={cardItem}
-                        whileHover={{ scale: 1.02, y: -2 }}
-                        whileTap={{ scale: 0.98 }}
+                        aria-pressed={isSelected}
+                        data-elegida={isSelected}
                         onClick={() => selectAnswer(step - 1, opt.disc)}
-                        className={`
-                          relative flex items-center gap-4 p-5 md:p-6 rounded-2xl border-2 text-left
-                          transition-all duration-300 cursor-pointer overflow-hidden
-                          ${isSelected
-                            ? "bg-card border-primary text-foreground ring-2 ring-primary ring-offset-2 ring-offset-background shadow-md"
-                            : "bg-card border-border/60 hover:border-border hover:shadow-md"
-                          }
-                        `}
+                        className="afin-respuesta md:text-2xl"
                       >
-                        {/* Icon circle */}
-                        <div className={`
-                          flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300
-                          ${isSelected
-                            ? "bg-primary text-white shadow-sm"
-                            : "bg-muted/60 text-muted-foreground"
-                          }
-                        `}>
-                          {isSelected ? <Check className="w-6 h-6" /> : opt.icon}
-                        </div>
-
-                        {/* Text */}
-                        <span className={`font-body text-sm md:text-base font-medium leading-snug transition-colors duration-300 text-foreground`}>
-                          {opt.text}
-                        </span>
-
-                        {/* Selection indicator */}
-                        {isSelected && (
-                          <motion.div
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            className="absolute top-3 right-3 w-6 h-6 rounded-full bg-primary flex items-center justify-center"
-                          >
-                            <Check className="w-3.5 h-3.5 text-white" />
-                          </motion.div>
-                        )}
+                        <span>{opt.text}</span>
                       </motion.button>
                     );
                   })}
@@ -633,7 +594,7 @@ const DiscQuiz = () => {
                   transition={{ delay: 0.45 }}
                   onClick={handleSubmit}
                   disabled={!name.trim() || !email.trim() || !telefono.trim() || !consent || !genero || saving}
-                  className="w-full group relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-primary-foreground font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="afin-postit afin-postit-3 w-full group relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-primary-foreground font-body font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
                   {saving ? (
                     <motion.span
@@ -736,6 +697,7 @@ const DiscQuiz = () => {
                   <div className={`${priColors.bg} rounded-2xl p-5 text-center border-2 ${priColors.text} shadow-sm`}>
                     <p className="font-body text-[10px] uppercase tracking-[0.15em] opacity-60 mb-1">Principal</p>
                     <p className="font-display text-2xl font-bold">{pri.title}</p>
+                    <p className="font-body text-sm mt-0.5">Tu color es el {NOMBRE_COLOR[result.primary]}</p>
                     <p className="font-body text-lg font-bold mt-0.5">{Math.round(result.percents[result.primary])}%</p>
                   </div>
                   <div className={`${secColors.bg} rounded-2xl p-5 text-center border ${secColors.text} shadow-sm`}>
@@ -1008,7 +970,7 @@ const DiscQuiz = () => {
                 >
                   <button
                     onClick={() => generateDiscPdf({ userName: name, primary: result.primary, secondary: result.secondary, percents: result.percents, pri, sec })}
-                    className="flex-1 group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-primary-foreground font-body font-semibold text-sm shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    className="afin-postit afin-postit-4 flex-1 group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-primary-foreground font-body font-semibold text-sm shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <Download className="w-4 h-4" />
                     Descargar mi informe PDF

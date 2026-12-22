@@ -6,7 +6,6 @@ import Magnetic from "@/components/motion/Magnetic";
 import { PaidPlans } from "@/components/Pricing";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Zap } from "lucide-react";
 
 const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,8 +46,7 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
           <button onClick={() => { setIsOpen(false); navigate("/quienes-somos"); }} className="font-body text-sm font-semibold text-foreground transition-colors hover:text-primary">
             Quiénes somos
           </button>
-          <button onClick={() => { setIsOpen(false); navigate("/encuesta"); }} className="flex items-center gap-2 rounded-full bg-brand-sand px-4 py-2.5 font-body text-sm text-brand-sobre transition-colors hover:bg-brand-sand/85">
-            <Zap className="h-4 w-4" aria-hidden="true" />
+          <button onClick={() => { setIsOpen(false); navigate("/encuesta"); }} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
             Lee la mente
           </button>
           <button onClick={() => handleAnchor("#como-funciona")} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
@@ -64,17 +62,13 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
             Precios
           </Button>
           <Magnetic>
-            <button onClick={handleCTA} className="afin-shadow-hover rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">
+            <button onClick={handleCTA} className="afin-postit afin-postit-3 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">
               Comenzar
             </button>
           </Magnetic>
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <button onClick={() => { setIsOpen(false); navigate("/encuesta"); }} className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-sand px-3 py-2 font-body text-xs text-brand-sobre transition-colors hover:bg-brand-sand/85">
-            <Zap className="h-4 w-4" aria-hidden="true" />
-            Lee la mente
-          </button>
           <motion.button
             whileTap={reduceMotion ? undefined : { scale: 0.88, rotate: 8 }}
             onClick={() => setIsOpen(!isOpen)}
@@ -99,12 +93,13 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
             className="flex flex-col gap-4 border-t border-border px-6 py-5 lg:hidden"
           >
             <button onClick={() => { setIsOpen(false); navigate("/quienes-somos"); }} className="text-left text-sm font-semibold text-foreground">Quiénes somos</button>
+            <button onClick={() => { setIsOpen(false); navigate("/encuesta"); }} className="text-left text-sm text-muted-foreground">Lee la mente</button>
             <button onClick={() => handleAnchor("#como-funciona")} className="text-left text-sm text-muted-foreground">Cómo funciona</button>
             <button onClick={() => handleAnchor("#diferencia")} className="text-left text-sm text-muted-foreground">Nuestra diferencia</button>
             <button onClick={() => handleAnchor("#testimonios")} className="text-left text-sm text-muted-foreground">Testimonios</button>
             <Button variant="ghost" onClick={() => { setIsOpen(false); setPricesOpen(true); }} className="h-auto justify-start p-0 text-sm text-muted-foreground">Precios</Button>
             <Magnetic className="w-full">
-              <button onClick={handleCTA} className="w-full rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground">
+              <button onClick={handleCTA} className="afin-postit afin-postit-3 w-full rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground">
                 Comenzar
               </button>
             </Magnetic>

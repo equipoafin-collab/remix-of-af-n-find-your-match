@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
-import { DISC_META, type DiscType } from "@/lib/disc";
+import { DISC_META, NOMBRE_COLOR, type DiscType } from "@/lib/disc";
 
 const ORDEN: DiscType[] = ["D", "I", "S", "C"];
 // Mismos tonos apagados que el PDF.
@@ -71,6 +71,7 @@ const DiscResultados = ({ primary, secondary, percents, nombre, onDescargar }: P
       >
         <p className="font-body text-xs uppercase tracking-[0.3em] text-primary-foreground/70">{nom ? `${nom}, tu estilo principal es` : "Tu estilo principal es"}</p>
         <p className="font-display text-5xl sm:text-6xl mt-3 text-primary-foreground">{pri.title}</p>
+        <p className="font-body text-base mt-2 text-primary-foreground">Tu color es el {NOMBRE_COLOR[primary]}</p>
         <p className="font-display text-7xl sm:text-8xl leading-none mt-2" style={{ color: COLOR[primary] }}>
           {listo ? percents[primary] : 0}<span className="text-4xl">%</span>
         </p>

@@ -5,6 +5,23 @@
 export type DiscType = "D" | "I" | "S" | "C";
 export const TIPOS_DISC: DiscType[] = ["D", "I", "S", "C"];
 
+/** La pregunta con la que presentamos el DISC y su explicación, iguales en la portada, al empezar el test y en el PDF. */
+export const PREGUNTA_COLOR = "¿De qué color eres?";
+export const EXPLICACION_COLORES =
+  "El DISC es una metodología basada en cuatro colores que se usa en Psicología y en Recursos Humanos. Cada color es una forma de ser: el rojo va al grano y decide rápido; el amarillo contagia alegría; el verde da calma y cuida; el azul se fija en los detalles. Todos tenemos un poco de los cuatro. Descubre cuál manda en ti y cómo quieres en pareja.";
+/** La versión corta, para la web: lo demás se descubre pulsando cada color. */
+export const INTRO_COLORES = "El DISC es una metodología basada en cuatro colores que se usa en Psicología y en Recursos Humanos. Cada color es una forma de ser:";
+export const PISTA_COLORES = "Pulsa en cada color y te explicamos qué es";
+/** Qué es cada color, en una frase (las mismas ideas que la explicación completa). */
+export const FRASE_COLOR: Record<DiscType, string> = {
+  D: "El rojo va al grano y decide rápido.",
+  I: "El amarillo contagia alegría.",
+  S: "El verde da calma y cuida.",
+  C: "El azul se fija en los detalles.",
+};
+/** El color de cada estilo, para decírselo a la persona en su resultado. */
+export const NOMBRE_COLOR: Record<DiscType, string> = { D: "rojo", I: "amarillo", S: "verde", C: "azul" };
+
 export interface TextosDisc { title: string; description: string; fortalezas: string[]; mejoras: string[]; enPareja: string; querer: string; necesidades: string[]; conflicto: string; compatibility: string; comunicacion: string; actividades: string }
 
 export const DISC_TEXTOS: Record<DiscType, TextosDisc> = {

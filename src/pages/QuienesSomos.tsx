@@ -1,7 +1,8 @@
+import Dibujo from "@/components/Dibujo";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
-import { ArrowRight, Check, Coffee, HeartHandshake, MessagesSquare, Repeat, Shuffle, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, HeartHandshake, MessagesSquare, Repeat, Shuffle, X, type LucideIcon } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TiltCard from "@/components/motion/TiltCard";
@@ -69,7 +70,7 @@ const QuienesSomos = () => (
         transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div {...aparecer()} className="relative z-10 mx-auto max-w-3xl text-center">
-        <Coffee className="mx-auto mb-8 h-10 w-10 text-gold" aria-hidden="true" />
+        <Dibujo nombre="tazas" className="mx-auto mb-6 h-20 text-brand-cream md:h-24" />
         <h1 className="font-display text-5xl leading-[1.05] md:text-7xl">
           Todo empezó con un café…
           <em className="mt-3 block text-3xl font-normal italic text-gold md:text-4xl">y muchas conversaciones sobre citas.</em>
@@ -194,7 +195,7 @@ const QuienesSomos = () => (
         <p className="mx-auto mt-5 max-w-xl font-body text-lg leading-relaxed text-primary-foreground/80">
           Queremos que llegues a una cita sabiendo que ya hay algo en común. Y que solo tengas que disfrutar del momento.
         </p>
-        <Link to="/quiz" className="afin-shadow-hover mt-9 inline-flex items-center gap-2 rounded-full bg-gold px-9 py-4 font-body text-base font-medium text-accent-foreground shadow-lg">
+        <Link to="/quiz" className="afin-postit afin-postit-3 mt-9 inline-flex items-center gap-2 rounded-full bg-gold px-9 py-4 font-body text-base font-medium text-accent-foreground shadow-lg">
           Descubre tu estilo <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
         <p className="mt-10 font-display text-xl italic text-gold">Verónica &amp; Teresa</p>

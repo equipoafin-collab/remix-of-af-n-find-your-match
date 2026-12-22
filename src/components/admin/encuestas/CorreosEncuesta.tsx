@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useActivarCorreosEncuesta, useCorreosEncuesta, useGuardarPista, useResultadoEncuesta } from "@/hooks/admin/useEncuestas";
 import { toast } from "@/hooks/use-toast";
-import { correoLunes, correoMiResultado, correoPista, correoResultado, DIAS_RESULTADO_JUEGO, ENTREGA_CONFIGURADA, type Correo, type ResultadoEncuesta } from "@/lib/correosEncuesta";
+import { correoLunes, correoMiReto, correoPista, correoResultado, DIAS_RESULTADO_JUEGO, ENTREGA_CONFIGURADA, type Correo, type ResultadoEncuesta } from "@/lib/correosEncuesta";
 import { estadoEncuesta, mensajeEncuesta, type EncuestaAdmin } from "@/lib/encuesta";
 
 const botonClaro = "px-4 py-2 rounded-full text-sm font-body font-medium border border-border text-muted-foreground hover:text-foreground disabled:opacity-50";
@@ -108,7 +108,7 @@ const SUGERENCIA = {
 };
 
 /** Pista del miércoles y vista previa de los tres correos de una pregunta. No envía nada. */
-export const CorreosDeEncuesta = ({ encuesta, onCerrar }: { encuesta: EncuestaAdmin; onCerrar: () => void }) => {
+export const CorreosDeEncuesta = ({ encuesta, reto, onCerrar }: { encuesta: EncuestaAdmin; reto?: EncuestaAdmin[]; onCerrar: () => void }) => {
   const guardar = useGuardarPista();
   const [pista, setPista] = useState(encuesta.pista ?? "");
   const cerrada = estadoEncuesta(encuesta.abre_at, encuesta.cierra_at) === "cerrada";
@@ -170,8 +170,14 @@ export const CorreosDeEncuesta = ({ encuesta, onCerrar }: { encuesta: EncuestaAd
           </TabsContent>
           <TabsContent value="mio" className="pt-3">
             <VistaPrevia
-              correo={correoMiResultado({ ...datos, nombre: null, resultado: cerrada ? resultado ?? null : EJEMPLO, voto: { genero: "chica", respuesta: 2, prediccion_chicos: 1, prediccion_chicas: null, acierto_chicos: (cerrada ? resultado?.chicos.mas_votadas?.includes(1) : true) ?? null } })}
-              aviso={cerrada ? "Ejemplo de una chica que respondió la segunda opción y creyó que ellos dirían la primera. Cada persona recibe solo el suyo." : "Ejemplo con cifras y respuestas inventadas: cada persona recibe solo su propio resultado, al cierre."}
+              correo={correoMiReto({
+                ...datos, nombre: null,
+                preguntas: (reto?.length ? reto : [encuesta]).map((q) => {
+                  const r = q.id === encuesta.id && cerrada ? resultado ?? null : EJEMPLO;
+                  return { pregunta: q.pregunta, opciones: q.opciones, resultado: r, voto: { genero: "chica", respuesta: 2, prediccion_chicos: 1, prediccion_chicas: null, acierto_chicos: r?.chicos.mas_votadas?.includes(1) ?? null } };
+                }),
+              })}
+              aviso="Ejemplo con cifras y respuestas inventadas de una chica: cada persona recibe un solo correo por reto, con sus tres preguntas y cuántas ha acertado."
             />
           </TabsContent>
         </Tabs>

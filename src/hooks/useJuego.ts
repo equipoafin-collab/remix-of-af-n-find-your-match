@@ -35,14 +35,16 @@ export function useDispositivoJuego(llave: string | null) {
   });
 }
 
-/** Formulario del juego: guarda los datos y el voto a la vez y devuelve la llave de este dispositivo. */
+export type VotoPregunta = { encuestaId: string; voto: VotoLocal };
+const votosRpc = (votos: VotoPregunta[]) => votos.map(({ encuestaId, voto }) => ({ encuesta_id: encuestaId, respuesta: voto.respuesta, prediccion: prediccionDe(voto) ?? 0 }));
+
+/** Formulario del juego: guarda los datos y las tres respuestas del reto a la vez y devuelve la llave de este dispositivo. */
 export function useGuardarJuego() {
   return useMutation({
-    mutationFn: async ({ encuestaId, voto, datos }: { encuestaId: string; voto: VotoLocal; datos: DatosJugador }) => {
-      const { data, error } = await supabase.rpc("juego_guardar", {
-        _email: datos.email, _telefono: datos.telefono, _genero: voto.genero, _mayor_edad: true, _privacidad: true,
-        _privacidad_version: VERSION_CONSENTIMIENTO, _novedades: datos.novedades,
-        _encuesta_id: encuestaId, _respuesta: voto.respuesta, _prediccion: prediccionDe(voto) ?? 0,
+    mutationFn: async ({ votos, datos }: { votos: VotoPregunta[]; datos: DatosJugador }) => {
+      const { data, error } = await supabase.rpc("juego_guardar_reto", {
+        _email: datos.email, _telefono: datos.telefono, _genero: votos[0].voto.genero, _mayor_edad: true, _privacidad: true,
+        _privacidad_version: VERSION_CONSENTIMIENTO, _novedades: datos.novedades, _votos: votosRpc(votos),
       });
       if (error) throw error;
       return data as string;
@@ -50,13 +52,11 @@ export function useGuardarJuego() {
   });
 }
 
-/** Quien ya dejó sus datos en este dispositivo vota solo con su llave. */
+/** Quien ya dejó sus datos en este dispositivo responde el reto solo con su llave. */
 export function useVotarJuego() {
   return useMutation({
-    mutationFn: async ({ llave, encuestaId, voto }: { llave: string; encuestaId: string; voto: VotoLocal }) => {
-      const { error } = await supabase.rpc("juego_votar", {
-        _llave: llave, _encuesta_id: encuestaId, _respuesta: voto.respuesta, _prediccion: prediccionDe(voto) ?? 0,
-      });
+    mutationFn: async ({ llave, votos }: { llave: string; votos: VotoPregunta[] }) => {
+      const { error } = await supabase.rpc("juego_votar_reto", { _llave: llave, _votos: votosRpc(votos) });
       if (error) throw error;
     },
   });

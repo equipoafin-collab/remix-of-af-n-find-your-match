@@ -11,7 +11,7 @@ import { useEntrarQuiz, useMiQuiz, useResponderQuiz } from "@/hooks/useQuiz";
 import { mensajeQuiz, RUTA_QUIZ } from "@/lib/quiz";
 
 const tarjeta = "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]";
-const boton = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
+const boton = "inline-flex items-center justify-center gap-2 afin-postit afin-postit-2 min-h-12 rounded-full bg-primary px-7 py-3.5 font-body text-base text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
 const rotulo = "font-body text-xs uppercase tracking-[0.2em] text-gold-texto";
 
 /** Quiz en directo «Ellas contra ellos». Oculto, solo dice «Muy pronto»; publicado, juega quien entra con su correo. */

@@ -62,3 +62,12 @@ describe("encuesta semanal · mis aciertos", () => {
     expect(aciertosDe({ respuesta: 1, prediccion_chicos: null, prediccion_chicas: 1, acierto_chicas: null })[0].acierto).toBe("pendiente");
   });
 });
+
+describe("aciertos del reto", () => {
+  it("cuenta las preguntas acertadas de tres y deja fuera las que aún no se pueden valorar", async () => {
+    const { aciertosDelReto } = await import("@/lib/encuesta");
+    const v = (a: boolean | null) => ({ respuesta: 1, prediccion_chicos: 2, prediccion_chicas: null, acierto_chicos: a });
+    expect(aciertosDelReto([v(true), v(false), v(true)])).toEqual({ aciertos: 2, sabidas: 3, total: 3 });
+    expect(aciertosDelReto([v(true), v(null), null])).toEqual({ aciertos: 1, sabidas: 1, total: 3 });
+  });
+});

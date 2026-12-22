@@ -78,7 +78,7 @@ const AfinIntro = ({ onFinish }: AfinIntroProps) => {
           initial={{ opacity: 0, scale: 0.4 }}
           animate={{ opacity: [0, 0.55, 0], scale: [0.4, 1.15, 1.35] }}
           transition={{ duration: TOTAL_SECONDS - 0.3, times: [0, 0.72, 1], ease: "easeInOut" }}
-          className="absolute left-1/2 top-1/2 -ml-36 -mt-20 h-40 w-72 rounded-full bg-brand-sky/20 blur-3xl sm:-ml-60 sm:-mt-28 sm:h-56 sm:w-[30rem]"
+          className="absolute left-1/2 top-1/2 -ml-36 -mt-20 h-40 w-72 hidden rounded-full bg-brand-sky/20 blur-3xl sm:-ml-60 sm:-mt-28 sm:h-56 sm:w-[30rem]"
         />
         <motion.div
           initial={{ opacity: 0, scale: 0.05, x: 0, y: 0, z: -1100, filter: "blur(20px)" }}

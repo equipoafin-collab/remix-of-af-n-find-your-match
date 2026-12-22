@@ -5,7 +5,7 @@ import { crearImagenQuiz } from "@/lib/imagenResultado";
 import { adivina, NOMBRE_EQUIPO, pctQuiz, SEGUNDOS_PREGUNTA, titularGanadorQuiz, type VistaPartida } from "@/lib/quiz";
 
 const tarjeta = "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]";
-const boton = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
+const boton = "inline-flex items-center justify-center gap-2 afin-postit afin-postit-3 min-h-12 rounded-full bg-primary px-7 py-3.5 font-body text-base text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
 const botonSecundario = "inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3 font-body text-sm text-foreground transition-colors hover:bg-muted disabled:opacity-60";
 const rotulo = "font-body text-xs uppercase tracking-[0.2em] text-gold-texto";
 
@@ -117,15 +117,10 @@ const Pregunta = ({ vista, genero, desfase = 0, onResponder, errorRespuesta }: P
           const activa = marcada === i + 1;
           return (
             <button
-              key={opcion} type="button" disabled={preparando || terminada} aria-pressed={activa} onClick={() => elegir(i + 1)}
-              className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 py-3 text-left font-body text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${
-                activa ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:border-primary/60"
-              }`}
+              key={opcion} type="button" disabled={preparando || terminada} aria-pressed={activa} data-elegida={activa} onClick={() => elegir(i + 1)}
+              className="afin-respuesta sm:text-2xl"
             >
-              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${activa ? "border-primary-foreground" : "border-muted-foreground/60"}`} aria-hidden="true">
-                {activa && <Check className="h-3.5 w-3.5" />}
-              </span>
-              {opcion}
+              <span>{opcion}</span>
             </button>
           );
         })}

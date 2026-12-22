@@ -36,6 +36,7 @@ const Testimonials = () => {
         >
           <p className="mb-4 font-body text-sm font-semibold uppercase tracking-[0.2em] text-gold-texto">Historias reales</p>
           <WordReveal text="Conexiones que perduran" className="font-display text-4xl font-bold text-foreground md:text-5xl" />
+          <span aria-hidden="true" className="afin-puntos mx-auto mt-4 w-40" />
         </motion.div>
 
         <div className="grid gap-5 md:grid-cols-3">

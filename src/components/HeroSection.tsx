@@ -1,3 +1,5 @@
+import ManchasDisc from "@/components/ManchasDisc";
+import { PREGUNTA_COLOR } from "@/lib/disc";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -8,7 +10,6 @@ import logoMaskUrl from "@/assets/afin-logo-manuscrito.svg";
 import ConnectionField from "@/components/motion/ConnectionField";
 import Magnetic from "@/components/motion/Magnetic";
 import HeartExplosion from "@/components/motion/HeartExplosion";
-import AnimatedNumber from "@/components/motion/AnimatedNumber";
 import { useFinePointer } from "@/hooks/use-fine-pointer";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -87,7 +88,7 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
       >
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border-[60px] border-gold/10"
+          className="pointer-events-none absolute -right-32 -top-32 hidden h-96 w-96 rounded-full border-[60px] border-gold/10"
           animate={reduceMotion ? undefined : { rotate: [0, 18, 0], scale: [1, 1.05, 1] }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -125,7 +126,7 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
                       initial={{ opacity: 0, scale: 0.05, x: -100 }}
                       animate={{ opacity: [0, 0.5, 0], scale: [0.05, 1.5, 2], x: [-100, 0, 110] }}
                       transition={{ duration: 2.1, ease: elegantEase }}
-                      className="absolute left-1/2 top-1/2 -z-10 h-20 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/25 blur-3xl sm:w-80"
+                      className="absolute left-1/2 top-1/2 -z-10 h-20 w-52 -translate-x-1/2 -translate-y-1/2 hidden rounded-full bg-gold/25 blur-3xl sm:w-80"
                     />
                   )}
                   <AfinLogo className="text-[4rem] sm:text-[5.5rem] lg:text-[7rem]" />
@@ -180,15 +181,14 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
             Porque lo importante no se mide en algoritmos.
           </motion.p>
           <motion.div {...cascade(copyDelay(1.6))} className="mt-8 border-t border-primary/10 pt-7">
-            <div className="grid gap-10 md:grid-cols-2 md:gap-0">
-              <div className="flex flex-col items-center md:pr-8">
-                <p className="mx-auto flex max-w-lg items-center justify-center text-lg leading-relaxed text-foreground sm:text-xl md:min-h-24">
-                  ¿Quieres saber cuál es tu DISC y cómo eres en pareja?
-                </p>
-                <Magnetic className="mt-5 w-full lg:w-80">
+            <div className="flex flex-col items-center">
+              <h2 className="font-display text-5xl leading-none tracking-tight sm:text-7xl">{PREGUNTA_COLOR}</h2>
+              <p className="mt-4 max-w-md font-display text-xl leading-snug text-muted-foreground sm:text-2xl">Averigua tu color y te diremos cómo quieres, según el DISC</p>
+              <ManchasDisc className="mt-7" />
+                <Magnetic className="mt-7 w-full sm:w-80">
                   <Button
                     onClick={startQuiz}
-                    className="group relative h-auto min-h-16 w-full gap-4 overflow-hidden rounded-full bg-primary px-8 py-5 text-xl text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.2)] transition-colors duration-300 hover:bg-wine-light lg:w-80 sm:px-9 sm:text-2xl"
+                    className="afin-postit afin-postit-1 group relative h-auto min-h-16 w-full gap-4 overflow-hidden rounded-full bg-primary px-8 py-5 text-xl text-primary-foreground shadow-[0_8px_24px_hsl(var(--primary)/0.2)] transition-colors duration-300 hover:bg-wine-light sm:w-80 sm:px-9 sm:text-2xl"
                   >
                     <motion.span
                       animate={reduceMotion ? undefined : { rotate: [0, 10, -8, 0], scale: [1, 1.12, 1] }}
@@ -201,28 +201,10 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
                   </Button>
                   <HeartExplosion burst={burst} />
                 </Magnetic>
-                <p className="mt-3 text-sm text-muted-foreground">
-                  <AnimatedNumber value={9} /> preguntas · <AnimatedNumber value={2} /> minutos · Descubre tu estilo de querer
-                </p>
-              </div>
-              <div className="flex flex-col items-center md:border-l md:border-primary/10 md:pl-8">
-                <p className="mx-auto flex max-w-lg items-center justify-center text-lg leading-relaxed text-foreground sm:text-xl md:min-h-24">
-                  ¿Te atreves a adivinar lo que piensan ellos y ellas?
-                </p>
-                <Button
-                  onClick={() => navigate("/encuesta")}
-                  className="mt-5 h-auto min-h-16 w-full rounded-full bg-brand-sand px-8 py-5 text-xl text-brand-sobre transition-colors hover:bg-brand-sand/85 lg:w-80 sm:px-9 sm:text-2xl"
-                >
-                  Juega a Lee la mente
-                </Button>
-                <p className="mt-3 text-sm text-muted-foreground">
-                  Una pregunta a la semana · Ellas contra ellos
-                </p>
-              </div>
+              <p className="mt-4 text-sm text-muted-foreground">
+                9 preguntas · 2 minutos
+              </p>
             </div>
-            <p className="mx-auto mt-5 max-w-lg text-xs leading-relaxed text-muted-foreground">
-              DISC es una metodología usada en RRHH y en Psicología que revela cómo te relacionas, comunicas y conectas con los demás para potenciar tus relaciones personales.
-            </p>
           </motion.div>
         </div>
       </motion.div>

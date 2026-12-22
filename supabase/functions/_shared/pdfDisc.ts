@@ -3,9 +3,11 @@
 // lo carga cada entorno. Orden: portada, qué es el DISC y qué significa cada perfil, y después el resultado.
 // Diseño: fondo azul noche, los cuatro colores clásicos del DISC (los mismos que la pantalla de resultado de la web),
 // Fraunces en titulares, Varela Round en texto y la letra de pincel para el nombre y las frases cortas grandes.
-// Cada página es una composición cerrada de piezas visuales (frases grandes, tarjetas, listas cortas, bloques de
-// color): ninguna pieza se parte entre páginas y el tamaño se ajusta para que cada página quede bien ocupada.
-import { DISC_TEXTOS, TIPOS_DISC, type DiscType } from "./discTextos.ts";
+// Cada página es una lámina cerrada con poco texto: una frase grande, dos o tres ideas cortas en post-its de colores,
+// líneas finas de puntos y un dibujo pequeño de trazo fino que acompaña, sobre fondos a todo color que alternan con el azul noche. Nada se parte entre páginas.
+import { DIBUJOS, type NombreDibujo } from "./dibujos.ts";
+import { DISC_TEXTOS, EXPLICACION_COLORES, NOMBRE_COLOR, PREGUNTA_COLOR, TIPOS_DISC, type DiscType } from "./discTextos.ts";
+import { manchas } from "./pincel.ts";
 import { TITULAR_TTF, LOGO_ALTO, LOGO_ANCHO, LOGO_TRAZO, PINCEL_TTF, VARELA_TTF } from "./pdfDiscRecursos.ts";
 
 export { nombreArchivoPdfDisc } from "./discTextos.ts";
@@ -33,7 +35,7 @@ export interface PdfDoc {
   setDrawColor(r: number, g: number, b: number): unknown;
   setLineWidth(a: number): unknown;
   setCharSpace(e: number): unknown;
-  text(t: string | string[], x: number, y: number, o?: { align?: "left" | "center" | "right" }): unknown;
+  text(t: string | string[], x: number, y: number, o?: { align?: "left" | "center" | "right"; angle?: number }): unknown;
   splitTextToSize(t: string, ancho: number): string[];
   getTextWidth(t: string): number;
   rect(x: number, y: number, w: number, h: number, estilo?: string): unknown;
@@ -64,6 +66,7 @@ const ROJO: RGB = [254, 64, 66]; // #FE4042
 const INK: RGB = [241, 244, 248]; // #F1F4F8, texto principal
 const MUTED: RGB = [201, 209, 223]; // #C9D1DF, texto secundario
 const BLANCO: RGB = [255, 255, 255];
+const PAPEL: RGB = [248, 250, 252]; // #F8FAFC, post-it blanco
 const BORDE: RGB = [34, 43, 64]; // #222B40
 
 /** Colores clásicos del DISC, siempre los mismos en el PDF y en la web. Sobre ellos el texto va en azul noche. */
@@ -120,8 +123,6 @@ const R = 1.4; // esquinas: 4 px como máximo
 const frases = (texto: string) => texto.split(/(?<=[.?!])\s+/).map((f) => f.trim()).filter(Boolean);
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** Una pieza visual: sabe cuánto mide a una escala dada y se pinta entera, nunca partida entre páginas. */
-interface Pieza { alto(e: number): number; pinta(y: number, e: number): void; pegada?: boolean }
 
 export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, primary, secondary, percents, fecha }: DatosPdfDisc): PdfDoc {
   const doc = new JsPDF({ compress: true });
@@ -201,36 +202,32 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
     return { size: Math.max(size, minSize), ls };
   };
 
-  /** Ilustración sencilla de cada estilo, hecha con formas: flecha (D), sol (I), dos círculos unidos (S) y cuadrícula (C). */
-  const ilustracion = (t: DiscType, cx: number, cy: number, r: number, color: RGB, fondoColor: RGB) => {
+  /** Dibujo de pincel, de trazo fino: acompaña, no manda. `ancho` en milímetros; devuelve el alto que ocupa. */
+  const dibujo = (cual: NombreDibujo, x: number, yy: number, ancho: number, tinta: RGB, detalle: RGB) => {
+    const d = DIBUJOS[cual];
+    const k = ancho / d.w;
+    for (const m of manchas(d)) poligono(m.detalle ? detalle : tinta, m.puntos.map(([px, py]): [number, number] => [x + px * k, yy + py * k]));
+    return d.h * k;
+  };
+  /** Línea fina de puntos: el único adorno, nada grueso. */
+  const puntos = (color: RGB, x: number, yy: number, ancho: number) => {
     doc.setFillColor(...color);
-    doc.setDrawColor(...color);
-    if (t === "D") {
-      const g = r * 0.26;
-      poligono(color, [[cx - r, cy + r - g], [cx - r + g, cy + r], [cx + r * 0.45, cy - r * 0.45 + g], [cx + r * 0.45 - g, cy - r * 0.45]]);
-      poligono(color, [[cx + r, cy - r], [cx + r, cy + r * 0.1], [cx - r * 0.1, cy - r]]);
-    } else if (t === "I") {
-      doc.circle(cx, cy, r * 0.42, "F");
-      doc.setLineWidth(r * 0.13);
-      for (let i = 0; i < 8; i++) {
-        const a = (Math.PI / 4) * i;
-        doc.line(cx + Math.cos(a) * r * 0.62, cy + Math.sin(a) * r * 0.62, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-      }
-    } else if (t === "S") {
-      doc.circle(cx - r * 0.38, cy, r * 0.62, "F");
-      doc.circle(cx + r * 0.38, cy, r * 0.62, "F");
-      doc.setFillColor(...fondoColor);
-      doc.circle(cx + r * 0.38, cy, r * 0.44, "F");
-    } else {
-      const lado = (r * 2) / 3;
-      const hueco = lado * 0.16;
-      for (let f = 0; f < 3; f++) for (let c = 0; c < 3; c++) {
-        const x = cx - r + c * lado + hueco / 2;
-        const yy = cy - r + f * lado + hueco / 2;
-        if ((f + c) % 2 === 0) doc.rect(x, yy, lado - hueco, lado - hueco, "F");
-        else { doc.setLineWidth(r * 0.06); doc.rect(x + r * 0.03, yy + r * 0.03, lado - hueco - r * 0.06, lado - hueco - r * 0.06, "S"); }
-      }
-    }
+    for (let px = x + 0.4; px <= x + ancho; px += 2.4) doc.circle(px, yy, 0.42, "F");
+  };
+  const sombra = (c: RGB): RGB => [Math.round(c[0] * 0.72), Math.round(c[1] * 0.72), Math.round(c[2] * 0.72)];
+  /**
+   * Post-it: papel liso de color, girado uno o dos grados, con la esquina doblada y una sombra suave. `pinta` recibe
+   * cómo colocar algo dentro (coordenadas desde el centro) y el ángulo con el que escribir el texto.
+   */
+  const postit = (color: RGB, sobre: RGB, cx: number, cy: number, w: number, h: number, grados: number, pinta?: (en: (lx: number, ly: number) => [number, number], angulo: number) => void) => {
+    const a = (grados * Math.PI) / 180;
+    const en = (lx: number, ly: number): [number, number] => [cx + lx * Math.cos(a) - ly * Math.sin(a), cy + lx * Math.sin(a) + ly * Math.cos(a)];
+    const d = Math.min(5, w * 0.14);
+    const papel: [number, number][] = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2 - d], [w / 2 - d, h / 2], [-w / 2, h / 2]];
+    poligono(sombra(sobre), papel.map(([lx, ly]) => en(lx + 0.9, ly + 1.5)));
+    poligono(color, papel.map(([lx, ly]) => en(lx, ly)));
+    poligono(sombra(color), [en(w / 2, h / 2 - d), en(w / 2 - d, h / 2), en(w / 2 - d, h / 2 - d)]);
+    pinta?.(en, -grados);
   };
 
   /** Sector de la rueda entre dos ángulos (en grados, 0 arriba, sentido horario). */
@@ -243,164 +240,71 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
     poligono(color, puntos);
   };
 
-  // ── PIEZAS ───────────────────────────────
-  const LH = 1.42;
-  const cabecera = (rotulo: string, texto: string, color: RGB = CP): Pieza => {
-    const size = (e: number) => 25 * Math.min(e, 1.25);
-    const ls = (e: number) => { titular(size(e)); return lineas(texto, textW); };
-    return {
-      alto: (e) => 7 + ls(e).length * size(e) * PT * 1.15,
-      pinta: (y, e) => {
-        relleno(color, M, y, 9, 1.1, false);
-        etiqueta(rotulo, M + 12, y + 1.6, MUTED);
-        const l = ls(e);
-        titular(size(e));
-        l.forEach((t, i) => doc.text(t, M, y + 7 + size(e) * PT * (0.85 + i * 1.15)));
-      },
-    };
-  };
-  const subtitulo = (texto: string, color: RGB = CP): Pieza => ({
-    alto: (e) => 5 + lineas(texto, textW).length * 18 * e * PT * 1.15,
-    pinta: (y, e) => {
-      relleno(color, M, y, 9, 1.1, false);
-      titular(18 * e);
-      lineas(texto, textW).forEach((t, i) => doc.text(t, M, y + 5 + 18 * e * PT * (0.85 + i * 1.15)));
-    },
-  });
-  /** Frase destacada grande, con una barra del color del estilo. */
-  const frase = (texto: string, color: RGB = CP, size = 17): Pieza => {
-    const ls = (e: number) => { titular(size * e); return lineas(texto, textW - 8); };
-    return {
-      alto: (e) => ls(e).length * size * e * PT * 1.22 + 2,
-      pinta: (y, e) => {
-        const l = ls(e);
-        relleno(color, M, y, 1.6, l.length * size * e * PT * 1.22 + 2, false);
-        titular(size * e);
-        l.forEach((t, i) => doc.text(t, M + 8, y + size * e * PT * (0.95 + i * 1.22)));
-      },
-      pegada: true,
-    };
-  };
-  /** Lista corta: una frase por punto. */
-  const lista = (items: string[], color: RGB = CP, ancho = textW, x = M): Pieza => {
-    const size = 10.6;
-    const medida = (e: number) => { cuerpo(size * e); return items.map((t) => lineas(t, ancho - 7)); };
-    const lh = (e: number) => size * e * PT * LH;
-    return {
-      alto: (e) => medida(e).reduce((s, l) => s + l.length * lh(e) + 2.4 * e, 0) - 2.4 * e,
-      pinta: (y, e) => {
-        const todas = medida(e);
-        todas.forEach((l) => {
-          relleno(color, x, y + lh(e) * 0.28, 2.2, 2.2, false);
-          cuerpo(size * e, MUTED);
-          l.forEach((t, i) => doc.text(t, x + 7, y + lh(e) * (0.74 + i)));
-          y += l.length * lh(e) + 2.4 * e;
-        });
-      },
-      pegada: true,
-    };
-  };
-  /** Tarjetas iguales en fila: a todo color (texto oscuro) o con borde del color. */
-  const tarjetas = (items: string[], color: RGB = CP, llenas = true, columnas = items.length, numeradas = false): Pieza => {
-    const hueco = 4;
-    const cw = (textW - hueco * (columnas - 1)) / columnas;
-    const size = columnas >= 4 ? 10.5 : 11.5;
-    const medida = (e: number) => { titular(size * e); return items.map((t) => lineas(t, cw - 10)); };
-    const lh = (e: number) => size * e * PT * 1.25;
-    const filas = Math.ceil(items.length / columnas);
-    const altoTarjeta = (e: number) => Math.max(...medida(e).map((l) => l.length)) * lh(e) + (numeradas ? 17 : 11) * Math.min(e, 1);
-    return {
-      alto: (e) => filas * altoTarjeta(e) + (filas - 1) * hueco,
-      pinta: (y, e) => {
-        const todas = medida(e);
-        const h = altoTarjeta(e);
-        todas.forEach((l, i) => {
-          const x = M + (i % columnas) * (cw + hueco);
-          const yy = y + Math.floor(i / columnas) * (h + hueco);
-          if (llenas) relleno(color, x, yy, cw, h); else marco(color, x, yy, cw, h, 0.5);
-          let base = yy + 5.5 * Math.min(e, 1);
-          if (numeradas) { titular(13 * e, llenas ? NOCHE : color); doc.text(String(i + 1).padStart(2, "0"), x + 5, base + 3.4); base += 6 * Math.min(e, 1); }
-          titular(size * e, llenas ? NOCHE : INK);
-          l.forEach((t, j) => doc.text(t, x + 5, base + lh(e) * (0.78 + j)));
-        });
-      },
-    };
-  };
-  /** Bloque a todo color con texto oscuro; puede llevar la letra del estilo a la izquierda. */
-  const bloque = (color: RGB, rotulo: string, cabeza: string | null, texto: string, letra?: DiscType, dato?: string): Pieza => {
-    const sangria = letra ? 30 : 7;
-    const ancho = textW - sangria - 7 - (dato ? 34 : 0);
-    const sizeT = 10.8;
-    const ls = (e: number) => { cuerpo(sizeT * e); return lineas(texto, ancho); };
-    const altoCabeza = (e: number) => 9 + (cabeza ? 19 * e * PT * 1.1 + 1 : 0);
-    return {
-      alto: (e) => Math.max(altoCabeza(e) + ls(e).length * sizeT * e * PT * LH + 6, letra ? 30 : 0),
-      pinta: (y, e) => {
-        const l = ls(e);
-        const h = Math.max(altoCabeza(e) + l.length * sizeT * e * PT * LH + 6, letra ? 30 : 0);
-        relleno(color, M, y, textW, h);
-        if (letra) { titular(54, NOCHE); doc.text(letra, M + 15, y + h / 2 + 6.5, { align: "center" }); }
-        if (dato) { titular(30, NOCHE); doc.text(dato, W - M - 7, y + h / 2 + 3.6, { align: "right" }); }
-        etiqueta(rotulo, M + sangria, y + 7.2, NOCHE);
-        let yy = y + 9;
-        if (cabeza) { titular(19 * e, NOCHE); doc.text(cabeza, M + sangria, yy + 19 * e * PT * 0.9); yy += 19 * e * PT * 1.1 + 1; }
-        cuerpo(sizeT * e, NOCHE);
-        l.forEach((t, i) => doc.text(t, M + sangria, yy + sizeT * e * PT * LH * (0.82 + i)));
-      },
-    };
-  };
-  /** Dos columnas de lista, cada una con su rótulo, dentro de un marco. */
-  const columnas = (grupos: { rotulo: string; items: string[] }[], color: RGB = CP): Pieza => {
-    const hueco = 5;
-    const cw = (textW - hueco) / 2;
-    const partes = grupos.map((g, i) => lista(g.items, color, cw - 12, M + i * (cw + hueco) + 6));
-    return {
-      alto: (e) => Math.max(...partes.map((p) => p.alto(e))) + 19,
-      pinta: (y, e) => {
-        const h = Math.max(...partes.map((p) => p.alto(e))) + 19;
-        grupos.forEach((g, i) => {
-          const x = M + i * (cw + hueco);
-          marco(BORDE, x, y, cw, h, 0.5);
-          etiqueta(g.rotulo, x + 6, y + 8, color);
-          partes[i].pinta(y + 13, e);
-        });
-      },
-    };
-  };
-  /** Frase corta en letra de pincel. */
-  const brochazo = (texto: string, color: RGB, maxSize: number, centrado = false): Pieza => {
-    const m = () => encajar("Pincel", texto, textW, maxSize, 16, 3);
-    return {
-      alto: () => { const { size, ls } = m(); return ls.length * size * PT * 1.12 + 2; },
-      pinta: (y) => {
-        const { size, ls } = m();
-        pincel(size, color);
-        ls.forEach((t, i) => doc.text(t, centrado ? W / 2 : M, y + size * PT * (0.9 + i * 1.12), { align: centrado ? "center" : "left" }));
-      },
-    };
-  };
+  // Sobre un fondo de color, el texto va en azul noche; el dibujo, en blanco (en azul noche sobre el amarillo, donde el blanco no se vería).
+  const oscuro = (f: RGB) => f === NOCHE;
+  const tintaDibujo = (f: RGB): RGB => (oscuro(f) || f !== COLOR_DISC.I ? BLANCO : NOCHE);
+  const detalleDibujo = (f: RGB): RGB => (oscuro(f) ? ROJO : f === COLOR_DISC.I ? BLANCO : NOCHE);
+  const fondos: RGB[] = [NOCHE];
+  const nueva = (f: RGB) => { doc.addPage(); fondo(f); fondos.push(f); };
+  const ESCENA: Record<DiscType, NombreDibujo> = { D: "escenaD", I: "escenaI", S: "escenaS", C: "escenaC" };
 
   /**
-   * Página cerrada: elige la escala más grande con la que caben todas las piezas y reparte el aire sobrante entre
-   * ellas, para que no queden páginas medio vacías ni piezas partidas.
+   * Lámina: una página cerrada con poco texto. Rótulo y titular arriba, un dibujo pequeño que acompaña, una frase
+   * grande y dos o tres ideas cortas. Fondo a todo color o azul noche; nada se parte entre páginas.
    */
-  const pagina = (piezas: Pieza[]) => {
-    doc.addPage();
-    fondo();
-    const util = ABAJO - ARRIBA;
-    const minimo = (p: Pieza, e: number) => (p.pegada ? 4.5 : 9) * e;
-    let e = 1.8;
-    const total = (esc: number) => piezas.reduce((s, p, i) => s + p.alto(esc) + (i ? minimo(p, esc) : 0), 0);
-    while (e > 0.62 && total(e) > util) e -= 0.02;
-    const sobra = Math.max(0, util - total(e));
-    const sueltas = piezas.filter((p, i) => i && !p.pegada).length;
-    const extra = sueltas ? Math.min(sobra / sueltas, 14) : 0;
-    let y = ARRIBA + (sobra - extra * sueltas) / 2;
-    piezas.forEach((p, i) => {
-      if (i) y += minimo(p, e) + (p.pegada ? 0 : extra);
-      p.pinta(y, e);
-      y += p.alto(e);
+  const lamina = (o: { fondo: RGB; acento: RGB; rotulo: string; titulo: string; dibujo: NombreDibujo; frase: string; ideas: string[]; cierre?: string }) => {
+    nueva(o.fondo);
+    const os = oscuro(o.fondo);
+    const tinta: RGB = os ? INK : NOCHE;
+    const suave: RGB = os ? MUTED : NOCHE;
+    const acento: RGB = os ? o.acento : NOCHE;
+    // Arriba: rótulo, titular y, a la derecha, el dibujo (menos de un cuarto de página).
+    const anchoDibujo = 46;
+    const altoDibujo = dibujo(o.dibujo, W - M - anchoDibujo, ARRIBA - 4, anchoDibujo, tintaDibujo(o.fondo), detalleDibujo(o.fondo));
+    puntos(acento, M, ARRIBA - 0.4, 11);
+    etiqueta(o.rotulo, M + 15, ARRIBA + 0.8, suave, 8);
+    const t = encajar("Titular", o.titulo, textW - anchoDibujo - 8, 34, 20, 3);
+    titular(t.size, tinta);
+    t.ls.forEach((l, i) => doc.text(l, M, ARRIBA + 10 + t.size * PT * (0.85 + i * 1.08)));
+    const finCabecera = Math.max(ARRIBA + 10 + t.ls.length * t.size * PT * 1.08, ARRIBA - 4 + altoDibujo) + 8;
+
+    // Abajo: las ideas cortas, cada una en su post-it de color.
+    const n = o.ideas.length;
+    const hueco = 6;
+    const pw = (textW - hueco * (n - 1)) / n;
+    const sizeIdea = n >= 4 ? 9.8 : 13;
+    const margenIdea = n >= 4 ? 4 : 5.5;
+    cuerpo(sizeIdea);
+    const ideas = o.ideas.map((x) => lineas(x, pw - margenIdea * 2));
+    const lhIdea = sizeIdea * PT * 1.36;
+    const ph = Math.max(Math.max(...ideas.map((l) => l.length)) * lhIdea + 15, pw * 0.62);
+    const altoCierre = o.cierre ? 28 : 0;
+    const yIdeas = ABAJO - 5 - altoCierre - ph;
+    const papeles = [COLOR_DISC.I, PAPEL, COLOR_DISC.S, COLOR_DISC.C, COLOR_DISC.D].filter((c) => c !== o.fondo && !(o.fondo === ROJO && c === COLOR_DISC.D));
+    const giros = [-1.6, 1.2, -1, 1.8];
+
+    // En medio: la frase grande, todo lo grande que quepa.
+    const zona = yIdeas - 16 - finCabecera;
+    let f = encajar("Titular", o.frase, textW, 58, 17, 9);
+    while (f.size > 17 && f.ls.length * f.size * PT * 1.16 > zona) f = encajar("Titular", o.frase, textW, f.size - 1, 17, 9);
+    const altoFrase = f.ls.length * f.size * PT * 1.16;
+    let y = finCabecera + Math.max(0, (zona - altoFrase) / 2);
+    titular(f.size, tinta);
+    f.ls.forEach((l) => { doc.text(l, M, y + f.size * PT * 0.9); y += f.size * PT * 1.16; });
+
+    puntos(os ? MUTED : NOCHE, M, yIdeas - 8, textW);
+    ideas.forEach((l, i) => {
+      postit(papeles[i % papeles.length], o.fondo, M + pw / 2 + i * (pw + hueco), yIdeas + ph / 2, pw, ph, giros[i % giros.length], (en, angulo) => {
+        cuerpo(sizeIdea, NOCHE);
+        const y0 = -(l.length * lhIdea) / 2 + lhIdea * 0.74;
+        l.forEach((x, j) => doc.text(x, ...en(-pw / 2 + margenIdea, y0 + j * lhIdea), { angle: angulo }));
+      });
     });
+    if (o.cierre) {
+      const c = encajar("Pincel", o.cierre, textW, 27, 16, 2);
+      pincel(c.size, os ? o.acento : o.fondo === COLOR_DISC.I ? NOCHE : BLANCO);
+      c.ls.forEach((l, i) => doc.text(l, M, ABAJO - 4 - altoCierre + 12 + i * c.size * PT * 1.1 + (c.ls.length === 1 ? 4 : 0)));
+    }
   };
 
   // ── 1 · PORTADA ──────────────────────────
@@ -411,16 +315,17 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
     const texto = nombre || "Tu estilo de querer";
     const { size, ls } = encajar("Pincel", texto, textW, 84, 30, 3);
     const alto = ls.length * size * PT * 1.08;
-    let y = 60 + (118 - alto) / 2 + size * PT * 0.85;
+    let y = 60 + (112 - alto) / 2 + size * PT * 0.85;
     pincel(size, BLANCO);
     ls.forEach((l) => { doc.text(l, M, y); y += size * PT * 1.08; });
-    relleno(CP, M, 186, 22, 1.6, false);
+    dibujo("corazon", W - M - 24, 176, 24, BLANCO, ROJO);
+    puntos(MUTED, M, 186, 30);
     titular(21, INK);
     doc.text("Cómo eres y cómo quieres", M, 200);
     doc.text("en pareja", M, 209.5);
     cuerpo(9, MUTED);
     doc.text(fecha, W - M, 209.5, { align: "right" });
-    // Los cuatro estilos, cada uno con su color de siempre.
+    // Los cuatro colores de siempre.
     const ancho = W / 4;
     TIPOS_DISC.forEach((t, i) => {
       relleno(COLOR_DISC[t], ancho * i, 226, ancho + 0.2, H - 226, false);
@@ -431,18 +336,17 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
     });
   }
 
-  // ── 2 · LOS CUATRO ESTILOS ───────────────
-  doc.addPage();
-  fondo();
+  // ── 2 · ¿DE QUÉ COLOR ERES? ──────────────
+  nueva(NOCHE);
   {
-    relleno(ROJO, M, ARRIBA, 9, 1.1, false);
-    etiqueta("Antes de ver tu resultado", M + 12, ARRIBA + 1.6);
-    titular(26);
-    doc.text("Qué es el DISC", M, ARRIBA + 16);
-    cuerpo(10.6, MUTED);
-    lineas("Una forma sencilla de poner nombre a cómo solemos actuar y relacionarnos. Todos tenemos algo de los cuatro estilos y ninguno es mejor que otro.", textW)
-      .forEach((l, i) => doc.text(l, M, ARRIBA + 24 + i * 5.2));
-    const y0 = ARRIBA + 38;
+    etiqueta("Antes de ver tu resultado", M, ARRIBA + 0.8, MUTED, 8);
+    titular(34);
+    doc.text(PREGUNTA_COLOR, M, ARRIBA + 17);
+    TIPOS_DISC.forEach((t, i) => postit(COLOR_DISC[t], NOCHE, W - M - 49 + i * 14.5, ARRIBA + 10, 10, 10, [-3, 2, -2, 3][i]));
+    cuerpo(10.4, MUTED);
+    const intro = lineas(EXPLICACION_COLORES, textW);
+    intro.forEach((l, i) => doc.text(l, M, ARRIBA + 27 + i * 5.1));
+    const y0 = ARRIBA + 27 + intro.length * 5.1 + 3;
     const hueco = 4;
     const cw = (textW - hueco) / 2;
     const ch = (ABAJO - y0 - hueco) / 2;
@@ -452,29 +356,26 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
       const e = EXPLICACION_DISC[t];
       const c = COLOR_DISC[t];
       relleno(c, x, y, cw, ch);
-      titular(84, NOCHE);
-      doc.text(t, x + 7, y + 28);
-      ilustracion(t, x + cw - 20, y + 18, 11, NOCHE, c);
-      titular(19, NOCHE);
-      doc.text(DISC_TEXTOS[t].title, x + 7, y + 39.5);
-      let yy = y + 47;
-      cuerpo(10.8, NOCHE);
-      lineas(e.frase, cw - 14).forEach((l) => { doc.text(l, x + 7, yy); yy += 5.2; });
+      titular(70, NOCHE);
+      doc.text(t, x + 7, y + 25);
+      dibujo(ESCENA[t], x + cw - 33, y + 3, 27, tintaDibujo(c), detalleDibujo(c));
+      titular(18, NOCHE);
+      doc.text(`${DISC_TEXTOS[t].title} · ${NOMBRE_COLOR[t]}`, x + 7, y + 37);
+      let yy = y + 45;
+      cuerpo(10.6, NOCHE);
+      lineas(e.frase, cw - 14).forEach((l) => { doc.text(l, x + 7, yy); yy += 5.1; });
       for (const [rotulo, texto] of [["En pareja", e.enPareja], ["Qué necesita", e.necesita]]) {
-        yy += 3.4;
-        relleno(NOCHE, x + 7, yy - 2.4, cw - 14, 0.25, false);
-        yy += 3.2;
-        etiqueta(rotulo, x + 7, yy, NOCHE, 7);
-        yy += 4.8;
-        cuerpo(9.8, NOCHE);
-        lineas(texto, cw - 14).forEach((l) => { doc.text(l, x + 7, yy); yy += 4.7; });
+        yy += 4.4;
+        etiqueta(rotulo, x + 7, yy, NOCHE, 6.8);
+        yy += 4.6;
+        cuerpo(9.4, NOCHE);
+        lineas(texto, cw - 14).forEach((l) => { doc.text(l, x + 7, yy); yy += 4.5; });
       }
     });
   }
 
   // ── 3 · TU PERFIL, A TODA PÁGINA EN SU COLOR ──
-  doc.addPage();
-  fondo(CP);
+  nueva(CP);
   {
     logo(M, 20, 30, NOCHE);
     etiqueta("Tu perfil", W - M, 27, NOCHE, 8, "right");
@@ -488,11 +389,13 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
     titular(250, NOCHE);
     doc.text(primary, M - 3, 172);
     titular(96, NOCHE);
-    doc.text(`${percents[primary]}%`, W - M, 150, { align: "right" });
-    etiqueta("de tus respuestas", W - M, 160, NOCHE, 8, "right");
-    ilustracion(primary, W - M - 16, 186, 15, NOCHE, CP);
+    doc.text(`${percents[primary]}%`, W - M, 136, { align: "right" });
+    etiqueta("de tus respuestas", W - M, 145, NOCHE, 8, "right");
+    dibujo(ESCENA[primary], W - M - 46, 150, 44, tintaDibujo(CP), detalleDibujo(CP));
     titular(46, NOCHE);
     doc.text(pri.title, M, 206);
+    pincel(17, primary === "I" ? NOCHE : BLANCO);
+    doc.text(`Tu color es el ${NOMBRE_COLOR[primary]}`, W - M, 205, { align: "right" });
     relleno(NOCHE, M, 213, textW, 0.5, false);
     titular(17, NOCHE);
     lineas(pri.description, textW).forEach((l, i) => doc.text(l, M, 225 + i * 7.6));
@@ -503,155 +406,176 @@ export function construirPdfDisc(JsPDF: ConstructorPdf, { nombre: userName, prim
     doc.text(secondary, M + 10, 259.3, { align: "center" });
     etiqueta("Con un toque", M + 20, 255.5, MUTED);
     titular(14, INK);
-    doc.text(`${sec.title} · ${percents[secondary]}%`, M + 20, 262.5);
+    doc.text(`${sec.title} (${NOMBRE_COLOR[secondary]}) · ${percents[secondary]}%`, M + 20, 262.5);
   }
 
   // ── 4 · RUEDA DISC ───────────────────────
+  nueva(NOCHE);
   {
-    const rueda: Pieza = {
-      alto: () => 118,
-      pinta: (y) => {
-        const cx = M + 52;
-        const cy = y + 58;
-        const total = TIPOS_DISC.reduce((s, t) => s + percents[t], 0);
-        if (total <= 0) sector(BORDE, cx, cy, 52, 30, 0, 360);
-        let desde = 0;
-        TIPOS_DISC.forEach((t) => {
-          if (total <= 0 || percents[t] <= 0) return;
-          const hasta = desde + (percents[t] / total) * 360;
-          sector(COLOR_DISC[t], cx, cy, t === primary ? 54 : 50, 30, desde, hasta);
-          desde = hasta;
-        });
-        // Separadores finos entre sectores.
-        titular(40, INK);
-        doc.text(primary, cx, cy + 2, { align: "center" });
-        cuerpo(11, MUTED);
-        doc.text(`${percents[primary]}%`, cx, cy + 10.5, { align: "center" });
-        // Leyenda con termómetros: los mismos cuatro números.
-        const x = M + 116;
-        const ancho = W - M - x;
-        TIPOS_DISC.forEach((t, i) => {
-          const yy = y + 10 + i * 27;
-          relleno(COLOR_DISC[t], x, yy, 9, 9);
-          titular(13, NOCHE);
-          doc.text(t, x + 4.5, yy + 6.6, { align: "center" });
-          cuerpo(10.5, t === primary || t === secondary ? INK : MUTED);
-          doc.text(DISC_TEXTOS[t].title, x + 13, yy + 6.2);
-          titular(20, COLOR_DISC[t]);
-          doc.text(`${percents[t]}%`, x + ancho, yy + 7, { align: "right" });
-          relleno(BORDE, x, yy + 13, ancho, 3.2, false);
-          if (percents[t] > 0) relleno(COLOR_DISC[t], x, yy + 13, (ancho * percents[t]) / 100, 3.2, false);
-        });
-      },
-    };
-    pagina([
-      cabecera("Tu resultado en números", "Tu rueda DISC"),
-      rueda,
-      bloque(CS, `Tu estilo secundario · ${percents[secondary]}%`, sec.title, sec.description, secondary),
-      lista(frases(`Además de tu estilo ${pri.title.toLowerCase()}, aparece un lado ${sec.title.toLowerCase()} en tus respuestas. ${sec.enPareja} Quizá lo reconozcas más cuando ya tienes confianza con alguien. No necesitas encajar en una sola descripción: quédate con lo que te resulte familiar y comenta lo que no te representa.`), CS),
-    ]);
+    puntos(CP, M, ARRIBA - 0.4, 11);
+    etiqueta("Tu resultado en números", M + 15, ARRIBA + 0.8, MUTED, 8);
+    titular(34);
+    doc.text("Tu rueda DISC", M, ARRIBA + 20);
+    dibujo("flecha", W - M - 34, ARRIBA + 6, 30, BLANCO, ROJO);
+    const cx = M + 52;
+    const cy = 124;
+    const total = TIPOS_DISC.reduce((n, t) => n + percents[t], 0);
+    if (total <= 0) sector(BORDE, cx, cy, 52, 30, 0, 360);
+    let desde = 0;
+    TIPOS_DISC.forEach((t) => {
+      if (total <= 0 || percents[t] <= 0) return;
+      const hasta = desde + (percents[t] / total) * 360;
+      sector(COLOR_DISC[t], cx, cy, t === primary ? 54 : 50, 30, desde, hasta);
+      desde = hasta;
+    });
+    titular(40, INK);
+    doc.text(primary, cx, cy + 2, { align: "center" });
+    cuerpo(11, MUTED);
+    doc.text(`${percents[primary]}%`, cx, cy + 10.5, { align: "center" });
+    // Leyenda con termómetros: los mismos cuatro números.
+    const x = M + 116;
+    const ancho = W - M - x;
+    TIPOS_DISC.forEach((t, i) => {
+      const yy = cy - 50 + i * 27;
+      relleno(COLOR_DISC[t], x, yy, 9, 9);
+      titular(13, NOCHE);
+      doc.text(t, x + 4.5, yy + 6.6, { align: "center" });
+      cuerpo(10.5, t === primary || t === secondary ? INK : MUTED);
+      doc.text(DISC_TEXTOS[t].title, x + 13, yy + 6.2);
+      titular(20, COLOR_DISC[t]);
+      doc.text(`${percents[t]}%`, x + ancho, yy + 7, { align: "right" });
+      relleno(BORDE, x, yy + 13, ancho, 3.2, false);
+      if (percents[t] > 0) relleno(COLOR_DISC[t], x, yy + 13, (ancho * percents[t]) / 100, 3.2, false);
+    });
+    // Tu segundo color, en un bloque a todo color.
+    const y0 = 196;
+    relleno(CS, 0, y0, W, H - y0, false);
+    fondos[fondos.length - 1] = NOCHE;
+    titular(96, NOCHE);
+    doc.text(secondary, M - 1, y0 + 36);
+    etiqueta(`Tu segundo color · ${percents[secondary]}%`, M + 34, y0 + 14, NOCHE, 8);
+    titular(26, NOCHE);
+    doc.text(`${sec.title}, el ${NOMBRE_COLOR[secondary]}`, M + 34, y0 + 26);
+    cuerpo(12.5, NOCHE);
+    let yy = y0 + 37;
+    lineas(sec.description, textW - 34).forEach((l) => { doc.text(l, M + 34, yy); yy += 6.2; });
+    cuerpo(10.6, NOCHE);
+    yy += 3;
+    lineas("Quizá lo notes más cuando ya tienes confianza con alguien. No necesitas encajar en una sola descripción: quédate con lo que te resulte familiar.", textW - 34)
+      .forEach((l) => { doc.text(l, M + 34, yy); yy += 5.2; });
   }
+  const pieClaroEn4 = doc.getNumberOfPages();
 
   // ── 5 · CÓMO LEERLO ──────────────────────
-  pagina([
-    cabecera("Tu estilo principal", pri.title),
-    frase(pri.description),
-    subtitulo("Cómo leer este resultado"),
-    tarjetas(frases(`${conNombre("este resultado recoge cómo has respondido hoy.")} No cuenta todo lo que eres ni determina con quién vas a encajar. Puede ayudarte a poner palabras a esas cosas que a veces notas cuando conoces a alguien: qué te da confianza, qué te cuesta decir y qué necesitas para estar a gusto.`), CP, false, 3, true),
-    lista(frases("El porcentaje más alto señala el estilo que más aparece en tus respuestas, no cuánto vales como pareja. Todos tenemos algo de los cuatro estilos, y podemos actuar de forma distinta según la persona, el momento y la confianza que tengamos.")),
-  ]);
+  lamina({
+    fondo: CS, acento: CS, rotulo: "Antes de seguir", titulo: "Cómo leer este resultado", dibujo: "lupa",
+    frase: conNombre("este resultado recoge cómo has respondido hoy."),
+    ideas: [
+      "No cuenta todo lo que eres ni decide con quién vas a encajar.",
+      "El porcentaje más alto es el color que más aparece en tus respuestas, no cuánto vales como pareja.",
+      "Todos tenemos algo de los cuatro, y cambiamos según la persona, el momento y la confianza.",
+    ],
+  });
 
-  // ── 6 · FORTALEZAS Y CRECIMIENTO ─────────
-  const fortalezas: Record<DiscType, string> = FORTALEZAS;
-  const mejoras: Record<DiscType, string> = MEJORAS;
-  {
-    const [f1, ...fResto] = frases(fortalezas[primary]);
-    pagina([cabecera("Lo que ya haces bien", "Tus fortalezas"), tarjetas(pri.fortalezas, CP, true), frase(f1), lista(fResto)]);
-    const [m1, ...mResto] = frases(mejoras[primary]);
-    pagina([
-      cabecera("Para seguir creciendo", "Áreas de crecimiento"),
-      tarjetas(pri.mejoras, CP, false),
-      frase(m1),
-      lista(mResto),
-      bloque(CP, "Recuerda", null, "No se trata de cambiar tu personalidad para gustar. Se trata de reconocer qué haces cuando estás nervioso, ilusionado o preocupado, y tener alguna alternativa que te ayude a relacionarte mejor."),
-    ]);
-  }
+  // ── 6 · FORTALEZAS ───────────────────────
+  lamina({
+    fondo: NOCHE, acento: CP, rotulo: "Lo que ya haces bien", titulo: "Tus fortalezas", dibujo: "estrella",
+    frase: frases(FORTALEZAS[primary])[0], ideas: pri.fortalezas,
+  });
 
-  // ── 7 · EN PAREJA Y TU FORMA DE QUERER ───
+  // ── 7 · ÁREAS DE CRECIMIENTO ─────────────
+  lamina({
+    fondo: CP, acento: CP, rotulo: "Para seguir creciendo", titulo: "Áreas de crecimiento", dibujo: "planta",
+    frase: frases(MEJORAS[primary])[0], ideas: pri.mejoras,
+    cierre: "No se trata de cambiar para gustar.",
+  });
+
+  // ── 8 · EN PAREJA ────────────────────────
   {
     const [p1, ...pResto] = frases(pri.enPareja);
-    const asi = `Así quieres tú: ${primary === "D" ? "con intensidad, protegiendo y decidiendo rápido" : primary === "I" ? "con calidez, sorpresas y muchas ganas" : primary === "S" ? "con constancia, paciencia y una lealtad que no falla" : "a fondo, pensando cada detalle"}.`;
-    const compensa = `Te va bien alguien que lo valore y, a la vez, te ayude a compensar tu perfil secundario ${sec.title} (${percents[secondary]}%), que te da ${secondary === "D" ? "un punto más de decisión" : secondary === "I" ? "chispa y ganas de estar con gente" : secondary === "S" ? "calma emocional" : "orden y cabeza"}.`;
-    pagina([
-      cabecera("En pareja", conNombre("así eres en pareja")),
-      frase(p1),
-      lista(pResto),
-      bloque(CP, "Así quieres tú", null, `${asi.replace("Así quieres tú: ", "").replace(/^./, (c) => c.toUpperCase())} ${compensa}`),
-      subtitulo("Tu forma de querer"),
-      frase(pri.querer),
-      lista(frases("Piensa en cómo sueles demostrar interés cuando alguien te gusta. Puede que para ti esté clarísimo y que la otra persona no lo interprete igual. Contarle cómo expresas el cariño y preguntarle qué le hace sentirse tenida en cuenta evita muchos malentendidos. No tenéis que hacerlo todo igual para entenderos.")),
-    ]);
+    const asi = primary === "D" ? "con intensidad, protegiendo y decidiendo rápido" : primary === "I" ? "con calidez, sorpresas y muchas ganas" : primary === "S" ? "con constancia, paciencia y una lealtad que no falla" : "a fondo, pensando cada detalle";
+    const toque = secondary === "D" ? "un punto más de decisión" : secondary === "I" ? "chispa y ganas de estar con gente" : secondary === "S" ? "calma emocional" : "orden y cabeza";
+    lamina({
+      fondo: NOCHE, acento: CP, rotulo: "En pareja", titulo: conNombre("así eres en pareja"), dibujo: "hablando",
+      frase: p1,
+      ideas: [...pResto, `Así quieres tú: ${asi}.`, `Tu toque ${sec.title.toLowerCase()} (${percents[secondary]}%) te da ${toque}.`].slice(0, 3),
+    });
   }
 
-  // ── 8 · LO QUE NECESITAS Y LOS CONFLICTOS ─
+  // ── 9 · TU FORMA DE QUERER ───────────────
+  lamina({
+    fondo: CS, acento: CS, rotulo: "Cómo demuestras interés", titulo: "Tu forma de querer", dibujo: "tazas",
+    frase: pri.querer,
+    ideas: [
+      "Para ti puede estar clarísimo y la otra persona no leerlo igual.",
+      "Cuéntale cómo expresas el cariño y pregúntale qué le hace sentirse tenida en cuenta.",
+      "No tenéis que hacerlo todo igual para entenderos.",
+    ],
+  });
+
+  // ── 10 · LO QUE NECESITAS ────────────────
+  lamina({
+    fondo: NOCHE, acento: CP, rotulo: "Para estar a gusto", titulo: "Lo que necesitas", dibujo: "casa",
+    frase: "Cuando algo te falte, dilo con un ejemplo concreto: así no tendrá que adivinarlo.",
+    ideas: pri.necesidades,
+  });
+
+  // ── 11 · GESTIÓN DE CONFLICTOS ───────────
   {
     const [c1, ...cResto] = frases(pri.conflicto);
-    pagina([
-      cabecera("Para estar a gusto", "Lo que necesitas"),
-      tarjetas(pri.necesidades, CP, true, 2),
-      lista(frases("Fíjate en cuáles tienen más peso para ti: quizá disfrutes de muchos planes juntos, pero también necesites tiempo a solas; o quizá te importe más la constancia que hablar durante horas. Cuando algo te falta, puede que te frustres o te alejes sin explicarlo. Intenta poner un ejemplo concreto de lo que necesitas: tener tiempo para pensar después de una discusión, acordar cuándo os vais a ver o recibir una llamada en un día complicado. Así la otra persona puede entenderte sin tener que adivinar.")),
-    ]);
-    pagina([
-      cabecera("Cuando no estáis de acuerdo", "Gestión de conflictos"),
-      frase(c1),
-      ...(cResto.length ? [lista(cResto)] : []),
-      bloque(CS, "Influencia del estilo secundario", sec.title, sec.conflicto, secondary),
-      tarjetas(frases("Una discusión no tiene que resolverse en el momento. Si os estáis haciendo daño al hablar, podéis parar y acordar cuándo retomarlo. Al volver, céntrate en lo que pasó y en cómo te afectó, en lugar de repasar todos los errores anteriores. Escuchar no significa darle la razón en todo: significa intentar entender qué le preocupa."), CP, false, 2, true),
-    ]);
+    lamina({
+      fondo: CP, acento: CP, rotulo: "Cuando no estáis de acuerdo", titulo: "Gestión de conflictos", dibujo: "bocadillos",
+      frase: c1,
+      ideas: [
+        ...cResto,
+        `Tu lado ${sec.title.toLowerCase()}: ${sec.conflicto.charAt(0).toLowerCase()}${sec.conflicto.slice(1)}`,
+        "Si os hacéis daño al hablar, parad y acordad cuándo retomarlo.",
+        "Escuchar no es dar la razón en todo: es entender qué le preocupa.",
+      ].slice(0, 3),
+    });
   }
 
-  // ── 9 · COMPATIBILIDAD, COMUNICACIÓN Y PLANES ─
-  pagina([
-    cabecera("Con quién encajas", "Compatibilidad ideal"),
-    frase(pri.compatibility),
-    lista(frases("Estos estilos son una orientación, no una lista de personas que debas buscar o descartar. La compatibilidad también depende de vuestros valores, de cómo queréis vivir y de si buscáis el mismo tipo de relación. Observa si puedes hablar con naturalidad, si se respetan tus límites y si lo que te cuenta esa persona se corresponde con lo que hace.")),
-    bloque(CP, "Comunicación en pareja", null, pri.comunicacion),
-    subtitulo("Planes que os acercan"),
-    tarjetas(pri.actividades.replace(/\.$/, "").split(/,\s*/).map(mayuscula), CP, false),
-  ]);
+  // ── 12 · COMPATIBILIDAD, COMUNICACIÓN Y PLANES ─
+  lamina({
+    fondo: NOCHE, acento: CP, rotulo: "Con quién encajas", titulo: "Compatibilidad ideal", dibujo: "cabezas",
+    frase: pri.compatibility,
+    ideas: [
+      `Comunicación en pareja: ${pri.comunicacion.charAt(0).toLowerCase()}${pri.comunicacion.slice(1)}`,
+      `Planes que os acercan: ${pri.actividades.charAt(0).toLowerCase()}${pri.actividades.slice(1)}`,
+      "Es una orientación, no una lista de personas que buscar o descartar.",
+    ],
+  });
 
-  // ── 10 · CONSEJOS ────────────────────────
-  pagina([
-    cabecera("Para el día a día", "Consejos prácticos"),
-    columnas([
-      { rotulo: "Si estás conociendo a alguien", items: frases("No tienes que decidir enseguida si será tu pareja. Después de cada cita, pregúntate cómo te has sentido: si has podido ser tú, si te han escuchado y si te apetece volver a verle. La ilusión importa, pero también importa estar a gusto sin tener que esforzarte todo el rato por impresionar.") },
-      { rotulo: "Si ya tienes pareja", items: frases("Buscad un rato sin móviles para contaros cómo estáis. Podéis empezar por algo que os haya gustado de esa semana y algo que necesitéis mejorar. Los acuerdos pequeños y concretos, como avisar si vais a llegar tarde o reservar tiempo juntos, son más fáciles de cumplir que prometer que todo va a cambiar.") },
-    ]),
-    ...(nombre ? [brochazo(`${nombre},`, CP, 40)] : []),
-    { ...frase(nombre ? "quédate con lo que te ayude a conocerte mejor." : "Quédate con lo que te ayude a conocerte mejor.", CP, 21), pegada: !!nombre },
-    lista(frases("Este informe es el punto de partida. En tu sesión con nuestra especialista profundizaremos en cada aspecto y diseñaremos un camino personalizado para ti.")),
-  ]);
+  // ── 13 · CONSEJOS ────────────────────────
+  lamina({
+    fondo: CS, acento: CS, rotulo: "Para el día a día", titulo: "Consejos prácticos", dibujo: "bombilla",
+    frase: conNombre("quédate con lo que te ayude a conocerte mejor."),
+    ideas: [
+      "Si estás conociendo a alguien: después de cada cita, pregúntate si has podido ser tú y si te han escuchado.",
+      "Si ya tienes pareja: buscad un rato sin móviles para contaros cómo estáis.",
+      "Los acuerdos pequeños y concretos se cumplen mejor que prometer que todo va a cambiar.",
+    ],
+  });
 
-  // ── 11 · TU SIGUIENTE PASO ───────────────
-  pagina([
-    cabecera("Y ahora", "Tu siguiente paso con Afín", ROJO),
-    frase("¿Y si por el precio de una sesión de psicología pudieras dar un paso mucho más grande en tu vida sentimental?", ROJO, 19),
-    tarjetas([
-      "En Afín no somos una aplicación de citas.",
-      "Somos psicólogos especializados en relaciones de pareja que te acompañamos en un proceso de autoconocimiento y búsqueda de pareja.",
-      "Analizamos tu personalidad, tus valores, tus prioridades y lo que realmente necesitas para encontrar a alguien compatible contigo.",
-    ], ROJO, false, 3, true),
-    frase("Porque encontrar pareja no debería ser cuestión de suerte, sino de conocerte y saber elegir.", ROJO, 15),
-    lista(frases("En una sesión podemos comentar qué partes de este informe te representan y cuáles no, hablar de tus experiencias y aclarar qué buscas ahora. No tienes que traer todas las respuestas: podemos empezar por lo que te preocupa o por lo que te gustaría que fuera diferente en tu próxima relación."), ROJO),
-    brochazo("Tu próxima relación puede empezar aquí.", ROJO, 40),
-  ]);
+  // ── 14 · TU SIGUIENTE PASO ───────────────
+  lamina({
+    fondo: ROJO, acento: ROJO, rotulo: "Y ahora", titulo: "Tu siguiente paso con Afín", dibujo: "escalera",
+    frase: "¿Y si por el precio de una sesión de psicología pudieras dar un paso mucho más grande en tu vida sentimental?",
+    ideas: [
+      "No somos una aplicación de citas: somos psicólogos especializados en relaciones de pareja.",
+      "Te acompañamos en un proceso de autoconocimiento y búsqueda de pareja: tu personalidad, tus valores y lo que de verdad necesitas.",
+      "Encontrar pareja no debería ser cuestión de suerte, sino de conocerte y saber elegir.",
+    ],
+    cierre: "Tu próxima relación puede empezar aquí.",
+  });
 
   // ── PIE (todas menos la portada) ─────────
   const total = doc.getNumberOfPages();
   for (let i = 2; i <= total; i++) {
     doc.setPage(i);
-    const tinta: RGB = i === 3 ? NOCHE : MUTED;
-    logo(M, H - 15.5, 13, i === 3 ? NOCHE : BLANCO);
+    const sobreColor = !oscuro(fondos[i - 1]) || i === pieClaroEn4;
+    const tinta: RGB = sobreColor ? NOCHE : MUTED;
+    logo(M, H - 15.5, 13, sobreColor ? NOCHE : BLANCO);
     cuerpo(7, tinta);
     doc.text("Confidencial · personal e intransferible", W / 2, H - 10.5, { align: "center" });
     doc.text(`${i - 1} / ${total - 1}`, W - M, H - 10.5, { align: "right" });

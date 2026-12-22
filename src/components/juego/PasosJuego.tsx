@@ -1,24 +1,26 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Brain, CircleCheck, Heart, Loader2 } from "lucide-react";
+import Dibujo from "@/components/Dibujo";
+import { CircleCheck, Loader2 } from "lucide-react";
 import { ETIQUETA_GRUPO, fechaHoraMadrid, gruposAPredecir } from "@/lib/encuesta";
 import { PREFIJO_POR_DEFECTO, prediccionDe, validarJugador, type DatosJugador, type ErroresJugador, type Sexo, type VotoLocal } from "@/lib/juego";
 
 const campoBase = "h-12 rounded-xl border border-border bg-background px-4 font-body text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring";
 const campo = `${campoBase} w-full`;
-const boton = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
-const sexoBoton = "flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl p-4 text-center font-display text-2xl shadow-lg transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-44 sm:text-3xl";
+const boton = "inline-flex items-center justify-center gap-2 afin-postit afin-postit-1 min-h-12 rounded-full bg-primary px-7 py-3.5 font-body text-base text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
+const sexoBoton = "flex min-h-24 flex-col items-center justify-center gap-3 rounded-2xl p-4 text-center font-display text-2xl shadow-lg transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-28 sm:text-3xl";
 
 /** Primer paso del juego: con qué equipo juego. */
 export const ElegirSexo = ({ onElegir }: { onElegir: (sexo: Sexo) => void }) => (
   <div className="space-y-4">
+    <Dibujo nombre="cabezas" className="mx-auto h-20 text-foreground sm:h-24" />
     <h2 className="font-display text-3xl leading-tight">¿Con quién juegas?</h2>
     <div className="grid grid-cols-2 gap-3 sm:gap-5">
-      <button type="button" onClick={() => onElegir("chica")} className={`${sexoBoton} bg-brand-sand text-brand-sobre`}>
-        <Heart className="h-9 w-9 sm:h-12 sm:w-12" strokeWidth={1.5} aria-hidden="true" /> Soy chica
+      <button type="button" onClick={() => onElegir("chica")} className={`${sexoBoton} afin-postit afin-postit-3`}>
+        Soy chica
       </button>
-      <button type="button" onClick={() => onElegir("chico")} className={`${sexoBoton} bg-brand-claro text-brand-navy`}>
-        <Brain className="h-9 w-9 sm:h-12 sm:w-12" strokeWidth={1.5} aria-hidden="true" /> Soy chico
+      <button type="button" onClick={() => onElegir("chico")} className={`${sexoBoton} afin-postit afin-postit-gris afin-postit-2`}>
+        Soy chico
       </button>
     </div>
   </div>
@@ -55,7 +57,7 @@ export const FormularioDatos = ({ onEnviar, enviando = false, error, nota }: {
   return (
     <form onSubmit={enviar} className="space-y-5" noValidate>
       <div className="space-y-2">
-        <h2 className="font-display text-3xl leading-tight">Guarda tu respuesta y descubre si has acertado</h2>
+        <h2 className="font-display text-3xl leading-tight">Guarda tus respuestas y descubre cuántas has acertado</h2>
         {nota && <p className="font-body text-sm leading-relaxed text-muted-foreground">{nota}</p>}
       </div>
       <div className="space-y-1.5">
@@ -93,7 +95,7 @@ export const FormularioDatos = ({ onEnviar, enviando = false, error, nota }: {
       </div>
       {error && <p role="alert" className="font-body text-sm text-primary">{error}</p>}
       <button type="submit" disabled={enviando} className={`${boton} w-full sm:w-auto`}>
-        {enviando && <Loader2 className="h-4 w-4 animate-spin" />} Guardar mi respuesta
+        {enviando && <Loader2 className="h-4 w-4 animate-spin" />} Guardar mis respuestas
       </button>
     </form>
   );

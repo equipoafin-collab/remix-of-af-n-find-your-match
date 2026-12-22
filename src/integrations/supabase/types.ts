@@ -484,11 +484,13 @@ export type Database = {
       encuestas: {
         Row: {
           abre_at: string
+          borrador: boolean
           cierra_at: string
           created_at: string
           created_by: string | null
           id: string
           opciones: string[]
+          orden: number
           pregunta: string
           semana: string
           updated_at: string
@@ -496,22 +498,26 @@ export type Database = {
         ComputedFields: never
         Insert: {
           abre_at: string
+          borrador?: boolean
           cierra_at: string
           created_at?: string
           created_by?: string | null
           id?: string
           opciones: string[]
+          orden?: number
           pregunta: string
           semana: string
           updated_at?: string
         }
         Update: {
           abre_at?: string
+          borrador?: boolean
           cierra_at?: string
           created_at?: string
           created_by?: string | null
           id?: string
           opciones?: string[]
+          orden?: number
           pregunta?: string
           semana?: string
           updated_at?: string
@@ -1985,6 +1991,10 @@ export type Database = {
         Args: { _aprobada: boolean; _encuesta_id: string; _texto: string }
         Returns: undefined
       }
+      guardar_reto: {
+        Args: { _preguntas: Json; _semana: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2020,6 +2030,19 @@ export type Database = {
         }
         Returns: string
       }
+      juego_guardar_reto: {
+        Args: {
+          _email: string
+          _genero: string
+          _mayor_edad: boolean
+          _novedades: boolean
+          _privacidad: boolean
+          _privacidad_version: string
+          _telefono: string
+          _votos: Json
+        }
+        Returns: string
+      }
       juego_resultado_por_correo: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -2031,6 +2054,10 @@ export type Database = {
           _prediccion: number
           _respuesta: number
         }
+        Returns: undefined
+      }
+      juego_votar_reto: {
+        Args: { _llave: string; _votos: Json }
         Returns: undefined
       }
       leer_notas: {
@@ -2197,6 +2224,17 @@ export type Database = {
           voto: Json
         }[]
       }
+      reservar_resultados_reto: {
+        Args: { _encuesta_id: string }
+        Returns: {
+          baja_token: string
+          email: string
+          envio_id: string
+          genero: string
+          nombre: string
+          votos: Json
+        }[]
+      }
       responder_ronda: {
         Args: { _elegido: string; _motivo: string; _ronda_id: string }
         Returns: undefined
@@ -2206,6 +2244,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      reto_validar: { Args: { _votos: Json }; Returns: undefined }
       ronda_visible: {
         Args: {
           _ronda: Omit<
@@ -2307,6 +2346,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      votar_reto: { Args: { _votos: Json }; Returns: undefined }
     }
     Enums: {
       alerta_estado: "abierta" | "vista" | "resuelta"
