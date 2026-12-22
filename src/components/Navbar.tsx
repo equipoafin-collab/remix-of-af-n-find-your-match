@@ -49,7 +49,7 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
           </button>
           <button onClick={() => handleAnchor("#juega")} className="flex items-center gap-2 rounded-full bg-brand-sand px-4 py-2.5 font-body text-sm text-brand-navy transition-colors hover:bg-brand-sand/85">
             <Zap className="h-4 w-4" aria-hidden="true" />
-            Léeme la mente
+            Lee la mente
           </button>
           <button onClick={() => handleAnchor("#como-funciona")} className="font-body text-sm text-muted-foreground transition-colors hover:text-foreground">
             Cómo funciona
@@ -73,7 +73,7 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
         <div className="flex items-center gap-2 lg:hidden">
           <button onClick={() => handleAnchor("#juega")} className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-sand px-3 py-2 font-body text-xs text-brand-navy transition-colors hover:bg-brand-sand/85">
             <Zap className="h-4 w-4" aria-hidden="true" />
-            Léeme la mente
+            Lee la mente
           </button>
           <motion.button
             whileTap={reduceMotion ? undefined : { scale: 0.88, rotate: 8 }}

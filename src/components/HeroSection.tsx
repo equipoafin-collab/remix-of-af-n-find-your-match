@@ -204,7 +204,7 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
                 onClick={() => document.querySelector("#juega")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" })}
                 className="h-auto min-h-12 w-full rounded-full bg-brand-sand px-7 py-3 text-base text-brand-navy transition-colors hover:bg-brand-sand/85 sm:w-auto sm:text-lg"
               >
-                Juega a Léeme la mente
+                Juega a Lee la mente
               </Button>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
