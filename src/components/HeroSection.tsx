@@ -210,7 +210,7 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
                   ¿Te atreves a adivinar lo que piensan ellos y ellas?
                 </p>
                 <Button
-                  onClick={() => document.querySelector("#juega")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" })}
+                  onClick={() => navigate("/encuesta")}
                   className="mt-5 h-auto min-h-16 w-full rounded-full bg-brand-sand px-8 py-5 text-xl text-brand-navy transition-colors hover:bg-brand-sand/85 lg:w-80 sm:px-9 sm:text-2xl"
                 >
                   Juega a Lee la mente

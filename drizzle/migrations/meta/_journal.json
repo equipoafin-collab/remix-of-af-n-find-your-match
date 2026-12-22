@@ -50,6 +50,20 @@
       "when": 1797945617116,
       "tag": "0006_acceso_panel_por_correo_verificado",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797949804143,
+      "tag": "0007_lee_la_mente_sin_disc",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797950072514,
+      "tag": "0008_lee_la_mente_permisos_minimos",
+      "breakpoints": true
     }
   ]
 }

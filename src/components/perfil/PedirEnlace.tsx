@@ -13,10 +13,12 @@ interface Props {
   para?: string;
   /** Título de página (h1) o de sección (h2). */
   nivel?: 1 | 2;
+  /** Entrada al juego «Lee la mente»: sin mencionar el test. */
+  juego?: boolean;
 }
 
 /** Entrada sin contraseña: pide el enlace que se envía al correo con el que se hizo el test. */
-const PedirEnlace = ({ conSesion, destino = "/mi-perfil", rotulo = "Mi perfil", para = "ver tu perfil", nivel = 1 }: Props) => {
+const PedirEnlace = ({ conSesion, destino = "/mi-perfil", rotulo = "Mi perfil", para = "ver tu perfil", nivel = 1, juego = false }: Props) => {
   const [email, setEmail] = useState("");
   const pedir = usePedirEnlacePerfil(destino);
   const Titulo = nivel === 1 ? "h1" : "h2";
@@ -32,13 +34,13 @@ const PedirEnlace = ({ conSesion, destino = "/mi-perfil", rotulo = "Mi perfil", 
         <p className="font-body text-xs uppercase tracking-[0.2em] text-gold-texto">{rotulo}</p>
         <Titulo className={`font-display leading-tight ${nivel === 1 ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"}`}>Entra con un enlace en tu correo</Titulo>
         <p className="font-body text-base leading-relaxed text-muted-foreground">
-          Sin contraseñas: escribe el correo con el que hiciste el test y te enviamos un enlace para entrar.
+          Sin contraseñas: escribe el correo con el que {juego ? "jugaste" : "hiciste el test"} y te enviamos un enlace para entrar.
           {conSesion && ` Para ${para} necesitamos confirmar tu correo con ese enlace.`}
         </p>
       </div>
       {pedir.isSuccess ? (
         <p role="status" className="rounded-xl border border-border bg-background px-4 py-3 font-body text-sm leading-relaxed text-foreground">
-          Si has hecho el test con ese correo, en unos minutos te llegará un enlace. Ábrelo en este mismo dispositivo para {para}.
+          {juego ? "Si ya has jugado con ese correo" : "Si has hecho el test con ese correo"}, en unos minutos te llegará un enlace. Ábrelo en este mismo dispositivo para {para}.
         </p>
       ) : (
         <form onSubmit={enviar} className="space-y-4" noValidate>
@@ -64,9 +66,11 @@ const PedirEnlace = ({ conSesion, destino = "/mi-perfil", rotulo = "Mi perfil", 
           </button>
         </form>
       )}
-      <p className="font-body text-sm text-muted-foreground">
-        ¿Aún no has hecho el test? <Link to="/quiz" className="text-gold-texto underline">Descubre tu estilo de querer</Link>.
-      </p>
+      {!juego && (
+        <p className="font-body text-sm text-muted-foreground">
+          ¿Aún no has hecho el test? <Link to="/quiz" className="text-gold-texto underline">Descubre tu estilo de querer</Link>.
+        </p>
+      )}
     </section>
   );
 };

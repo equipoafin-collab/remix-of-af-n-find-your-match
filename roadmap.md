@@ -33,3 +33,4 @@
 - [x] Acceso al panel para equipo.afin@gmail.com, activado al verificar el correo, y enlace «Crear o recuperar contraseña» en /admin/login.
 - [x] Quitar todo el movimiento de la sección de precios (portada y ventana «Precios»).
 - [x] Demo de la encuesta en /encuesta-demo (cuatro pasos, votos simulados, correos en pantalla) y página /demo con accesos.
+- [x] «Lee la mente» separado del test DISC: se juega sin test ni registro (sexo, pregunta, formulario de datos), lista «Jugadores» en el panel con CSV, política de privacidad y demo con el mismo recorrido.

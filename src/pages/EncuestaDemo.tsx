@@ -3,9 +3,10 @@ import { ArrowRight, Lightbulb, Mail, MessagesSquare, RotateCcw } from "lucide-r
 import AfinLogo from "@/components/AfinLogo";
 import { useNoIndexar } from "@/hooks/useNoIndexar";
 import { correoLunes, correoPista, correoResultado, type Correo } from "@/lib/correosEncuesta";
-import { calcularResultado, fechaHoraMadrid, resumenHistorial, votoConAciertos, type Voto } from "@/lib/encuesta";
+import { calcularResultado, resumenHistorial, votoConAciertos, type Voto } from "@/lib/encuesta";
 import { ENCUESTA_DEMO, historialDemo, PISTA_DEMO, votosDemo } from "@/lib/encuestaDemo";
-import { Cerrada, FormularioVoto } from "./Encuesta";
+import { votoLocal, type Sexo } from "@/lib/juego";
+import { Cerrada, RecorridoJuego } from "./Encuesta";
 import { HistorialEncuestas } from "./MiPerfil";
 
 const tarjeta = "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]";
@@ -14,7 +15,7 @@ const rotulo = "font-body text-xs uppercase tracking-[0.2em] text-gold-texto";
 
 const PASOS = ["Lunes", "Miércoles", "Domingo", "Mi perfil"] as const;
 const EXPLICACION = [
-  "El lunes a las 09:00 se abre la pregunta de la semana. Respondes tú y adivinas qué dirá el otro grupo.",
+  "El lunes a las 09:00 se abre la pregunta de la semana. Dices si eres chica o chico, respondes, adivinas qué dirá el otro grupo y dejas tus datos para guardar la respuesta.",
   "El miércoles llega una pista, escrita por el equipo, para afinar la predicción. Aún no se ve ningún porcentaje.",
   "El domingo a las 20:00 se cierra la encuesta y se descubre el resultado.",
   "En «Mi perfil» queda tu historial, tu racha y tu Radar. Aquí, con dos semanas anteriores de ejemplo.",
@@ -43,7 +44,8 @@ const CorreoDelDia = ({ correo }: { correo: Correo }) => {
 const EncuestaDemo = () => {
   useNoIndexar("Demo · Encuesta semanal");
   const [paso, setPaso] = useState(0);
-  const [genero, setGenero] = useState<"chica" | "chico">("chica");
+  const [genero, setGenero] = useState<Sexo>("chica");
+  const [vuelta, setVuelta] = useState(0);
   const [voto, setVoto] = useState<Voto | null>(null);
 
   const resultado = useMemo(() => calcularResultado(voto ? [...votosDemo(), { genero, ...voto }] : votosDemo()), [genero, voto]);
@@ -51,10 +53,6 @@ const EncuestaDemo = () => {
   const datosCorreo = { nombre: null, pregunta: ENCUESTA_DEMO.pregunta, opciones: ENCUESTA_DEMO.opciones, bajaToken: "00000000-0000-4000-8000-000000000000", origen: window.location.origin };
   const correos = [correoLunes(datosCorreo), correoPista({ ...datosCorreo, pista: PISTA_DEMO }), correoResultado({ ...datosCorreo, resultado })];
 
-  const elegirGenero = (valor: "chica" | "chico") => {
-    setGenero(valor);
-    setVoto(null);
-  };
   const ir = (n: number) => {
     setPaso(n);
     window.scrollTo({ top: 0 });
@@ -68,7 +66,7 @@ const EncuestaDemo = () => {
       </header>
       <div className="mx-auto max-w-2xl space-y-6 px-5 pb-16 pt-2">
         <div className="space-y-2">
-          <p className={rotulo}>Encuesta semanal · demo</p>
+          <p className={rotulo}>Lee la mente · demo</p>
           <h1 className="font-display text-4xl leading-tight sm:text-5xl">Ellas contra ellos</h1>
           <p className="font-body text-base leading-relaxed text-muted-foreground">
             Esto es una demostración: los votos de los dos grupos son simulados y no se guarda nada.
@@ -87,26 +85,15 @@ const EncuestaDemo = () => {
         </div>
 
         {paso === 0 && (
-          <>
-            <fieldset className="space-y-3">
-              <legend className="font-body text-sm text-foreground">Quiero jugar como</legend>
-              <div className="flex flex-wrap gap-2">
-                {([["chica", "Chica"], ["chico", "Chico"]] as const).map(([valor, etiqueta]) => (
-                  <label key={valor} className={`cursor-pointer rounded-full border px-6 py-3 font-body text-sm transition-colors focus-within:ring-2 focus-within:ring-ring ${genero === valor ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground"}`}>
-                    <input type="radio" name="genero-demo" className="sr-only" checked={genero === valor} onChange={() => elegirGenero(valor)} />
-                    {etiqueta}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <section className={`${tarjeta} space-y-6`}>
-              <div className="space-y-2">
-                <p className={rotulo}>Pregunta de la semana · cierra el {fechaHoraMadrid(ENCUESTA_DEMO.cierra_at)}</p>
-                <h2 className="font-display text-3xl leading-tight">{ENCUESTA_DEMO.pregunta}</h2>
-              </div>
-              <FormularioVoto key={genero} encuesta={{ opciones: ENCUESTA_DEMO.opciones, mi_voto: voto }} genero={genero} onGuardar={setVoto} />
-            </section>
-          </>
+          <RecorridoJuego
+            key={`juego-${vuelta}`}
+            encuesta={ENCUESTA_DEMO}
+            generoConocido={null}
+            guardado={voto ? votoLocal(genero, voto) : null}
+            nota="Esto es una demo: lo que escribas aquí no se guarda ni se envía a ningún sitio."
+            onVotar={() => undefined}
+            onRegistrar={(v) => { setGenero(v.genero); setVoto(v); }}
+          />
         )}
 
         {paso === 1 && (
@@ -142,11 +129,11 @@ const EncuestaDemo = () => {
               Siguiente <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : (
-            <button type="button" onClick={() => { setVoto(null); ir(0); }} className={`${boton} w-full sm:w-auto`}>
+            <button type="button" onClick={() => { setVoto(null); setVuelta((n) => n + 1); ir(0); }} className={`${boton} w-full sm:w-auto`}>
               <RotateCcw className="h-4 w-4" aria-hidden="true" /> Volver a empezar
             </button>
           )}
-          {!voto && <p className="font-body text-sm text-muted-foreground">Guarda tu voto para seguir.</p>}
+          {!voto && <p className="font-body text-sm text-muted-foreground">Guarda tu respuesta para seguir.</p>}
         </div>
       </div>
     </main>

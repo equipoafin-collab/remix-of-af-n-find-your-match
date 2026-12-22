@@ -47,7 +47,7 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
           <button onClick={() => { setIsOpen(false); navigate("/quienes-somos"); }} className="font-body text-sm font-semibold text-foreground transition-colors hover:text-primary">
             Quiénes somos
           </button>
-          <button onClick={() => handleAnchor("#juega")} className="flex items-center gap-2 rounded-full bg-brand-sand px-4 py-2.5 font-body text-sm text-brand-navy transition-colors hover:bg-brand-sand/85">
+          <button onClick={() => { setIsOpen(false); navigate("/encuesta"); }} className="flex items-center gap-2 rounded-full bg-brand-sand px-4 py-2.5 font-body text-sm text-brand-navy transition-colors hover:bg-brand-sand/85">
             <Zap className="h-4 w-4" aria-hidden="true" />
             Lee la mente
           </button>
@@ -71,7 +71,7 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <button onClick={() => handleAnchor("#juega")} className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-sand px-3 py-2 font-body text-xs text-brand-navy transition-colors hover:bg-brand-sand/85">
+          <button onClick={() => { setIsOpen(false); navigate("/encuesta"); }} className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-sand px-3 py-2 font-body text-xs text-brand-navy transition-colors hover:bg-brand-sand/85">
             <Zap className="h-4 w-4" aria-hidden="true" />
             Lee la mente
           </button>

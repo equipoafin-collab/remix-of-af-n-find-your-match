@@ -15,14 +15,14 @@ const PlaySection = () => (
       <p className="mt-4 font-display text-xl text-brand-sky sm:text-2xl">Juega a saber lo que piensan</p>
       <div className="relative mx-auto mt-9 grid max-w-3xl grid-cols-2 gap-3 sm:gap-6">
         <Link
-          to="/quiz"
+          to="/encuesta"
           className="flex min-h-48 flex-col items-center justify-center gap-4 rounded-2xl bg-brand-sky p-4 text-center font-display text-xl leading-snug text-brand-navy shadow-lg transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-64 sm:p-7 sm:text-3xl"
         >
           <Brain className="h-10 w-10 sm:h-16 sm:w-16" strokeWidth={1.5} aria-hidden="true" />
           ¿Sabes cómo piensan ellos?
         </Link>
         <Link
-          to="/quiz"
+          to="/encuesta"
           className="flex min-h-48 flex-col items-center justify-center gap-4 rounded-2xl bg-brand-sand p-4 text-center font-display text-xl leading-snug text-brand-navy shadow-lg transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-64 sm:p-7 sm:text-3xl"
         >
           <Heart className="h-10 w-10 sm:h-16 sm:w-16" strokeWidth={1.5} aria-hidden="true" />
@@ -36,10 +36,10 @@ const PlaySection = () => (
         Cada semana, una pregunta. Ellas responden, ellos adivinan. Y al revés.
       </p>
       <Button asChild className="mt-7 h-auto min-h-14 w-full rounded-full bg-brand-sand px-8 py-4 text-lg text-brand-navy transition-colors hover:bg-brand-sand/85 sm:w-auto sm:min-w-64 sm:text-xl">
-        <Link to="/quiz">Ponte a prueba</Link>
+        <Link to="/encuesta">Ponte a prueba</Link>
       </Button>
       <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-        La primera pregunta sale el 22 de febrero. Haz el test para poder jugar.
+        La primera pregunta sale el 22 de febrero.
       </p>
     </div>
   </section>

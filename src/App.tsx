@@ -27,6 +27,7 @@ const Pagos = lazy(() => import("./pages/admin/Pagos"));
 const TestDisc = lazy(() => import("./pages/admin/TestDisc"));
 const Encuestas = lazy(() => import("./pages/admin/Encuestas"));
 const QuizAdmin = lazy(() => import("./pages/admin/Quiz"));
+const Jugadores = lazy(() => import("./pages/admin/Jugadores"));
 const Tareas = lazy(() => import("./pages/admin/Tareas"));
 const Alertas = lazy(() => import("./pages/admin/Alertas"));
 const Configuracion = lazy(() => import("./pages/admin/Configuracion"));
@@ -104,6 +105,7 @@ const RouteViews = () => {
               <Route path="pagos" element={<Pagos />} />
               <Route path="disc" element={<TestDisc />} />
               <Route path="encuestas" element={<Encuestas />} />
+              <Route path="jugadores" element={<Jugadores />} />
               <Route path="quiz" element={<QuizAdmin />} />
               <Route path="configuracion" element={<Configuracion />} />
             </Route>

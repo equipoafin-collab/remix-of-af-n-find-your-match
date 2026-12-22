@@ -558,6 +558,84 @@ export type Database = {
           },
         ]
       }
+      juego_dispositivos: {
+        Row: {
+          created_at: string
+          jugador_id: string
+          llave_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          jugador_id: string
+          llave_hash: string
+        }
+        Update: {
+          created_at?: string
+          jugador_id?: string
+          llave_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "juego_dispositivos_jugador_id_fkey"
+            columns: ["jugador_id"]
+            isOneToOne: false
+            referencedRelation: "juego_jugadores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      juego_jugadores: {
+        Row: {
+          created_at: string
+          email: string
+          genero: string
+          id: string
+          mayor_edad_at: string
+          novedades: boolean
+          novedades_at: string | null
+          perfil_disc_id: string
+          privacidad_at: string
+          privacidad_version: string
+          telefono: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          genero: string
+          id?: string
+          mayor_edad_at?: string
+          novedades?: boolean
+          novedades_at?: string | null
+          perfil_disc_id: string
+          privacidad_at?: string
+          privacidad_version: string
+          telefono: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          genero?: string
+          id?: string
+          mayor_edad_at?: string
+          novedades?: boolean
+          novedades_at?: string | null
+          perfil_disc_id?: string
+          privacidad_at?: string
+          privacidad_version?: string
+          telefono?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "juego_jugadores_perfil_disc_id_fkey"
+            columns: ["perfil_disc_id"]
+            isOneToOne: true
+            referencedRelation: "perfiles_disc"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_sugerencias: {
         Row: {
           calculado_at: string
@@ -1906,6 +1984,43 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      juego_anotar_voto: {
+        Args: {
+          _encuesta_id: string
+          _j: Omit<
+            Database["public"]["Tables"]["juego_jugadores"]["Row"],
+            Database["public"]["Tables"]["juego_jugadores"]["ComputedFields"]
+          >
+          _prediccion: number
+          _respuesta: number
+        }
+        Returns: undefined
+      }
+      juego_dispositivo: { Args: { _llave: string }; Returns: string }
+      juego_guardar: {
+        Args: {
+          _email: string
+          _encuesta_id: string
+          _genero: string
+          _mayor_edad: boolean
+          _novedades: boolean
+          _prediccion: number
+          _privacidad: boolean
+          _privacidad_version: string
+          _respuesta: number
+          _telefono: string
+        }
+        Returns: string
+      }
+      juego_votar: {
+        Args: {
+          _encuesta_id: string
+          _llave: string
+          _prediccion: number
+          _respuesta: number
+        }
+        Returns: undefined
       }
       leer_notas: {
         Args: { _perfil_id: string }
