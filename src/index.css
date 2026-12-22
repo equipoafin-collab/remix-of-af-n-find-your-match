@@ -368,6 +368,9 @@
   .afin-postit-c { --papel: hsl(var(--disc-c)); }
   .afin-mano { font-family: var(--font-mano); font-weight: 400; }
   .afin-postit-blanco { --papel: #F8FAFC; }
+  /* La frase que desaparece y vuelve, una sola vez (la taza de «Quiénes somos»). */
+  .afin-fantasma { animation: afin-fantasma 2.8s ease-in-out 0.8s 1 both; }
+  @keyframes afin-fantasma { 0%, 100% { opacity: 1; } 40%, 60% { opacity: 0; } }
 
   /* Sección de la web pública: casi una pantalla, de un solo color, con mucho aire. */
   .afin-seccion {
@@ -485,6 +488,7 @@
     .afin-giro[aria-pressed="true"] .afin-giro-detras { visibility: visible; }
     .afin-giro[aria-pressed="true"] .afin-giro-delante { visibility: hidden; }
     .afin-postit, .afin-respuesta, .afin-tapa { transition: none; }
+    .afin-fantasma { animation: none; }
     .afin-trazo { clip-path: none; transition: none; }
     .afin-tapa[aria-expanded="true"] { transform: none; }
   }

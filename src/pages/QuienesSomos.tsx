@@ -1,14 +1,8 @@
 import { Link } from "react-router-dom";
-import Dibujo from "@/components/Dibujo";
+import TazaCafe from "@/components/TazaCafe";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Etiqueta, Frase, Rotulador, Seccion, Titular, VerMas } from "@/components/Seccion";
-
-const CANSANCIOS = [
-  { texto: "Personas que no buscaban lo mismo.", papel: "afin-postit-palido [rotate:-2.5deg]" },
-  { texto: "Conversaciones que parecían más un interrogatorio que una cita.", papel: "afin-postit-naranja [rotate:1.5deg]" },
-  { texto: "Explicar una y otra vez quién eres y qué buscas.", papel: "afin-postit-blanco [rotate:-1deg] md:[rotate:3deg]" },
-];
 
 const FUNDADORAS = [
   {
@@ -19,7 +13,7 @@ const FUNDADORAS = [
   },
   {
     nombre: "Teresa",
-    oficio: "Psicóloga",
+    oficio: "Psicóloga especializada en terapia de pareja",
     texto: "Es psicóloga. Ayuda a entender cómo funcionan las relaciones y qué hace que dos personas encajen de verdad.",
     papel: "afin-postit-naranja [rotate:2.5deg]",
   },
@@ -44,40 +38,9 @@ const QuienesSomos = () => (
   <main className="afin-home min-h-screen bg-background text-foreground">
     <Navbar />
 
-    {/* a) Portada: la nota pegada */}
+    {/* a) Portada: la taza de café que cuenta la historia, sorbo a sorbo */}
     <Seccion tono="noche">
-      <div className={`${nota} afin-postit-palido mx-auto aspect-square w-full max-w-sm justify-center [rotate:-3deg] sm:max-w-md`}>
-        <Dibujo nombre="tazas" className="mb-3 h-16 sm:h-20" />
-        <h1 className="afin-rotulo !text-[clamp(2.75rem,9vw,4.5rem)]">Todo empezó con un <Rotulador forma="subrayado">café…</Rotulador></h1>
-        <p className="afin-mano mt-3 text-2xl leading-tight sm:text-3xl">y muchas conversaciones sobre citas.</p>
-      </div>
-      <Frase className="mt-12 text-muted-foreground">Somos Verónica y Teresa. Estábamos cansadas de las citas frías de las apps.</Frase>
-      <VerMas className="mt-2 text-muted-foreground">
-        <p>Somos Verónica y Teresa. Creamos Afín porque estábamos cansadas de las citas frías de las apps.</p>
-      </VerMas>
-    </Seccion>
-
-    {/* b) Lo que nos cansaba */}
-    <Seccion tono="azul">
-      <Etiqueta>Nuestra historia</Etiqueta>
-      <Titular>Lo que nos <Rotulador>cansaba</Rotulador> de las citas</Titular>
-      <Frase>Quizá a ti también te suene.</Frase>
-      <VerMas>
-        <p>Compañeras de trabajo, en el café siempre acabábamos hablando de lo mismo. Quizá a ti también te suene.</p>
-      </VerMas>
-      <ul className="mx-auto mt-8 grid max-w-xs gap-9 md:max-w-none md:grid-cols-3 md:gap-8">
-        {CANSANCIOS.map(({ texto, papel }) => (
-          <li key={texto} className={`${nota} ${papel} min-h-52 justify-center`}>
-            <p className="afin-mano text-3xl leading-none">{texto}</p>
-          </li>
-        ))}
-      </ul>
-    </Seccion>
-
-    {/* c) Cita grande */}
-    <Seccion tono="naranja">
-      <Titular>«Creo que acabo de pasar un <Rotulador>cuestionario.</Rotulador>»</Titular>
-      <Frase>Muchas citas se estaban convirtiendo en pequeñas entrevistas.</Frase>
+      <TazaCafe />
     </Seccion>
 
     {/* d) Quién hay detrás */}
