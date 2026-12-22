@@ -32,3 +32,4 @@
 - [x] «Quiénes somos» como historia por escenas, con Teresa en lugar de Ana y el bloque del equipo de psicólogos.
 - [x] Acceso al panel para equipo.afin@gmail.com, activado al verificar el correo, y enlace «Crear o recuperar contraseña» en /admin/login.
 - [x] Quitar todo el movimiento de la sección de precios (portada y ventana «Precios»).
+- [x] Demo de la encuesta en /encuesta-demo (cuatro pasos, votos simulados, correos en pantalla) y página /demo con accesos.
