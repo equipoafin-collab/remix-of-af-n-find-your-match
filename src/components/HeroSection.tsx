@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AfinLogo from "@/components/AfinLogo";
+import logoMaskUrl from "@/assets/afin-logo-manuscrito.svg";
 import ConnectionField from "@/components/motion/ConnectionField";
 import Magnetic from "@/components/motion/Magnetic";
 import HeartExplosion from "@/components/motion/HeartExplosion";
@@ -127,19 +128,27 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
                       className="absolute left-1/2 top-1/2 -z-10 h-20 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/25 blur-3xl sm:w-80"
                     />
                   )}
-                  <AfinLogo
-                    animatedWord={!introHidden && !introCompleted}
-                    letterDelay={0.22}
-                    className="afin-brand-glow text-[3.65rem] sm:text-7xl lg:text-8xl"
-                  />
+                  <AfinLogo className="text-[4rem] sm:text-[5.5rem] lg:text-[7rem]" />
                   {!introHidden && !reduceMotion && (
-                    <motion.span
+                    <span
                       aria-hidden="true"
-                      initial={{ opacity: 0, x: "-180%" }}
-                      animate={{ opacity: [0, 0.4, 0], x: "320%" }}
-                      transition={{ duration: 1.5, delay: introCompleted ? 0 : 1.55, repeat: Infinity, repeatDelay: 4.2, ease: "easeInOut" }}
-                      className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-gold/60 to-transparent"
-                    />
+                      className="pointer-events-none absolute inset-0 overflow-hidden"
+                      style={{
+                        WebkitMaskImage: `url("${logoMaskUrl}")`,
+                        maskImage: `url("${logoMaskUrl}")`,
+                        WebkitMaskSize: "100% 100%",
+                        maskSize: "100% 100%",
+                        WebkitMaskRepeat: "no-repeat",
+                        maskRepeat: "no-repeat",
+                      }}
+                    >
+                      <motion.span
+                        initial={{ opacity: 0, x: "-180%" }}
+                        animate={{ opacity: [0, 0.9, 0], x: "420%" }}
+                        transition={{ duration: 1.6, delay: introCompleted ? 0.4 : 2.2, repeat: Infinity, repeatDelay: 4.2, ease: "easeInOut" }}
+                        className="absolute inset-y-0 left-0 block w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-brand-sky to-transparent"
+                      />
+                    </span>
                   )}
                 </motion.div>
               </motion.div>

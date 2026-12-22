@@ -1,4 +1,4 @@
 - Keep published marketing prices separate from billing configuration so presentation changes never alter payment amounts implicitly.
 - Use AfinLogo for the public brand identity and derive the favicon from its selected asset so the brand stays consistent.
-- Map display/body/sans fonts to Varela Round and disable synthetic weights because the chosen font has one native weight.
+- Map body/sans fonts to Varela Round with synthetic weights disabled (one native weight); headings read --font-display, which .afin-home overrides with the brand serif so admin and questionnaires keep Varela Round.
 - Scope the homepage navy palette to .afin-home and inverted promotional panels to .afin-home-inverse so public questionnaires and admin colors remain unchanged.

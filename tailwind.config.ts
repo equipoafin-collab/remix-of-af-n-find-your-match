@@ -16,7 +16,7 @@ export default {
   	extend: {
   		fontFamily: {
   			display: [
-  				'Varela Round',
+  				'var(--font-display)',
   				'system-ui',
   				'sans-serif'
   			],
@@ -122,7 +122,8 @@ export default {
   			},
       brand: {
         navy: 'hsl(var(--brand-navy))',
-        cream: 'hsl(var(--brand-cream))'
+        cream: 'hsl(var(--brand-cream))',
+        sky: 'hsl(var(--brand-sky))'
       },
   			disc: {
   				DEFAULT: 'hsl(var(--disc))',

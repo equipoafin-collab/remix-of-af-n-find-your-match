@@ -13,7 +13,7 @@ import AfinIntro from "@/components/AfinIntro";
 import AfinMarquee from "@/components/AfinMarquee";
 import ShareAfin from "@/components/ShareAfin";
 
-const INTRO_KEY = "afin-intro-3b-v1";
+const INTRO_KEY = "afin-intro-manuscrito-v1";
 
 const shouldShowIntro = () => {
   if (typeof window === "undefined") return false;

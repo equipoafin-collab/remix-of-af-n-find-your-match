@@ -58,7 +58,7 @@ const RouteViews = () => {
   return (
     <>
       <PublicExperience />
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="wait">
         <motion.div
           key={transitionKey}
           initial={reduceMotion ? false : { opacity: 0, y: 10 }}

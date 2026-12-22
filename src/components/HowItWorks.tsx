@@ -112,8 +112,8 @@ const HowItWorks = () => {
 
         {reduceMotion ? <StepGrid /> : (
           <>
-            <div className="md:hidden"><StepGrid /></div>
-            <div className="hidden md:block"><StickySteps /></div>
+            <div className="lg:hidden"><StepGrid /></div>
+            <div className="hidden lg:block"><StickySteps /></div>
           </>
         )}
 

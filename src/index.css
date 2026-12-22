@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&display=swap');
 @import url("https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
 
@@ -57,8 +58,9 @@
     --wine-light: 220 40% 25%;
     --cream: 38 35% 92%;
     --cream-dark: 38 20% 82%;
-    --brand-navy: 220.9 46.5% 19.8%;
-    --brand-cream: 31.3433 73.6264% 82.1569%;
+    --brand-navy: 223.7838 40.6593% 17.8431%; /* #1B2540, azul del logo */
+    --brand-cream: 44 45.4545% 93.5294%; /* #F6F2E7, crema del logo */
+    --brand-sky: 215 40% 88%; /* azul claro del botón «Pulsa aquí» */
 
     /* DISC theme — navy */
     --disc: 220 50% 28%;
@@ -142,29 +144,40 @@
 @layer base {
   /* Home-only palette: public forms and the admin keep their existing theme. */
   .afin-home {
-    --background: 220 55% 11%;
-    --foreground: 220 25% 96%;
-    --card: 220 45% 16%;
-    --card-foreground: 220 25% 96%;
-    --primary: 215 40% 88%;
-    --primary-foreground: 220 55% 12%;
-    --muted: 220 35% 21%;
-    --muted-foreground: 218 22% 76%;
-    --border: 220 27% 28%;
-    --input: 220 27% 28%;
-    --ring: 215 40% 80%;
-    --warm: 38 42% 80%;
-    --gold-texto: 38 50% 80%;
-    --accent: 220 35% 23%;
-    --accent-foreground: 220 55% 12%;
-    --wine-light: 215 40% 80%;
-    --shadow-soft: 0 8px 32px hsl(220 55% 4% / 0.2);
-    --shadow-elevated: 0 16px 48px hsl(220 55% 4% / 0.3);
+    --background: var(--brand-navy);
+    --foreground: var(--brand-cream);
+    --card: 223 38% 22%;
+    --card-foreground: var(--brand-cream);
+    --primary: var(--brand-sky);
+    --primary-foreground: var(--brand-navy);
+    --muted: 223 32% 26%;
+    --muted-foreground: 220 24% 82%;
+    --border: 223 28% 31%;
+    --input: 223 28% 31%;
+    --ring: var(--brand-sky);
+    /* Destacados: el azul claro del botón principal sustituye al dorado. */
+    --warm: var(--brand-sky);
+    --gold: var(--brand-sky);
+    --gold-vivid: 215 48% 80%;
+    --gold-texto: var(--brand-sky);
+    --gradient-gold: linear-gradient(110deg, hsl(var(--brand-sky)), hsl(213 62% 78%), hsl(var(--brand-sky)));
+    --accent: 223 32% 26%;
+    --accent-foreground: var(--brand-navy);
+    --wine-light: 215 45% 80%;
+    --cream-dark: 220 20% 62%;
+    --shadow-soft: 0 8px 32px hsl(224 45% 7% / 0.28);
+    --shadow-elevated: 0 16px 48px hsl(224 45% 7% / 0.4);
+    /* Titulares con una serif cálida que acompaña al logo manuscrito. */
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   }
 
   .afin-home .afin-home-inverse {
-    --primary: 220 55% 20%;
-    --primary-foreground: 220 25% 96%;
+    --primary: 224 38% 24%;
+    --primary-foreground: var(--brand-cream);
+  }
+
+  .afin-home :is(h1, h2, h3, h4) {
+    color: hsl(var(--brand-cream));
   }
 
   * {
@@ -218,6 +231,18 @@
   }
   .afin-shadow-hover:hover {
     box-shadow: var(--shadow-elevated);
+  }
+  .afin-aurora {
+    background:
+      radial-gradient(38% 38% at 24% 30%, hsl(var(--brand-sky) / 0.2), transparent 70%),
+      radial-gradient(34% 34% at 76% 66%, hsl(var(--brand-cream) / 0.1), transparent 70%),
+      radial-gradient(46% 46% at 56% 18%, hsl(216 60% 46% / 0.22), transparent 72%);
+  }
+  .afin-card-glare {
+    background: radial-gradient(circle, hsl(var(--brand-sky) / 0.2), transparent 66%);
+  }
+  .afin-cursor-glow {
+    background: radial-gradient(circle, hsl(var(--brand-sky) / 0.2), transparent 68%);
   }
 }
 

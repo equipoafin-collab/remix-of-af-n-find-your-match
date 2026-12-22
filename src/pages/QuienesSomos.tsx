@@ -1,6 +1,9 @@
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import WordReveal from "@/components/motion/WordReveal";
+import TiltCard from "@/components/motion/TiltCard";
+import type { ReactNode } from "react";
 import { Heart, Coffee, Users, MessageCircle, FileText, Sparkles } from "lucide-react";
 
 const fadeUp = {
@@ -10,18 +13,35 @@ const fadeUp = {
   transition: { duration: 0.6 },
 };
 
+const Pop = ({ children }: { children: ReactNode }) => (
+  <motion.div
+    className="flex justify-center"
+    initial={{ opacity: 0, scale: 0.6, rotate: -12 }}
+    whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+    viewport={{ once: true }}
+    transition={{ type: "spring", stiffness: 220, damping: 14 }}
+  >
+    {children}
+  </motion.div>
+);
+
 const QuienesSomos = () => {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="afin-home min-h-screen bg-background text-foreground">
       <Navbar />
 
       {/* 1. Hero */}
-      <section className="relative pt-28 pb-16 md:pt-36 md:pb-20 overflow-hidden">
+      <section className="afin-home-inverse relative overflow-hidden pb-16 pt-32 md:pb-20 md:pt-40">
         <div className="absolute inset-0 bg-primary" />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/90 to-primary" />
+        <motion.div
+          aria-hidden="true"
+          className="afin-aurora pointer-events-none absolute -inset-1/4 opacity-80"
+          animate={{ x: [0, 50, -25, 0], y: [0, -30, 20, 0] }}
+          transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+        />
         <div className="relative z-10 max-w-3xl mx-auto px-6 text-center">
           <motion.div {...fadeUp}>
-            <Coffee className="w-10 h-10 text-gold mx-auto mb-6" />
+            <Pop><Coffee className="w-10 h-10 text-gold mx-auto mb-6" /></Pop>
             <h1 className="font-display text-4xl md:text-6xl font-bold text-primary-foreground leading-tight mb-6">
               Todo empezó con un café…
               <br />
@@ -41,9 +61,7 @@ const QuienesSomos = () => {
         <div className="max-w-3xl mx-auto px-6">
           <motion.div {...fadeUp} className="text-center mb-10">
             <p className="text-gold font-body text-sm tracking-[0.2em] uppercase mb-3">Nuestra historia</p>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">
-              Historias que seguramente también te suenan
-            </h2>
+            <WordReveal text="Historias que seguramente también te suenan" className="font-display text-3xl md:text-4xl font-bold text-foreground" />
           </motion.div>
 
           <motion.div {...fadeUp} className="space-y-6 font-body text-muted-foreground leading-relaxed text-base md:text-lg">
@@ -77,18 +95,13 @@ const QuienesSomos = () => {
       <section className="py-14 md:py-20 bg-background">
         <div className="max-w-3xl mx-auto px-6">
           <motion.div {...fadeUp} className="text-center mb-10">
-            <Users className="w-8 h-8 text-gold mx-auto mb-4" />
+            <Pop><Users className="w-8 h-8 text-gold mx-auto mb-4" /></Pop>
             <p className="text-gold font-body text-sm tracking-[0.2em] uppercase mb-3">Quién hay detrás</p>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">
-              Quizá también influía nuestro trabajo
-            </h2>
+            <WordReveal text="Quizá también influía nuestro trabajo" className="font-display text-3xl md:text-4xl font-bold text-foreground" />
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 mb-10">
-            <motion.div
-              {...fadeUp}
-              className="bg-card rounded-2xl p-6 border border-border/60"
-            >
+            <TiltCard className="rounded-2xl border border-border/60 bg-card p-6">
               <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
                 <span className="font-display text-2xl font-bold text-primary">V</span>
               </div>
@@ -98,13 +111,9 @@ const QuienesSomos = () => {
               <p className="font-body text-muted-foreground text-center leading-relaxed text-sm">
                 Trabaja en Recursos Humanos, acostumbrada a analizar perfiles, escuchar historias y entender qué hay detrás de lo que una persona cuenta.
               </p>
-            </motion.div>
+            </TiltCard>
 
-            <motion.div
-              {...fadeUp}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="bg-card rounded-2xl p-6 border border-border/60"
-            >
+            <TiltCard delay={0.15} className="rounded-2xl border border-border/60 bg-card p-6">
               <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
                 <span className="font-display text-2xl font-bold text-primary">A</span>
               </div>
@@ -114,7 +123,7 @@ const QuienesSomos = () => {
               <p className="font-body text-muted-foreground text-center leading-relaxed text-sm">
                 Es psicóloga especializada en terapia de pareja, y lleva años ayudando a personas a entender cómo funcionan las relaciones y qué hace que dos personas realmente encajen.
               </p>
-            </motion.div>
+            </TiltCard>
           </div>
 
           <motion.p {...fadeUp} className="font-body text-muted-foreground text-center text-base md:text-lg leading-relaxed">
@@ -138,11 +147,9 @@ const QuienesSomos = () => {
       <section className="py-14 md:py-20 bg-background">
         <div className="max-w-3xl mx-auto px-6">
           <motion.div {...fadeUp} className="text-center mb-10">
-            <Sparkles className="w-8 h-8 text-gold mx-auto mb-4" />
+            <Pop><Sparkles className="w-8 h-8 text-gold mx-auto mb-4" /></Pop>
             <p className="text-gold font-body text-sm tracking-[0.2em] uppercase mb-3">La idea</p>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">
-              Algo más íntimo y natural
-            </h2>
+            <WordReveal text="Algo más íntimo y natural" className="font-display text-3xl md:text-4xl font-bold text-foreground" />
           </motion.div>
 
           <motion.div {...fadeUp} className="space-y-6 font-body text-muted-foreground leading-relaxed text-base md:text-lg">
@@ -167,11 +174,9 @@ const QuienesSomos = () => {
       <section className="py-14 md:py-20 bg-card">
         <div className="max-w-3xl mx-auto px-6">
           <motion.div {...fadeUp} className="text-center mb-10">
-            <MessageCircle className="w-8 h-8 text-gold mx-auto mb-4" />
+            <Pop><MessageCircle className="w-8 h-8 text-gold mx-auto mb-4" /></Pop>
             <p className="text-gold font-body text-sm tracking-[0.2em] uppercase mb-3">Cómo funciona</p>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">
-              Así nació esta plataforma
-            </h2>
+            <WordReveal text="Así nació esta plataforma" className="font-display text-3xl md:text-4xl font-bold text-foreground" />
           </motion.div>
 
           <motion.div {...fadeUp} className="space-y-6 font-body text-muted-foreground leading-relaxed text-base md:text-lg">
@@ -220,13 +225,11 @@ const QuienesSomos = () => {
       </section>
 
       {/* 6. Cierre */}
-      <section className="py-14 md:py-20 bg-primary">
+      <section className="afin-home-inverse bg-primary py-14 md:py-20">
         <div className="max-w-3xl mx-auto px-6 text-center">
           <motion.div {...fadeUp}>
-            <Heart className="w-8 h-8 text-gold mx-auto mb-6" />
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-6">
-              Conocer a alguien especial no debería sentirse como pasar un examen
-            </h2>
+            <Pop><Heart className="w-8 h-8 text-gold mx-auto mb-6" /></Pop>
+            <WordReveal text="Conocer a alguien especial no debería sentirse como pasar un examen" className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-6" />
             <p className="font-body text-lg text-primary-foreground/80 max-w-xl mx-auto mb-4 leading-relaxed">
               Queremos que llegues a una cita sabiendo que ya hay algo en común. Y que lo único que tengas que hacer sea disfrutar del momento y descubrir si hay conexión.
             </p>

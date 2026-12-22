@@ -42,7 +42,7 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
           <AfinLogo className={introHidden ? "opacity-0" : "opacity-100"} />
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-8 lg:flex">
           <button onClick={() => { setIsOpen(false); navigate("/quienes-somos"); }} className="font-body text-sm font-semibold text-foreground transition-colors hover:text-primary">
             Quiénes somos
           </button>
@@ -68,7 +68,7 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
         <motion.button
           whileTap={reduceMotion ? undefined : { scale: 0.88, rotate: 8 }}
           onClick={() => setIsOpen(!isOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-foreground md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-foreground lg:hidden"
           aria-label="Menu"
           aria-expanded={isOpen}
         >
@@ -85,7 +85,7 @@ const Navbar = ({ introHidden = false }: { introHidden?: boolean }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : 0.25 }}
-            className="flex flex-col gap-4 border-t border-border px-6 py-5 md:hidden"
+            className="flex flex-col gap-4 border-t border-border px-6 py-5 lg:hidden"
           >
             <button onClick={() => { setIsOpen(false); navigate("/quienes-somos"); }} className="text-left text-sm font-semibold text-foreground">Quiénes somos</button>
             <button onClick={() => handleAnchor("#como-funciona")} className="text-left text-sm text-muted-foreground">Cómo funciona</button>
