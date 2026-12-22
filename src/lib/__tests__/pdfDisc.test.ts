@@ -16,6 +16,13 @@ describe("PDF del resultado DISC", () => {
     }
   });
 
+  it("sin nombre también se construye, con las mismas páginas", () => {
+    const datos = { primary: "D" as const, secondary: "S" as const, percents: porcentajesEnteros({ D: 3, I: 0, S: 3, C: 3 }), fecha: "22 de diciembre de 2026" };
+    const sin = construirPdfDisc(jsPDF as unknown as ConstructorPdf, { ...datos, nombre: "  " });
+    const con = construirPdfDisc(jsPDF as unknown as ConstructorPdf, { ...datos, nombre: "Íñigo Peña" });
+    expect(sin.getNumberOfPages()).toBe(con.getNumberOfPages());
+  });
+
   it("el nombre del archivo no lleva tildes, eñes ni espacios", () => {
     expect(nombreArchivoPdfDisc(" Íñigo Peña ")).toBe("informe-disc-inigo-pena.pdf");
     expect(nombreArchivoPdfDisc("   ")).toBe("informe-disc-afin.pdf");

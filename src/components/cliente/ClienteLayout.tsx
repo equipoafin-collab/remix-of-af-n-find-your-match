@@ -50,7 +50,7 @@ const AreaCerrada = ({ area }: { area: MiAreaCerrada }) => {
           <button onClick={() => pedir.mutate()} disabled={pedir.isPending} className={`${botonDorado} w-full`}>
             {pedir.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Quiero renovar
           </button>
-          {pedir.isError && <p role="alert" className="font-body text-sm text-rose-300">No se pudo enviar. Inténtalo de nuevo.</p>}
+          {pedir.isError && <p role="alert" className="font-body text-sm text-primary">No se pudo enviar. Inténtalo de nuevo.</p>}
           <p className="font-body text-xs text-primary-foreground/60">Tu psicóloga te enviará el enlace de pago.</p>
         </div>
       )}

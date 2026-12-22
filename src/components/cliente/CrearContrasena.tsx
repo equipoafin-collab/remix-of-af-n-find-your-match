@@ -70,7 +70,7 @@ const CrearContrasena = ({ email, activar, pie }: { email: string; activar: (con
           className={campo}
         />
       </div>
-      {error && <p role="alert" className="font-body text-sm text-rose-300">{error}</p>}
+      {error && <p role="alert" className="font-body text-sm text-primary">{error}</p>}
       <button
         type="submit"
         disabled={enviando}

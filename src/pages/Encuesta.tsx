@@ -81,7 +81,7 @@ export const FormularioVoto = ({ encuesta, genero, onGuardar, guardando = false,
           onChange={(n) => setEleccion((v) => ({ ...v, [g === "chicos" ? "prediccion_chicos" : "prediccion_chicas"]: n }))}
         />
       ))}
-      {error && <p role="alert" className="font-body text-sm text-rose-300">{error}</p>}
+      {error && <p role="alert" className="font-body text-sm text-primary">{error}</p>}
       {guardado && sinCambios && (
         <p role="status" className="rounded-xl border border-border bg-background px-4 py-3 font-body text-sm leading-relaxed text-foreground">
           Tu voto está guardado. Puedes cambiarlo hasta el cierre; el resultado se verá el domingo a las 20:00.
@@ -170,7 +170,7 @@ const Compartir = ({ encuesta, resultado }: { encuesta: EncuestaCerrada; resulta
         <button type="button" onClick={crear} disabled={creando} className={`${botonSecundario} w-full sm:w-auto`}>
           {creando ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" aria-hidden="true" />} Crear imagen para compartir
         </button>
-        {fallo && <p role="alert" className="font-body text-sm text-rose-300">No hemos podido crear la imagen. Inténtalo de nuevo.</p>}
+        {fallo && <p role="alert" className="font-body text-sm text-primary">No hemos podido crear la imagen. Inténtalo de nuevo.</p>}
       </div>
     );
   }

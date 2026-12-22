@@ -7,17 +7,17 @@ import { PREFIJO_POR_DEFECTO, prediccionDe, validarJugador, type DatosJugador, t
 const campoBase = "h-12 rounded-xl border border-border bg-background px-4 font-body text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring";
 const campo = `${campoBase} w-full`;
 const boton = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-body text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
-const sexoBoton = "flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl p-4 text-center font-display text-2xl text-brand-navy shadow-lg transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-44 sm:text-3xl";
+const sexoBoton = "flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl p-4 text-center font-display text-2xl shadow-lg transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-44 sm:text-3xl";
 
 /** Primer paso del juego: con qué equipo juego. */
 export const ElegirSexo = ({ onElegir }: { onElegir: (sexo: Sexo) => void }) => (
   <div className="space-y-4">
     <h2 className="font-display text-3xl leading-tight">¿Con quién juegas?</h2>
     <div className="grid grid-cols-2 gap-3 sm:gap-5">
-      <button type="button" onClick={() => onElegir("chica")} className={`${sexoBoton} bg-brand-sand`}>
+      <button type="button" onClick={() => onElegir("chica")} className={`${sexoBoton} bg-brand-sand text-brand-sobre`}>
         <Heart className="h-9 w-9 sm:h-12 sm:w-12" strokeWidth={1.5} aria-hidden="true" /> Soy chica
       </button>
-      <button type="button" onClick={() => onElegir("chico")} className={`${sexoBoton} bg-brand-sky`}>
+      <button type="button" onClick={() => onElegir("chico")} className={`${sexoBoton} bg-brand-claro text-brand-navy`}>
         <Brain className="h-9 w-9 sm:h-12 sm:w-12" strokeWidth={1.5} aria-hidden="true" /> Soy chico
       </button>
     </div>
@@ -34,7 +34,7 @@ const Casilla = ({ id, marcada, onChange, error, children }: { id: string; marca
       />
       <label htmlFor={id} className="font-body text-sm leading-relaxed text-foreground">{children}</label>
     </div>
-    {error && <p id={`${id}-error`} role="alert" className="pl-8 font-body text-sm text-rose-300">{error}</p>}
+    {error && <p id={`${id}-error`} role="alert" className="pl-8 font-body text-sm text-primary">{error}</p>}
   </div>
 );
 
@@ -65,7 +65,7 @@ export const FormularioDatos = ({ onEnviar, enviando = false, error, nota }: {
           value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })}
           aria-invalid={!!errores.email} aria-describedby={errores.email ? "juego-correo-error" : undefined} className={campo}
         />
-        {errores.email && <p id="juego-correo-error" role="alert" className="font-body text-sm text-rose-300">{errores.email}</p>}
+        {errores.email && <p id="juego-correo-error" role="alert" className="font-body text-sm text-primary">{errores.email}</p>}
       </div>
       <div className="space-y-1.5">
         <label htmlFor="juego-telefono" className="font-body text-sm text-foreground">Tu teléfono</label>
@@ -80,7 +80,7 @@ export const FormularioDatos = ({ onEnviar, enviando = false, error, nota }: {
             aria-invalid={!!errores.telefono} aria-describedby={errores.telefono ? "juego-telefono-error" : undefined} className={`${campoBase} min-w-0 flex-1`}
           />
         </div>
-        {errores.telefono && <p id="juego-telefono-error" role="alert" className="font-body text-sm text-rose-300">{errores.telefono}</p>}
+        {errores.telefono && <p id="juego-telefono-error" role="alert" className="font-body text-sm text-primary">{errores.telefono}</p>}
       </div>
       <div className="space-y-3">
         <Casilla id="juego-mayor" marcada={f.mayorEdad} onChange={(v) => setF({ ...f, mayorEdad: v })} error={errores.mayorEdad}>Tengo 18 años o más</Casilla>
@@ -91,7 +91,7 @@ export const FormularioDatos = ({ onEnviar, enviando = false, error, nota }: {
           Quiero recibir novedades de Afín <span className="text-muted-foreground">(opcional)</span>
         </Casilla>
       </div>
-      {error && <p role="alert" className="font-body text-sm text-rose-300">{error}</p>}
+      {error && <p role="alert" className="font-body text-sm text-primary">{error}</p>}
       <button type="submit" disabled={enviando} className={`${boton} w-full sm:w-auto`}>
         {enviando && <Loader2 className="h-4 w-4 animate-spin" />} Guardar mi respuesta
       </button>

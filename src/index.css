@@ -9,74 +9,82 @@
 
 @layer base {
   :root {
-    --background: 220 30% 96%;
-    --foreground: 220 50% 12%;
+    --background: 210 40% 98.04%;
+    --foreground: 223.64 44% 9.8%;
 
-    --card: 220 25% 94%;
-    --card-foreground: 220 50% 12%;
+    --card: 213.33 52.94% 96.67%;
+    --card-foreground: 223.64 44% 9.8%;
 
-    --popover: 220 30% 96%;
-    --popover-foreground: 220 50% 12%;
+    --popover: 210 40% 98.04%;
+    --popover-foreground: 223.64 44% 9.8%;
 
-    --primary: 220 55% 18%;
-    --primary-foreground: 38 35% 92%;
+    --primary: 223.64 44% 9.8%;
+    --primary-foreground: 210 40% 98.04%;
 
-    --secondary: 220 15% 90%;
-    --secondary-foreground: 220 50% 15%;
+    --secondary: 216.92 23.64% 89.22%;
+    --secondary-foreground: 223.64 44% 9.8%;
 
-    --muted: 220 12% 91%;
-    --muted-foreground: 220 15% 40%; /* T9.5: 45 % no llegaba a 4,5:1 sobre las tarjetas (WCAG AA) */
+    --muted: 216.92 23.64% 89.22%;
+    --muted-foreground: 219.23 12.5% 40.78%; /* T9.5: 45 % no llegaba a 4,5:1 sobre las tarjetas (WCAG AA) */
 
-    --accent: 220 15% 90%;
-    --accent-foreground: 220 50% 15%;
+    --accent: 216.92 23.64% 89.22%;
+    --accent-foreground: 223.64 44% 9.8%;
 
     --destructive: 0 60% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 87%;
-    --input: 220 15% 87%;
-    --ring: 220 45% 35%;
+    --border: 216.92 23.64% 89.22%;
+    --input: 216.92 23.64% 89.22%;
+    --ring: 223.64 44% 9.8%;
 
     --radius: 0.375rem;
 
-    --sidebar-background: 220 25% 94%;
-    --sidebar-foreground: 220 50% 12%;
-    --sidebar-primary: 220 55% 18%;
-    --sidebar-primary-foreground: 38 35% 92%;
-    --sidebar-accent: 220 15% 90%;
-    --sidebar-accent-foreground: 220 50% 15%;
-    --sidebar-border: 220 15% 87%;
-    --sidebar-ring: 220 45% 35%;
+    --sidebar-background: 213.33 52.94% 96.67%;
+    --sidebar-foreground: 223.64 44% 9.8%;
+    --sidebar-primary: 223.64 44% 9.8%;
+    --sidebar-primary-foreground: 210 40% 98.04%;
+    --sidebar-accent: 216.92 23.64% 89.22%;
+    --sidebar-accent-foreground: 223.64 44% 9.8%;
+    --sidebar-border: 216.92 23.64% 89.22%;
+    --sidebar-ring: 223.64 44% 9.8%;
 
     /* Custom tokens */
-    --warm: 30 35% 48%;
-    --warm-foreground: 38 30% 97%;
-    --gold: 38 50% 80%;
-    --gold-vivid: 35 55% 75%;
-    --gold-texto: 35 70% 30%; /* T9.5: dorado para texto (enlaces); el de marca no llega a 4,5:1 sobre fondo claro */
-    --wine: 220 55% 15%;
-    --wine-light: 220 40% 25%;
-    --cream: 38 35% 92%;
-    --cream-dark: 38 20% 82%;
-    --brand-navy: 223.7838 40.6593% 17.8431%; /* #1B2540, azul del logo */
-    --brand-cream: 44 45.4545% 93.5294%; /* #F6F2E7, crema del logo */
-    --brand-sky: 215 40% 88%; /* azul claro del botón «Pulsa aquí» */
-    --brand-sand: 34.39 75.93% 78.82%; /* #F2CFA0, arena cálido de «Lee la mente» */
+    --warm: 359.37 98.96% 62.35%;
+    --warm-foreground: 0 0% 100%;
+    --gold: 359.37 98.96% 62.35%;
+    --gold-vivid: 359.37 98.96% 62.35%;
+    --gold-texto: 359.37 98.96% 62.35%; /* T9.5: dorado para texto (enlaces); el de marca no llega a 4,5:1 sobre fondo claro */
+    --wine: 223.64 44% 9.8%;
+    --wine-light: 222 30.61% 19.22%;
+    --cream: 214.29 33.33% 95.88%;
+    --cream-dark: 218.18 25.58% 83.14%;
+    --brand-navy: 223.64 44% 9.8%; /* #0E1424 */
+    --brand-cream: 214.29 33.33% 95.88%; /* #F1F4F8 */
+    --brand-sky: 359.37 98.96% 62.35%; /* #FE4042: lo que era azul claro */
+    --brand-sand: 359.37 98.96% 62.35%; /* #FE4042: lo que era arena */
+
+    --brand-claro: 213.33 52.94% 96.67%; /* #F2F6FB: fondos claros y la tarjeta clara del VS */
+    --brand-sobre: 0 0% 100%; /* texto blanco sobre rojo */
+    /* Colores clásicos del DISC: solo en el resultado del test (y en su PDF). */
+    --disc-d: 359.37 98.96% 62.35%; /* #FE4042 */
+    --disc-i: 42.89 100% 61.96%; /* #FFC83D */
+    --disc-s: 150.9 58.77% 44.71%; /* #2FB574 */
+    --disc-c: 217.22 91.22% 59.8%; /* #3B82F6 */
 
     /* DISC theme — navy */
-    --disc: 220 50% 28%;
-    --disc-light: 220 40% 40%;
-    --disc-glow: 215 45% 35%;
+    --disc: 223.64 44% 9.8%;
+    --disc-light: 219.23 12.5% 40.78%;
+    --disc-glow: 222 30.61% 19.22%;
 
-    --gradient-disc: linear-gradient(135deg, hsl(220 50% 28%), hsl(215 45% 35%));
+    --gradient-disc: linear-gradient(135deg, hsl(223.64 44% 9.8%), hsl(222 30.61% 19.22%));
 
     --font-display: 'Varela Round', system-ui, sans-serif;
     --font-body: 'Varela Round', system-ui, sans-serif;
 
-    --gradient-hero: linear-gradient(135deg, hsl(220 55% 8% / 0.93), hsl(220 45% 15% / 0.88));
-    --gradient-gold: linear-gradient(135deg, hsl(38 50% 80%), hsl(35 40% 72%));
-    --shadow-soft: 0 4px 30px hsl(220 15% 15% / 0.06);
-    --shadow-elevated: 0 12px 40px hsl(220 15% 15% / 0.10);
+    --gradient-hero: linear-gradient(135deg, hsl(223.64 44% 9.8% / 0.93), hsl(222 30.61% 19.22% / 0.88));
+    --gradient-gold: linear-gradient(135deg, hsl(359.37 98.96% 62.35%), hsl(359.37 98.96% 62.35%));
+    --shadow-soft: 0 4px 30px hsl(223.64 44% 9.8% / 0.06);
+    --shadow-elevated: 0 12px 40px hsl(223.64 44% 9.8% / 0.10);
     --chart-1: 41 22.2% 64.6%;
     --chart-2: 185 11.8% 60%;
     --chart-3: 227 7% 39.8%;
@@ -147,37 +155,37 @@
   .afin-home {
     --background: var(--brand-navy);
     --foreground: var(--brand-cream);
-    --card: 223 38% 22%;
+    --card: 222 30.61% 19.22%;
     --card-foreground: var(--brand-cream);
     --primary: var(--brand-sky);
-    --primary-foreground: var(--brand-navy);
-    --muted: 223 32% 26%;
-    --muted-foreground: 220 24% 82%;
-    --border: 223 28% 31%;
-    --input: 223 28% 31%;
-    --ring: var(--brand-sky);
+    --primary-foreground: var(--brand-sobre);
+    --muted: 222 30.61% 19.22%;
+    --muted-foreground: 218.18 25.58% 83.14%;
+    --border: 222 30.61% 19.22%;
+    --input: 222 30.61% 19.22%;
+    --ring: var(--brand-cream);
     /* Destacados: el azul claro del botón principal sustituye al dorado. */
     --warm: var(--brand-sky);
     --gold: var(--brand-sky);
-    --gold-vivid: 215 48% 80%;
+    --gold-vivid: 359.37 98.96% 62.35%;
     --gold-texto: var(--brand-sky);
-    --gradient-gold: linear-gradient(110deg, hsl(var(--brand-sky)), hsl(213 62% 78%), hsl(var(--brand-sky)));
-    --accent: 223 32% 26%;
-    --accent-foreground: var(--brand-navy);
-    --wine-light: 215 45% 80%;
-    --cream-dark: 220 20% 62%;
+    --gradient-gold: linear-gradient(110deg, hsl(var(--brand-sky)), hsl(var(--brand-sky)));
+    --accent: 222 30.61% 19.22%;
+    --accent-foreground: var(--brand-sobre);
+    --wine-light: 359.37 98.96% 62.35%;
+    --cream-dark: 218.18 25.58% 83.14%;
     --disc: var(--brand-sky);
-    --disc-light: 215 45% 80%;
-    --disc-glow: 213 62% 78%;
-    --gradient-disc: linear-gradient(135deg, hsl(var(--brand-sky)), hsl(213 62% 78%));
-    --shadow-soft: 0 8px 32px hsl(224 45% 7% / 0.28);
-    --shadow-elevated: 0 16px 48px hsl(224 45% 7% / 0.4);
+    --disc-light: 359.37 98.96% 62.35%;
+    --disc-glow: 359.37 98.96% 62.35%;
+    --gradient-disc: linear-gradient(135deg, hsl(var(--brand-sky)), hsl(var(--brand-sky)));
+    --shadow-soft: 0 8px 32px hsl(var(--brand-navy) / 0.28);
+    --shadow-elevated: 0 16px 48px hsl(var(--brand-navy) / 0.4);
     /* Titulares con una serif cálida que acompaña al logo manuscrito. */
     --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   }
 
   .afin-home .afin-home-inverse {
-    --primary: 224 38% 24%;
+    --primary: 222 30.61% 19.22%;
     --primary-foreground: var(--brand-cream);
   }
 
@@ -186,7 +194,7 @@
   }
 
   /* Tarjetas claras del informe DISC: sus titulares usan el color de la tarjeta, no el crema. */
-  .afin-home :is(.bg-red-50, .bg-amber-50, .bg-emerald-50, .bg-blue-50) :is(h1, h2, h3, h4) {
+  .afin-home :is(.bg-disc-d, .bg-disc-i, .bg-disc-s, .bg-disc-c, .bg-brand-claro) :is(h1, h2, h3, h4) {
     color: inherit;
   }
 
@@ -209,6 +217,10 @@
   /* Varela Round has one native weight: never synthesize heavier lettering. */
   .font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black {
     font-weight: 400;
+  }
+  /* Sobre rojo, el texto va siempre en blanco (antes iba oscuro sobre dorado). */
+  .bg-gold.text-accent-foreground, .bg-gold-vivid.text-accent-foreground {
+    color: hsl(var(--brand-sobre));
   }
   .font-display {
     font-family: var(--font-display);
@@ -246,7 +258,7 @@
     background:
       radial-gradient(38% 38% at 24% 30%, hsl(var(--brand-sky) / 0.2), transparent 70%),
       radial-gradient(34% 34% at 76% 66%, hsl(var(--brand-cream) / 0.1), transparent 70%),
-      radial-gradient(46% 46% at 56% 18%, hsl(216 60% 46% / 0.22), transparent 72%);
+      radial-gradient(46% 46% at 56% 18%, hsl(var(--brand-sky) / 0.12), transparent 72%);
   }
   .afin-card-glare {
     background: radial-gradient(circle, hsl(var(--brand-sky) / 0.2), transparent 66%);

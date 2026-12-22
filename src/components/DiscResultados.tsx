@@ -4,7 +4,7 @@ import { DISC_META, type DiscType } from "@/lib/disc";
 
 const ORDEN: DiscType[] = ["D", "I", "S", "C"];
 // Mismos tonos apagados que el PDF.
-const COLOR: Record<DiscType, string> = { D: "#8e3a48", I: "#be913c", S: "#568062", C: "#48628c" };
+const COLOR: Record<DiscType, string> = { D: "#FE4042", I: "#FFC83D", S: "#2FB574", C: "#3B82F6" };
 
 const PESTANAS = [
   { id: "fortalezas", label: "Fortalezas" },

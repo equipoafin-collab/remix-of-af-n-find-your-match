@@ -6,12 +6,12 @@ import { pct, SIN_RESPUESTAS, titularGanador, WEB, type ResultadoEncuesta, type 
 
 const ANCHO = 1080;
 const ALTO = 1920;
-const AZUL = "#1B2540";
-const TARJETA = "#232F4D";
-const CREMA = "#F6F2E7";
-const SUAVE = "#C6CCDC";
-const CIELO = "#D4DEED";
-const PISTA = "#3A466B";
+const AZUL = "#0E1424";
+const TARJETA = "#222B40";
+const CREMA = "#F1F4F8";
+const SUAVE = "#C9D1DF";
+const CIELO = "#FE4042";
+const PISTA = "#0E1424";
 const SERIF = "Fraunces, Georgia, serif";
 const SANS = "'Varela Round', Verdana, sans-serif";
 const MARGEN = 80;

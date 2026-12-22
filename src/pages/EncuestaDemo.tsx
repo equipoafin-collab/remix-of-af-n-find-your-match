@@ -33,7 +33,7 @@ const CorreoDelDia = ({ correo }: { correo: Correo }) => {
         <div className="space-y-2">
           <p className="font-body text-sm text-muted-foreground">Así es el correo de este día. Es solo una vista: no se envía.</p>
           <p className="font-body text-sm text-muted-foreground"><span className="text-foreground">Asunto:</span> {correo.asunto}</p>
-          <iframe title={`Correo: ${correo.asunto}`} srcDoc={correo.html} sandbox="" className="h-[34rem] w-full rounded-xl border border-border bg-[#1B2540]" />
+          <iframe title={`Correo: ${correo.asunto}`} srcDoc={correo.html} sandbox="" className="h-[34rem] w-full rounded-xl border border-border bg-[#0E1424]" />
         </div>
       )}
     </div>

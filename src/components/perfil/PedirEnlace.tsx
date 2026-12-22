@@ -56,7 +56,7 @@ const PedirEnlace = ({ conSesion, destino = "/mi-perfil", rotulo = "Mi perfil", 
               className="h-12 w-full rounded-xl border border-border bg-background px-4 font-body text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
-          {pedir.isError && <p role="alert" className="font-body text-sm text-rose-300">{pedir.error.message}</p>}
+          {pedir.isError && <p role="alert" className="font-body text-sm text-primary">{pedir.error.message}</p>}
           <button
             type="submit"
             disabled={!email.trim() || pedir.isPending}

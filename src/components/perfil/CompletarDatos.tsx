@@ -39,7 +39,7 @@ const CompletarDatos = ({ faltan, userId, para = "votar", soloMayores = "La encu
             id="encuesta-nacimiento" type="date" max={fechaLocal(new Date())} value={fechaNacimiento} onChange={(e) => setFechaNacimiento(e.target.value)}
             className="h-12 w-full rounded-xl border border-border bg-background px-4 font-body text-base text-foreground focus:outline-none focus:ring-2 focus:ring-ring sm:w-64"
           />
-          {esMenor && <p role="alert" className="font-body text-sm text-rose-300">{soloMayores}</p>}
+          {esMenor && <p role="alert" className="font-body text-sm text-primary">{soloMayores}</p>}
         </div>
       )}
       {pideGenero && (
@@ -55,7 +55,7 @@ const CompletarDatos = ({ faltan, userId, para = "votar", soloMayores = "La encu
           </div>
         </fieldset>
       )}
-      {completar.isError && <p role="alert" className="font-body text-sm text-rose-300">{mensajeEncuesta(completar.error, "No hemos podido guardar tus datos. Inténtalo de nuevo.")}</p>}
+      {completar.isError && <p role="alert" className="font-body text-sm text-primary">{mensajeEncuesta(completar.error, "No hemos podido guardar tus datos. Inténtalo de nuevo.")}</p>}
       <button type="submit" disabled={!listo || completar.isPending} className={boton}>
         {completar.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Guardar y seguir
       </button>

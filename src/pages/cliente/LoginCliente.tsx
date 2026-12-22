@@ -73,7 +73,7 @@ const LoginCliente = () => {
             </button>
           </div>
         </div>
-        {error && <p role="alert" className="font-body text-sm text-rose-300">{error}</p>}
+        {error && <p role="alert" className="font-body text-sm text-primary">{error}</p>}
         <button type="submit" disabled={entrando} className={`${botonDorado} w-full`}>
           {entrando && <Loader2 className="w-4 h-4 animate-spin" />} Entrar
         </button>

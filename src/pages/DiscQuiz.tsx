@@ -122,11 +122,13 @@ const QUESTIONS: QuizQuestion[] = [
 // Mismos textos que el perfil del área del cliente (lib/disc), para que el tono no cambie entre pantallas.
 const DISC_DESCRIPTIONS = DISC_META;
 
-const DISC_COLORS: Record<DiscType, { bg: string; text: string; accent: string; ring: string; gradient: string }> = {
-  D: { bg: "bg-red-50", text: "text-red-700", accent: "bg-red-500", ring: "ring-red-400", gradient: "from-red-500 to-red-600" },
-  I: { bg: "bg-amber-50", text: "text-amber-700", accent: "bg-amber-500", ring: "ring-amber-400", gradient: "from-amber-400 to-amber-500" },
-  S: { bg: "bg-emerald-50", text: "text-emerald-700", accent: "bg-emerald-500", ring: "ring-emerald-400", gradient: "from-emerald-500 to-emerald-600" },
-  C: { bg: "bg-blue-50", text: "text-blue-700", accent: "bg-blue-500", ring: "ring-blue-400", gradient: "from-blue-500 to-blue-600" },
+// Colores clásicos del DISC (los mismos que en el PDF), solo en la pantalla de resultado: bloque del color con texto
+// oscuro (bg + text) y «tinta», el color como texto sobre fondo oscuro. Durante las preguntas no se enseñan.
+const DISC_COLORS: Record<DiscType, { bg: string; text: string; accent: string; ring: string; gradient: string; tinta: string }> = {
+  D: { bg: "bg-disc-d", text: "text-brand-navy", accent: "bg-disc-d", ring: "ring-disc-d", gradient: "from-disc-d to-disc-d", tinta: "text-disc-d" },
+  I: { bg: "bg-disc-i", text: "text-brand-navy", accent: "bg-disc-i", ring: "ring-disc-i", gradient: "from-disc-i to-disc-i", tinta: "text-disc-i" },
+  S: { bg: "bg-disc-s", text: "text-brand-navy", accent: "bg-disc-s", ring: "ring-disc-s", gradient: "from-disc-s to-disc-s", tinta: "text-disc-s" },
+  C: { bg: "bg-disc-c", text: "text-brand-navy", accent: "bg-disc-c", ring: "ring-disc-c", gradient: "from-disc-c to-disc-c", tinta: "text-disc-c" },
 };
 
 const DISC_LABELS: Record<DiscType, string> = {
@@ -367,15 +369,15 @@ const DiscQuiz = () => {
 
                   <div className="flex items-center justify-center gap-6 text-xs font-body text-muted-foreground">
                     <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                       2 min
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                       9 preguntas
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                       Gratis
                     </span>
                   </div>
@@ -414,7 +416,7 @@ const DiscQuiz = () => {
                     className="rounded-xl h-12 bg-background border-border text-base [color-scheme:dark] focus:ring-2 focus:ring-disc/30 transition-shadow"
                   />
                   {esMenor && (
-                    <p id="aviso-edad" role="alert" className="font-body text-sm leading-relaxed text-rose-300">
+                    <p id="aviso-edad" role="alert" className="font-body text-sm leading-relaxed text-primary">
                       Este test es solo para mayores de 18 años. ¡Te esperamos cuando los cumplas!
                     </p>
                   )}
@@ -469,7 +471,6 @@ const DiscQuiz = () => {
                 >
                   {QUESTIONS[step - 1].options.map((opt) => {
                     const isSelected = answers[step - 1] === opt.disc;
-                    const colors = DISC_COLORS[opt.disc];
 
                     return (
                       <motion.button
@@ -482,7 +483,7 @@ const DiscQuiz = () => {
                           relative flex items-center gap-4 p-5 md:p-6 rounded-2xl border-2 text-left
                           transition-all duration-300 cursor-pointer overflow-hidden
                           ${isSelected
-                            ? `${colors.bg} border-current ${colors.text} ring-2 ${colors.ring} ring-offset-2 ring-offset-background shadow-md`
+                            ? "bg-card border-primary text-foreground ring-2 ring-primary ring-offset-2 ring-offset-background shadow-md"
                             : "bg-card border-border/60 hover:border-border hover:shadow-md"
                           }
                         `}
@@ -491,7 +492,7 @@ const DiscQuiz = () => {
                         <div className={`
                           flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300
                           ${isSelected
-                            ? `bg-gradient-to-br ${colors.gradient} text-white shadow-sm`
+                            ? "bg-primary text-white shadow-sm"
                             : "bg-muted/60 text-muted-foreground"
                           }
                         `}>
@@ -499,7 +500,7 @@ const DiscQuiz = () => {
                         </div>
 
                         {/* Text */}
-                        <span className={`font-body text-sm md:text-base font-medium leading-snug transition-colors duration-300 ${isSelected ? colors.text : "text-foreground"}`}>
+                        <span className={`font-body text-sm md:text-base font-medium leading-snug transition-colors duration-300 text-foreground`}>
                           {opt.text}
                         </span>
 
@@ -508,7 +509,7 @@ const DiscQuiz = () => {
                           <motion.div
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
-                            className={`absolute top-3 right-3 w-6 h-6 rounded-full bg-gradient-to-br ${colors.gradient} flex items-center justify-center`}
+                            className="absolute top-3 right-3 w-6 h-6 rounded-full bg-primary flex items-center justify-center"
                           >
                             <Check className="w-3.5 h-3.5 text-white" />
                           </motion.div>
@@ -766,11 +767,11 @@ const DiscQuiz = () => {
                     return (
                       <div key={type} className="space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className={`font-body text-xs font-semibold flex items-center gap-2 ${isPrimary ? colors.text : "text-muted-foreground"}`}>
+                          <span className={`font-body text-xs font-semibold flex items-center gap-2 ${isPrimary ? colors.tinta : "text-muted-foreground"}`}>
                             <span className={`w-2.5 h-2.5 rounded-full ${colors.accent}`} />
                             {DISC_LABELS[type]}
                           </span>
-                          <span className={`font-body text-xs font-bold tabular-nums ${isPrimary ? colors.text : "text-muted-foreground"}`}>
+                          <span className={`font-body text-xs font-bold tabular-nums ${isPrimary ? colors.tinta : "text-muted-foreground"}`}>
                             {Math.round(result.percents[type])}%
                           </span>
                         </div>
@@ -816,29 +817,29 @@ const DiscQuiz = () => {
                   className="grid grid-cols-1 sm:grid-cols-2 gap-4"
                 >
                   {/* Fortalezas */}
-                  <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-5 space-y-3">
-                    <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-emerald-700 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-emerald-500 flex items-center justify-center text-white text-[10px]">✦</span>
+                  <div className="rounded-2xl border-2 border-brand-claro bg-brand-claro p-5 space-y-3">
+                    <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-brand-navy flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-lg bg-brand-claro0 flex items-center justify-center text-white text-[10px]">✦</span>
                       Fortalezas
                     </p>
                     <ul className="space-y-2">
                       {pri.fortalezas.map((f, i) => (
-                        <li key={i} className="font-body text-sm text-emerald-800/80 flex items-start gap-2">
-                          <span className="text-emerald-500 mt-0.5 shrink-0 font-bold">•</span>{f}
+                        <li key={i} className="font-body text-sm text-brand-navy flex items-start gap-2">
+                          <span className="text-brand-navy mt-0.5 shrink-0 font-bold">•</span>{f}
                         </li>
                       ))}
                     </ul>
                   </div>
                   {/* Áreas de mejora */}
-                  <div className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-5 space-y-3">
-                    <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-amber-700 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-amber-500 flex items-center justify-center text-white text-[10px]">⚡</span>
+                  <div className="rounded-2xl border-2 border-brand-claro bg-brand-claro p-5 space-y-3">
+                    <p className="font-body text-xs font-bold uppercase tracking-[0.15em] text-brand-navy flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-lg bg-brand-claro0 flex items-center justify-center text-white text-[10px]">⚡</span>
                       Áreas de mejora
                     </p>
                     <ul className="space-y-2">
                       {pri.mejoras.map((m, i) => (
-                        <li key={i} className="font-body text-sm text-amber-800/80 flex items-start gap-2">
-                          <span className="text-amber-500 mt-0.5 shrink-0 font-bold">•</span>{m}
+                        <li key={i} className="font-body text-sm text-brand-navy flex items-start gap-2">
+                          <span className="text-brand-navy mt-0.5 shrink-0 font-bold">•</span>{m}
                         </li>
                       ))}
                     </ul>
@@ -919,7 +920,7 @@ const DiscQuiz = () => {
                   <p className="font-body text-sm opacity-80 leading-relaxed">
                     {sec.description}
                   </p>
-                  <div className="rounded-xl bg-background/40 p-4 space-y-1">
+                  <div className="rounded-xl bg-brand-navy text-brand-cream p-4 space-y-1">
                     <p className="font-body text-xs font-bold uppercase tracking-wider opacity-70">Influencia secundaria en tu relación</p>
                     <p className="font-body text-sm opacity-80 leading-relaxed">
                       {sec.enPareja}

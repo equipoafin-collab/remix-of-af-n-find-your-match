@@ -182,7 +182,7 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
           <motion.div {...cascade(copyDelay(1.6))} className="mt-8 border-t border-primary/10 pt-7">
             <div className="grid gap-10 md:grid-cols-2 md:gap-0">
               <div className="flex flex-col items-center md:pr-8">
-                <p className="mx-auto flex max-w-lg items-center justify-center text-lg leading-relaxed text-primary sm:text-xl md:min-h-24">
+                <p className="mx-auto flex max-w-lg items-center justify-center text-lg leading-relaxed text-foreground sm:text-xl md:min-h-24">
                   ¿Quieres saber cuál es tu DISC y cómo eres en pareja?
                 </p>
                 <Magnetic className="mt-5 w-full lg:w-80">
@@ -206,12 +206,12 @@ const HeroSection = ({ introHidden = false, introCompleted = false }: HeroSectio
                 </p>
               </div>
               <div className="flex flex-col items-center md:border-l md:border-primary/10 md:pl-8">
-                <p className="mx-auto flex max-w-lg items-center justify-center text-lg leading-relaxed text-primary sm:text-xl md:min-h-24">
+                <p className="mx-auto flex max-w-lg items-center justify-center text-lg leading-relaxed text-foreground sm:text-xl md:min-h-24">
                   ¿Te atreves a adivinar lo que piensan ellos y ellas?
                 </p>
                 <Button
                   onClick={() => navigate("/encuesta")}
-                  className="mt-5 h-auto min-h-16 w-full rounded-full bg-brand-sand px-8 py-5 text-xl text-brand-navy transition-colors hover:bg-brand-sand/85 lg:w-80 sm:px-9 sm:text-2xl"
+                  className="mt-5 h-auto min-h-16 w-full rounded-full bg-brand-sand px-8 py-5 text-xl text-brand-sobre transition-colors hover:bg-brand-sand/85 lg:w-80 sm:px-9 sm:text-2xl"
                 >
                   Juega a Lee la mente
                 </Button>

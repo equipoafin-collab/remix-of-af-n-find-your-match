@@ -8,10 +8,10 @@ export { nombreArchivoPdfDisc, porcentajesEnteros } from "../../supabase/functio
 export type { DiscType };
 
 export const DISC_META: Record<DiscType, TextosDisc & { emoji: string; bg: string; text: string; gradient: string; ring: string }> = {
-  D: { ...DISC_TEXTOS.D, emoji: "🎯", bg: "bg-red-50", text: "text-red-700", gradient: "from-red-500 to-red-600", ring: "ring-red-400" },
-  I: { ...DISC_TEXTOS.I, emoji: "🥂", bg: "bg-amber-50", text: "text-amber-700", gradient: "from-amber-400 to-amber-500", ring: "ring-amber-400" },
-  S: { ...DISC_TEXTOS.S, emoji: "🏡", bg: "bg-emerald-50", text: "text-emerald-700", gradient: "from-emerald-500 to-emerald-600", ring: "ring-emerald-400" },
-  C: { ...DISC_TEXTOS.C, emoji: "🧭", bg: "bg-blue-50", text: "text-blue-700", gradient: "from-blue-500 to-blue-600", ring: "ring-blue-400" },
+  D: { ...DISC_TEXTOS.D, emoji: "🎯", bg: "bg-disc-d", text: "text-brand-navy", gradient: "from-disc-d to-disc-d", ring: "ring-disc-d" },
+  I: { ...DISC_TEXTOS.I, emoji: "🥂", bg: "bg-disc-i", text: "text-brand-navy", gradient: "from-disc-i to-disc-i", ring: "ring-disc-i" },
+  S: { ...DISC_TEXTOS.S, emoji: "🏡", bg: "bg-disc-s", text: "text-brand-navy", gradient: "from-disc-s to-disc-s", ring: "ring-disc-s" },
+  C: { ...DISC_TEXTOS.C, emoji: "🧭", bg: "bg-disc-c", text: "text-brand-navy", gradient: "from-disc-c to-disc-c", ring: "ring-disc-c" },
 };
 
 export interface DiscResult {

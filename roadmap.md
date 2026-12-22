@@ -36,3 +36,6 @@
 - [x] «Lee la mente» separado del test DISC: se juega sin test ni registro (sexo, pregunta, formulario de datos), lista «Jugadores» en el panel con CSV, política de privacidad y demo con el mismo recorrido.
 - [x] Correo de resultado de «Lee la mente» a quien jugó cada pregunta: preparado y apagado (falta dominio de correo propio, conectar la entrega y la tarea de envío al cierre).
 - [x] PDF del resultado DISC con la paleta nueva (azul noche #0E1424, rojo #FE4042, Jost y DM Sans), preguntas del test, porcentajes enteros y PDF en el panel.
+- [x] Web con el diseño de antes del rediseño (recuperado del historial, sin tocar secciones, textos, animaciones ni letras) cambiando solo los colores: fondo #0E1424, tarjetas #222B40, rojo #FE4042 en lo que era arena o azul claro, colores DISC solo en el resultado del test.
+- [x] PDF del DISC muy visual (nombre en pincel, colores clásicos DISC, rueda de porcentajes) con las letras de la web de entonces; cuatro PDF de ejemplo.
+- [x] Pregunta nueva «¿Qué es lo que más necesitas de tu pareja…?» en el cuestionario largo.

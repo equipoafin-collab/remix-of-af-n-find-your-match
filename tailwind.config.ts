@@ -124,12 +124,18 @@ export default {
         navy: 'hsl(var(--brand-navy))',
         cream: 'hsl(var(--brand-cream))',
         sky: 'hsl(var(--brand-sky))',
-        sand: 'hsl(var(--brand-sand))'
+        sand: 'hsl(var(--brand-sand))',
+        claro: 'hsl(var(--brand-claro))',
+        sobre: 'hsl(var(--brand-sobre))'
       },
   			disc: {
   				DEFAULT: 'hsl(var(--disc))',
   				light: 'hsl(var(--disc-light))',
-  				glow: 'hsl(var(--disc-glow))'
+  				glow: 'hsl(var(--disc-glow))',
+  				d: 'hsl(var(--disc-d))',
+  				i: 'hsl(var(--disc-i))',
+  				s: 'hsl(var(--disc-s))',
+  				c: 'hsl(var(--disc-c))'
   			}
   		},
   		borderRadius: {

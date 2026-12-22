@@ -77,12 +77,12 @@ const DISC_QUESTIONS: Question[] = [
     ],
   },
   {
-    question: "¿Qué te hace sentir más querido/a?",
+    question: "¿Qué es lo que más necesitas de tu pareja para que, por tu parte, la relación funcione?",
     options: [
-      { text: "Que confíen en mí para tomar decisiones", disc: "D" },
-      { text: "Las palabras bonitas y las muestras de cariño", disc: "I" },
-      { text: "Los gestos constantes del día a día", disc: "S" },
-      { text: "Que respeten mi espacio y mis tiempos", disc: "C" },
+      { text: "Que hable claro y avancemos sin rodeos", disc: "D" },
+      { text: "Alegría, cariño y compartir planes", disc: "I" },
+      { text: "Calma, paciencia y sentir que está ahí", disc: "S" },
+      { text: "Coherencia y que cumpla lo que dice", disc: "C" },
     ],
   },
   {
