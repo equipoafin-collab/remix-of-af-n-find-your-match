@@ -1,14 +1,14 @@
-import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, LogOut, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { Loader2, LogOut, MessagesSquare, ShieldCheck, Trash2 } from "lucide-react";
 import AfinLogo from "@/components/AfinLogo";
+import PedirEnlace from "@/components/perfil/PedirEnlace";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/hooks/cliente/useMiArea";
-import { useMiPerfilDisc, usePedirEnlacePerfil, useRetirarPermisoCorreos, useSolicitarBorrado } from "@/hooks/useMiPerfilDisc";
+import { useMiPerfilDisc, useRetirarPermisoCorreos, useSolicitarBorrado } from "@/hooks/useMiPerfilDisc";
 import { useToast } from "@/hooks/use-toast";
 import { DISC_META, type DiscType } from "@/lib/disc";
 import { etiquetaGenero, type PerfilDisc, type ResultadoPerfilDisc } from "@/lib/perfilDisc";
@@ -24,56 +24,6 @@ const fecha = (iso: string | null) =>
 const fechaDia = (dia: string | null) => (dia ? fecha(`${dia}T12:00:00`) : "—");
 
 const ETIQUETAS: Record<DiscType, string> = { D: "Dominante", I: "Influyente", S: "Estable", C: "Concienzudo" };
-
-const PedirEnlace = ({ conSesion }: { conSesion: boolean }) => {
-  const [email, setEmail] = useState("");
-  const pedir = usePedirEnlacePerfil();
-
-  const enviar = (e: FormEvent) => {
-    e.preventDefault();
-    if (email.trim()) pedir.mutate(email.trim().toLowerCase());
-  };
-
-  return (
-    <section className={`${tarjeta} space-y-5`}>
-      <div className="space-y-2">
-        <p className={rotulo}>Mi perfil</p>
-        <h1 className="font-display text-3xl leading-tight sm:text-4xl">Entra con un enlace en tu correo</h1>
-        <p className="font-body text-base leading-relaxed text-muted-foreground">
-          Sin contraseñas: escribe el correo con el que hiciste el test y te enviamos un enlace para entrar.
-          {conSesion && " Para ver tu perfil necesitamos confirmar tu correo con ese enlace."}
-        </p>
-      </div>
-      {pedir.isSuccess ? (
-        <p role="status" className="rounded-xl border border-border bg-background px-4 py-3 font-body text-sm leading-relaxed text-foreground">
-          Si has hecho el test con ese correo, en unos minutos te llegará un enlace. Ábrelo en este mismo dispositivo para ver tu perfil.
-        </p>
-      ) : (
-        <form onSubmit={enviar} className="space-y-4" noValidate>
-          <div className="space-y-1.5">
-            <label htmlFor="correo-perfil" className="font-body text-sm text-foreground">Tu correo</label>
-            <input
-              id="correo-perfil"
-              type="email"
-              autoComplete="email"
-              placeholder="tu@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-12 w-full rounded-xl border border-border bg-background px-4 font-body text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring"
-            />
-          </div>
-          {pedir.isError && <p role="alert" className="font-body text-sm text-rose-300">{pedir.error.message}</p>}
-          <button type="submit" disabled={!email.trim() || pedir.isPending} className={`${boton} w-full sm:w-auto`}>
-            {pedir.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} Enviarme el enlace
-          </button>
-        </form>
-      )}
-      <p className="font-body text-sm text-muted-foreground">
-        ¿Aún no has hecho el test? <Link to="/quiz" className="text-gold-texto underline">Descubre tu estilo de querer</Link>.
-      </p>
-    </section>
-  );
-};
 
 const Resultado = ({ resultado }: { resultado: ResultadoPerfilDisc }) => {
   const principal = DISC_META[resultado.primary_style];
@@ -236,6 +186,13 @@ const MiPerfil = () => {
                 Qué bien verte por aquí. Este es tu espacio: tu resultado, tus datos y tus permisos, solo para ti.
               </p>
             </div>
+            <section className={`${tarjeta} space-y-3`}>
+              <h2 className="flex items-center gap-2 font-display text-xl"><MessagesSquare className="h-5 w-5 text-gold-texto" aria-hidden="true" /> Ellas contra ellos</h2>
+              <p className="font-body text-sm leading-relaxed text-muted-foreground">
+                Cada semana, una pregunta: responde tú y adivina qué dirá el otro grupo. Los resultados se ven al cierre.
+              </p>
+              <Link to="/encuesta" className={boton}>Ir a la encuesta semanal</Link>
+            </section>
             {data.resultado && <Resultado resultado={data.resultado} />}
             <section className={`${tarjeta} space-y-3`}>
               <h2 className="font-display text-xl">Tus datos</h2>

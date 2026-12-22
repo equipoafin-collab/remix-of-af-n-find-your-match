@@ -26,3 +26,6 @@ export const crearPagoWeb = (datos: { plan: PlanWeb; nombre: string; email: stri
 /** El pago con el que vuelve de Stripe: /perfil?pago=<llave>. */
 export const useEstadoPago = (llave: string) =>
   useQuery({ queryKey: ["pago-web", llave], queryFn: () => llamar<EstadoPago>({ accion: "estado", pago: llave }), enabled: !!llave, retry: false, staleTime: Infinity });
+
+/** Permiso de un solo uso para subir la foto del cuestionario; solo con el pago cobrado y el cuestionario sin enviar. */
+export const pedirSubidaFoto = (llave: string, tipo: string) => llamarFuncion<{ ruta: string; token: string }>("foto-cuestionario", { pago: llave, tipo }, "No se pudo subir la foto.");

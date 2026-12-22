@@ -6,7 +6,9 @@ import { corsHeaders, json } from "../_shared/http.ts";
 // «Mi perfil» del test DISC · Envía al correo un enlace de entrada, sin contraseña (pública: aún no hay sesión).
 // Solo se envía si ese correo ya tiene perfil (hizo el test); la respuesta es la misma lo tenga o no, para no
 // revelar quién ha hecho el test. El registro público está cerrado, así que la cuenta sin contraseña se crea aquí.
-// No se registran correos en los logs.
+// El enlace vuelve a «Mi perfil» o a la encuesta semanal, según desde dónde se pida. No se registran correos en los logs.
+
+const DESTINOS = ["/mi-perfil", "/encuesta"];
 
 const Entrada = z.object({
   email: z.string().trim().toLowerCase().email().max(255),
@@ -22,7 +24,7 @@ serve(async (req) => {
     if (!entrada.success) return json({ error: "Escribe un correo válido." }, 400);
     const { email, volver } = entrada.data;
     const destino = new URL(volver);
-    if (!["https:", "http:"].includes(destino.protocol) || destino.pathname !== "/mi-perfil") {
+    if (!["https:", "http:"].includes(destino.protocol) || !DESTINOS.includes(destino.pathname)) {
       return json({ error: "Dirección de vuelta no válida." }, 400);
     }
 
@@ -42,7 +44,7 @@ serve(async (req) => {
     const anon = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
     const { error: errorEnvio } = await anon.auth.signInWithOtp({
       email,
-      options: { shouldCreateUser: false, emailRedirectTo: `${destino.origin}/mi-perfil` },
+      options: { shouldCreateUser: false, emailRedirectTo: `${destino.origin}${destino.pathname}` },
     });
     if (errorEnvio) console.error("enlace-mi-perfil: no se pudo enviar", errorEnvio.status ?? "", errorEnvio.code ?? "");
     return json({ ok: true });

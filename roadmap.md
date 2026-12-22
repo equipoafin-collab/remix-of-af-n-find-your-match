@@ -22,3 +22,6 @@
 - [x] Test DISC: fecha de nacimiento (solo mayores de 18, también en servidor), género y dos permisos separados.
 - [x] Perfil por correo sin duplicados y página «Mi perfil» con enlace al correo, retirada de permiso y petición de borrado.
 - [x] Colores, letra y logo nuevos en el test; comprobar el test completo y limpiar los datos de prueba.
+- [x] Seguridad: el test ya no acepta cualquier envío y la subida de fotos queda limitada a su formato.
+- [x] Encuesta semanal «Ellas contra ellos» en /encuesta, panel de preguntas y 17 preguntas de 2027.
+- [ ] Tras publicar la web: aplicar docs/pendiente/cerrar_tras_publicar.sql (cerrar la subida de fotos sin identificarse y exigir fecha y género en todos los tests). Espera a que la usuaria publique.

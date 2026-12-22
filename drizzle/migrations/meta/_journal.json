@@ -8,6 +8,20 @@
       "when": 1797938340569,
       "tag": "0000_disc_perfil_propio",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797940189917,
+      "tag": "0001_seguridad_disc_y_fotos",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797940364402,
+      "tag": "0002_encuesta_semanal",
+      "breakpoints": true
     }
   ]
 }

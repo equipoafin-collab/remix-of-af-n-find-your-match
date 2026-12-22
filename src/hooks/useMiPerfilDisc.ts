@@ -19,12 +19,12 @@ export function useMiPerfilDisc(userId: string | undefined) {
 }
 
 /** Pide el enlace de entrada; la respuesta es la misma tenga o no perfil ese correo. */
-export function usePedirEnlacePerfil() {
+export function usePedirEnlacePerfil(destino: "/mi-perfil" | "/encuesta" = "/mi-perfil") {
   return useMutation({
     mutationFn: (email: string) =>
       llamarFuncion<{ ok: true }>(
         "enlace-mi-perfil",
-        { email, volver: `${window.location.origin}/mi-perfil` },
+        { email, volver: `${window.location.origin}${destino}` },
         "No hemos podido enviar el enlace. Inténtalo de nuevo en unos minutos.",
       ),
   });

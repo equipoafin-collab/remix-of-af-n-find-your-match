@@ -6,7 +6,7 @@ import CampanaAlertas from "./alertas/CampanaAlertas";
 import ElegirContrasena from "./ElegirContrasena";
 import {
   LayoutDashboard, Users, Heart, CheckCircle2, ClipboardList,
-  StickyNote, CreditCard, Settings, LogOut, Sparkles, ListChecks, Menu,
+  StickyNote, CreditCard, Settings, LogOut, Sparkles, ListChecks, Menu, MessagesSquare,
 } from "lucide-react";
 
 const NAV = [
@@ -19,6 +19,7 @@ const NAV = [
   { to: "/admin/notas", icon: StickyNote, label: "Notas Privadas" },
   { to: "/admin/pagos", icon: CreditCard, label: "Pagos" },
   { to: "/admin/disc", icon: ClipboardList, label: "Test DISC" },
+  { to: "/admin/encuestas", icon: MessagesSquare, label: "Encuesta semanal" },
   { to: "/admin/configuracion", icon: Settings, label: "Configuración" },
 ];
 

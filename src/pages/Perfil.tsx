@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ElegirPlan from "@/components/cuestionario/ElegirPlan";
 import ReservaPsicologa from "@/components/cuestionario/ReservaPsicologa";
-import { useEstadoPago } from "@/hooks/cliente/pagoWeb";
+import { pedirSubidaFoto, useEstadoPago } from "@/hooks/cliente/pagoWeb";
 import { calculateDisc, type DiscResult } from "@/components/DiscSurvey";
 import { HIJOS, MAX_VALORES, PROVINCIAS, TIPO_RELACION, VALORES_IMPORTANTES } from "@/lib/preguntasClave";
 import { VERSION_CONSENTIMIENTO } from "@/lib/rgpd";
@@ -554,7 +554,7 @@ const Perfil = () => {
                       )}
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (!file) return;
@@ -562,12 +562,15 @@ const Perfil = () => {
                             toast({ title: "Foto demasiado grande", description: "Máximo 5 MB", variant: "destructive" });
                             return;
                           }
-                          const ext = file.name.split(".").pop() || "jpg";
-                          // El bucket es privado: se guarda la ruta, no una URL pública.
-                          const path = `perfiles/${crypto.randomUUID()}.${ext.toLowerCase()}`;
-                          const { error } = await supabase.storage.from("fotos-perfil").upload(path, file, { cacheControl: "3600", upsert: false });
-                          if (error) {
-                            toast({ title: "Error al subir foto", description: error.message, variant: "destructive" });
+                          // El bucket es privado y nadie sube sin identificarse: el pago da un permiso de un solo uso.
+                          let path: string;
+                          try {
+                            const subida = await pedirSubidaFoto(llave, file.type);
+                            const { error } = await supabase.storage.from("fotos-perfil").uploadToSignedUrl(subida.ruta, subida.token, file, { contentType: file.type });
+                            if (error) throw error;
+                            path = subida.ruta;
+                          } catch (e) {
+                            toast({ title: "Error al subir foto", description: e instanceof Error ? e.message : "Inténtalo de nuevo.", variant: "destructive" });
                             return;
                           }
                           update("foto_url", path);

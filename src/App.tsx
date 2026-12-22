@@ -10,6 +10,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 const Perfil = lazy(() => import("./pages/Perfil"));
 const MiPerfil = lazy(() => import("./pages/MiPerfil"));
+const Encuesta = lazy(() => import("./pages/Encuesta"));
 const PerfilDocumentos = lazy(() => import("./pages/PerfilDocumentos"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AccesoAdmin = lazy(() => import("./pages/AccesoAdmin"));
@@ -19,6 +20,7 @@ const PerfilesList = lazy(() => import("./pages/admin/PerfilesList"));
 const PerfilDetalle = lazy(() => import("./pages/admin/PerfilDetalle"));
 const Pagos = lazy(() => import("./pages/admin/Pagos"));
 const TestDisc = lazy(() => import("./pages/admin/TestDisc"));
+const Encuestas = lazy(() => import("./pages/admin/Encuestas"));
 const Tareas = lazy(() => import("./pages/admin/Tareas"));
 const Alertas = lazy(() => import("./pages/admin/Alertas"));
 const Configuracion = lazy(() => import("./pages/admin/Configuracion"));
@@ -95,12 +97,14 @@ const RouteViews = () => {
               <Route path="alertas" element={<FiltrosDeUrl><Alertas /></FiltrosDeUrl>} />
               <Route path="pagos" element={<Pagos />} />
               <Route path="disc" element={<TestDisc />} />
+              <Route path="encuestas" element={<Encuestas />} />
               <Route path="configuracion" element={<Configuracion />} />
             </Route>
             {/* T6.3: el informe se genera ahora dentro de cada match (ficha → Matches). */}
             <Route path="/compatibilidad" element={<Navigate to="/admin" replace />} />
             <Route path="/quiz" element={<DiscQuiz />} />
             <Route path="/mi-perfil" element={<MiPerfil />} />
+            <Route path="/encuesta" element={<Encuesta />} />
             <Route path="/quienes-somos" element={<QuienesSomos />} />
             <Route path="/terminos" element={<Legal />} />
             <Route path="/privacidad" element={<Legal />} />

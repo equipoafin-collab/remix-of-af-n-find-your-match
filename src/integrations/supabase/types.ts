@@ -331,6 +331,95 @@ export type Database = {
         }
         Relationships: []
       }
+      encuesta_votos: {
+        Row: {
+          created_at: string
+          encuesta_id: string
+          genero: string
+          id: string
+          perfil_disc_id: string
+          prediccion_chicas: number | null
+          prediccion_chicos: number | null
+          respuesta: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          encuesta_id: string
+          genero: string
+          id?: string
+          perfil_disc_id: string
+          prediccion_chicas?: number | null
+          prediccion_chicos?: number | null
+          respuesta: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          encuesta_id?: string
+          genero?: string
+          id?: string
+          perfil_disc_id?: string
+          prediccion_chicas?: number | null
+          prediccion_chicos?: number | null
+          respuesta?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "encuesta_votos_encuesta_id_fkey"
+            columns: ["encuesta_id"]
+            isOneToOne: false
+            referencedRelation: "encuestas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "encuesta_votos_perfil_disc_id_fkey"
+            columns: ["perfil_disc_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles_disc"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      encuestas: {
+        Row: {
+          abre_at: string
+          cierra_at: string
+          created_at: string
+          created_by: string | null
+          id: string
+          opciones: string[]
+          pregunta: string
+          semana: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          abre_at: string
+          cierra_at: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          opciones: string[]
+          pregunta: string
+          semana: string
+          updated_at?: string
+        }
+        Update: {
+          abre_at?: string
+          cierra_at?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          opciones?: string[]
+          pregunta?: string
+          semana?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       enlaces_subida: {
         Row: {
           caduca_at: string
@@ -1464,6 +1553,7 @@ export type Database = {
         Args: { _accion: string; _perfil_ids: string[] }
         Returns: undefined
       }
+      borrar_encuesta: { Args: { _id: string }; Returns: undefined }
       buscar_notas: { Args: { _texto: string }; Returns: Json }
       cambiar_estado_cliente: {
         Args: {
@@ -1471,6 +1561,10 @@ export type Database = {
           _nuevo_estado: Database["public"]["Enums"]["estado_cliente"]
           _perfil_id: string
         }
+        Returns: undefined
+      }
+      completar_mi_perfil_disc: {
+        Args: { _fecha_nacimiento?: string; _genero?: string }
         Returns: undefined
       }
       confirmar_pago_stripe: {
@@ -1487,6 +1581,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      encuesta_resultados: { Args: { _encuesta_id: string }; Returns: Json }
+      encuestas_admin: { Args: Record<PropertyKey, never>; Returns: Json }
       estado_automatizaciones: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1499,6 +1595,15 @@ export type Database = {
         }[]
       }
       evaluar_automatizaciones: { Args: { _perfil_id?: string }; Returns: Json }
+      guardar_encuesta: {
+        Args: {
+          _id: string
+          _opciones: string[]
+          _pregunta: string
+          _semana: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1584,6 +1689,7 @@ export type Database = {
         }
       }
       mi_area: { Args: Record<PropertyKey, never>; Returns: Json }
+      mi_encuesta: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_perfil: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_perfil_disc: { Args: Record<PropertyKey, never>; Returns: Json }
       mi_perfil_id: { Args: Record<PropertyKey, never>; Returns: string }
@@ -1726,6 +1832,15 @@ export type Database = {
       suprimir_cliente: { Args: { _perfil_id: string }; Returns: Json }
       tiene_area: { Args: Record<PropertyKey, never>; Returns: boolean }
       usuario_por_email: { Args: { _email: string }; Returns: string }
+      votar_encuesta: {
+        Args: {
+          _encuesta_id: string
+          _prediccion_chicas?: number
+          _prediccion_chicos?: number
+          _respuesta: number
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       alerta_estado: "abierta" | "vista" | "resuelta"
