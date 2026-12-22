@@ -51,9 +51,7 @@ const Index = () => {
         <ScrollReveal>
           <Differentiators />
         </ScrollReveal>
-        <ScrollReveal>
-          <Pricing />
-        </ScrollReveal>
+        <Pricing />
         <ScrollReveal>
           <Testimonials />
         </ScrollReveal>
