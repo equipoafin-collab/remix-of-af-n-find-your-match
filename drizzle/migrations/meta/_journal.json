@@ -43,6 +43,13 @@
       "when": 1797943672757,
       "tag": "0005_quiz_permisos_minimos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797945617116,
+      "tag": "0006_acceso_panel_por_correo_verificado",
+      "breakpoints": true
     }
   ]
 }

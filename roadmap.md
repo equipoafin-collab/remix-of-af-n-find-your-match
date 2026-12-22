@@ -30,3 +30,4 @@
 - [ ] Correos de la encuesta: conectar el envío y su programación (lunes, miércoles y domingo). Espera a que la usuaria configure un dominio de envío propio; el interruptor sigue apagado.
 - [x] Quiz en directo «Ellas contra ellos» en /quiz-en-directo, sección «Quiz» del panel, puntuación en «Mi perfil» y demo en /quiz-demo.
 - [x] «Quiénes somos» como historia por escenas, con Teresa en lugar de Ana y el bloque del equipo de psicólogos.
+- [x] Acceso al panel para equipo.afin@gmail.com, activado al verificar el correo, y enlace «Crear o recuperar contraseña» en /admin/login.

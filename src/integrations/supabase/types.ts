@@ -60,6 +60,22 @@ export type Database = {
           },
         ]
       }
+      accesos_panel_pendientes: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
       alertas: {
         Row: {
           clave_unica: string | null

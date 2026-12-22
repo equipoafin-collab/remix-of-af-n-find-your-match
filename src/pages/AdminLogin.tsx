@@ -7,6 +7,8 @@ const AdminLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [avisoEnlace, setAvisoEnlace] = useState<string | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -66,6 +68,24 @@ const AdminLogin = () => {
     navigate("/admin", { replace: true });
   };
 
+  // El aviso es el mismo tenga o no acceso ese correo: no se revela quién administra el panel.
+  const pedirEnlace = async () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      toast({ title: "Escribe arriba tu correo", variant: "destructive" });
+      return;
+    }
+    setEnviando(true);
+    const { error } = await supabase.functions.invoke("enlace-panel", {
+      body: { email: email.trim(), volver: `${window.location.origin}/admin/acceso` },
+    });
+    setEnviando(false);
+    setAvisoEnlace(
+      error
+        ? "No hemos podido enviar el enlace. Inténtalo de nuevo en unos minutos."
+        : "Si ese correo tiene acceso al panel, recibirá en unos minutos un enlace para elegir su contraseña. Mira también en la carpeta de spam.",
+    );
+  };
+
   return (
     <main className="min-h-screen bg-background flex items-center justify-center px-6">
       <div className="w-full max-w-sm">
@@ -103,9 +123,17 @@ const AdminLogin = () => {
             {loading ? "Accediendo..." : "Entrar"}
           </button>
         </form>
-        <p className="font-body text-xs text-muted-foreground text-center mt-6">
-          ¿Primera vez o has olvidado la contraseña? Pide un enlace de acceso a otra administradora (Configuración → Administradoras).
-        </p>
+        <div className="text-center mt-6 space-y-3">
+          <button
+            type="button"
+            onClick={pedirEnlace}
+            disabled={enviando}
+            className="font-body text-sm text-foreground underline underline-offset-4 hover:opacity-80 disabled:opacity-50"
+          >
+            {enviando ? "Enviando…" : "Crear o recuperar contraseña"}
+          </button>
+          {avisoEnlace && <p role="status" className="font-body text-sm text-muted-foreground">{avisoEnlace}</p>}
+        </div>
       </div>
     </main>
   );
