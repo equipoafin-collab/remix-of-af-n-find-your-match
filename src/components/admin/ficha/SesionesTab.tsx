@@ -4,6 +4,7 @@ import { Plus, Loader2, Video, ChevronDown } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Constants } from "@/integrations/supabase/types";
 import { useActualizarSesion, useCrearSesion, useSesiones } from "@/hooks/admin/useSesiones";
+import { sesionesHechas } from "@/lib/ficha";
 import type { Perfil, Sesion } from "@/types/admin";
 import PanelResumen from "./PanelResumen";
 
@@ -96,7 +97,7 @@ const NuevaSesion = ({ perfil, hayPrimera, cerrar }: { perfil: Perfil; hayPrimer
   );
 };
 
-const FilaSesion = ({ sesion, perfil }: { sesion: Sesion; perfil: Perfil }) => {
+const FilaSesion = ({ sesion, perfil, numero }: { sesion: Sesion; perfil: Perfil; numero: number }) => {
   const actualizar = useActualizarSesion();
   const [abierta, setAbierta] = useState(false);
   const estado = actualizar.isPending && actualizar.variables?.cambios.estado ? actualizar.variables.cambios.estado : sesion.estado;
@@ -113,6 +114,7 @@ const FilaSesion = ({ sesion, perfil }: { sesion: Sesion; perfil: Perfil }) => {
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex-1 min-w-[220px]">
           <p className="font-body text-sm font-medium text-foreground">
+            {numero > 0 && <span className="font-semibold">Sesión {numero} · </span>}
             {new Date(sesion.fecha_hora).toLocaleString("es-ES", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
           </p>
           <p className="font-body text-xs text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
@@ -156,6 +158,7 @@ const FilaSesion = ({ sesion, perfil }: { sesion: Sesion; perfil: Perfil }) => {
 const SesionesTab = ({ perfil }: { perfil: Perfil }) => {
   const { data: sesiones = [], isLoading, error } = useSesiones(perfil.id);
   const [creando, setCreando] = useState(false);
+  const hechas = sesionesHechas(sesiones);
   const hayPrimera = sesiones.some((s) => s.tipo === "primera" && s.estado !== "cancelada");
 
   return (
@@ -176,7 +179,7 @@ const SesionesTab = ({ perfil }: { perfil: Perfil }) => {
       ) : sesiones.length === 0 ? (
         <p className="px-5 py-4 border-t border-border font-body text-sm text-muted-foreground">Aún no hay sesiones. Programa la primera con "Nueva sesión".</p>
       ) : (
-        <ul>{sesiones.map((s) => <FilaSesion key={s.id} sesion={s} perfil={perfil} />)}</ul>
+        <ul>{sesiones.map((s) => <FilaSesion key={s.id} sesion={s} perfil={perfil} numero={hechas.indexOf(s) + 1} />)}</ul>
       )}
     </section>
   );

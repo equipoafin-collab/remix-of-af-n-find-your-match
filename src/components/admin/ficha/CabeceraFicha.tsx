@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, Cake, User, Trophy, CalendarClock, ListChecks } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useSesiones } from "@/hooks/admin/useSesiones";
+import { sesionesHechas } from "@/lib/ficha";
 import { useUpdatePerfil } from "@/hooks/admin/usePerfiles";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { EstadoBadge, PlanBadge, SinRevisarBadge } from "@/components/admin/Badges";
@@ -32,6 +34,24 @@ const calidadPerfil = (p: Perfil) => {
 
 // Fechas YYYY-MM-DD: se formatean como fecha local para que no cambie de día por la zona horaria.
 const fechaCorta = (fecha: string) => new Date(`${fecha}T00:00`).toLocaleDateString("es-ES");
+
+/** Qué sesiones ha tenido y cuándo; cada una lleva a sus notas. */
+const FechasSesiones = ({ perfilId }: { perfilId: string }) => {
+  const { data } = useSesiones(perfilId);
+  const hechas = sesionesHechas(data ?? []);
+  if (!hechas.length) return null;
+  return (
+    <ol className="mt-2 space-y-0.5">
+      {hechas.map((s, i) => (
+        <li key={s.id} className="font-body text-xs text-muted-foreground tabular-nums">
+          <Link to="?tab=sesiones" className="hover:text-foreground hover:underline">
+            {i + 1}.ª · {new Date(s.fecha_hora).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+};
 
 const Revisado = ({ perfil }: { perfil: Perfil }) => {
   const updatePerfil = useUpdatePerfil();
@@ -103,6 +123,7 @@ const CabeceraFicha = ({ cliente: p }: { cliente: Cliente }) => {
             ) : (
               <p className="font-body text-sm text-muted-foreground mt-0.5">Sin plan contratado</p>
             )}
+            <FechasSesiones perfilId={p.id} />
             {(p.plan_inicio || p.plan_fin) && (
               <p className="font-body text-xs text-muted-foreground mt-1">
                 Plan: {p.plan_inicio ? fechaCorta(p.plan_inicio) : "…"} – {p.plan_fin ? fechaCorta(p.plan_fin) : "…"}

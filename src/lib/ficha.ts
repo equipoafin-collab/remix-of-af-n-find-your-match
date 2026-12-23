@@ -18,6 +18,10 @@ export function siguientePaso(p: DatosPaso): string {
   return p.sugerencias_pendientes > 0 ? "Revisar con quién encaja" : "Buscar con quién encaja";
 }
 
+/** Las sesiones que ya se han hecho, de la primera a la última; su posición es el número de sesión. */
+export const sesionesHechas = <T extends { estado: string; fecha_hora: string }>(sesiones: T[]): T[] =>
+  sesiones.filter((s) => s.estado === "realizada").sort((a, b) => Date.parse(a.fecha_hora) - Date.parse(b.fecha_hora));
+
 /** Lo que se sabe de la persona por su test y lo imprescindible para poder buscarle pareja. */
 export interface DatosFicha {
   nombre_completo: string;

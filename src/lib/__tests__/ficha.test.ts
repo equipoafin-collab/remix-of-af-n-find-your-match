@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { datosDesdeTest, errorFicha, fichaDesdeTest, siguientePaso, type DatosFicha } from "@/lib/ficha";
+import { datosDesdeTest, errorFicha, fichaDesdeTest, sesionesHechas, siguientePaso, type DatosFicha } from "@/lib/ficha";
 
 const persona = {
   estado_cliente: "activo" as const, disc_perfil: "I", plan: "premium" as const, sesiones_realizadas: 1,
@@ -19,6 +19,14 @@ describe("siguientePaso", () => {
 
   it("una baja nunca lleva a buscar candidatos", () => {
     expect(siguientePaso({ ...persona, estado_cliente: "baja", sugerencias_pendientes: 3 })).toBe("De baja: no se sugiere a nadie");
+  });
+});
+
+describe("sesionesHechas", () => {
+  it("solo las realizadas y de la primera a la última", () => {
+    const s = (fecha_hora: string, estado: string) => ({ fecha_hora, estado });
+    const lista = [s("2026-12-30T10:00:00Z", "programada"), s("2026-12-15T10:00:00Z", "realizada"), s("2026-12-08T10:00:00Z", "no_asistio"), s("2026-12-01T10:00:00Z", "realizada")];
+    expect(sesionesHechas(lista).map((x) => x.fecha_hora.slice(0, 10))).toEqual(["2026-12-01", "2026-12-15"]);
   });
 });
 
