@@ -16,15 +16,3 @@ export const Section = ({ title, icon: Icon, children }: { title: string; icon: 
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{children}</div>
   </section>
 );
-
-export const Scale = ({ label, value }: { label: string; value: number | null }) => (
-  <div>
-    <p className="font-body text-[11px] uppercase tracking-wider text-muted-foreground mb-1">{label}</p>
-    <div className="flex items-center gap-2">
-      <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-        <div className="h-full bg-gold" style={{ width: `${((value || 0) / 5) * 100}%` }} />
-      </div>
-      <span className="font-body text-xs text-muted-foreground tabular-nums">{value ?? 0}/5</span>
-    </div>
-  </div>
-);
