@@ -6,6 +6,11 @@ describe("construirConfiguracion", () => {
     expect(construirConfiguracion([])).toEqual(CONFIGURACION_POR_DEFECTO);
   });
 
+  it("mantiene las tarifas de respaldo y el pago único de tres meses", () => {
+    expect(CONFIGURACION_POR_DEFECTO.precio_plan).toEqual({ esencial: 119, premium: 199 });
+    expect(CONFIGURACION_POR_DEFECTO.meses_plan).toBe(3);
+  });
+
   it("los valores guardados sustituyen a los por defecto y el resto se conserva", () => {
     const config = construirConfiguracion([
       { clave: "dias_sin_seguimiento", valor: 30 },

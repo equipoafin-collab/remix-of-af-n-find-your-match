@@ -49,3 +49,5 @@
 - [x] Resto de la web: secciones a toda pantalla de colores planos alternos, titulares enormes en rotulador con una palabra rodeada o subrayada que se dibuja sola, muy poco texto con «Ver más», y más post-its (pasos, diferencias, precios que se levantan, pared de testimonios, nota del café).
 - [x] Comprobar portada, test, reto y Quiénes somos en móvil y ordenador.
 - [ ] Pendiente de decidir: llevar las secciones de colores y el rotulador también a la página del reto, «Mi perfil», la demo y las legales (ahora conservan el fondo oscuro con post-its).
+- [x] Actualizar únicamente los precios a 119/199 €/mes (IVA incluido) y el cobro de tres meses a 357/597 €; portada y elegir plan comprobados en móvil/ordenador, servidor y pruebas de Stripe comprobados; pagos y clientes intactos.
+- [ ] Cuatro preguntas y revisión del juego: detenido por petición de no tocar el juego; falta concretar cuatro por partida o cuatro nuevas.

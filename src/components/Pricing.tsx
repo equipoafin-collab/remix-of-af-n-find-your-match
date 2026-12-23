@@ -47,6 +47,7 @@ const PlanEscondido = ({ plan }: { plan: (typeof plans)[number] }) => {
           <span className="font-display text-5xl">€{plan.price}</span>
           <span className="font-body text-sm">{plan.period}</span>
         </p>
+        <p className="font-body text-sm">IVA incluido</p>
         <ul className="mb-7 mt-5 flex-1 space-y-3">
           {plan.features.map((feature) => (
             <li key={feature} className="flex items-start gap-3 font-body text-sm leading-relaxed">
