@@ -8,10 +8,11 @@ import { useAgendaHoy, useDashboardResumen, useSinRevisar, type DashboardResumen
 import { useAlertas } from "@/hooks/admin/useAlertas";
 import { useTareas } from "@/hooks/admin/useTareas";
 import { usePagos } from "@/hooks/admin/usePagos";
-import { useConteoDisc } from "@/hooks/admin/useConteoDisc";
+import { useTestsEmbudo } from "@/hooks/admin/useTestsEmbudo";
 import { SIN_REVISAR } from "@/hooks/admin/useClientes";
 import { ListaAlertas } from "@/components/admin/alertas/ListaAlertas";
 import { ListaTareas } from "@/components/admin/tareas/ListaTareas";
+import { conversionDisc, pagosCobrados } from "@/lib/embudo";
 
 // T8.2 · Dashboard: los indicadores del PDF (dashboard_resumen, T8.1), cada uno enlazado a su listado filtrado
 // con las mismas condiciones, y la agenda, alertas, tareas y perfiles compatibles del día.
@@ -179,19 +180,29 @@ const NuevosCompatibles = () => {
   );
 };
 
+/** Una cifra de la cabecera: si no se pudo cargar lo dice, en vez de enseñar un cero. */
+const Cifra = ({ valor, error }: { valor: string | number | undefined; error: Error | null }) =>
+  valor === undefined && error
+    ? <strong className="text-rose-700" title={error.message}>no disponible</strong>
+    : <strong className="text-foreground">{valor ?? "…"}</strong>;
+
 const Captacion = () => {
   const sinRevisar = useSinRevisar();
   const pagos = usePagos();
-  const discs = useConteoDisc();
-  const nPagos = pagos.data?.length ?? 0;
-  const leads = discs.data ?? 0;
+  const tests = useTestsEmbudo();
+  const conversion = tests.data && pagos.data && conversionDisc(tests.data, pagos.data);
   return (
     <p className="font-body text-sm text-muted-foreground flex flex-wrap gap-x-6 gap-y-1">
       <Link to={`/admin/perfiles?estado=${encodeURIComponent(SIN_REVISAR)}`} className="hover:text-foreground">
-        Perfiles sin revisar: <strong className="text-foreground">{sinRevisar.data ?? "…"}</strong>
+        Perfiles sin revisar: <Cifra valor={sinRevisar.data} error={sinRevisar.error} />
       </Link>
-      <Link to="/admin/pagos" className="hover:text-foreground">Pagos registrados: <strong className="text-foreground">{nPagos}</strong></Link>
-      <Link to="/admin/disc" className="hover:text-foreground">Conversión test DISC → pago: <strong className="text-foreground">{leads > 0 ? Math.round((nPagos / leads) * 100) : 0} %</strong></Link>
+      <Link to="/admin/pagos" className="hover:text-foreground">
+        Pagos cobrados: <Cifra valor={pagos.data && pagosCobrados(pagos.data).length} error={pagos.error} />
+      </Link>
+      <Link to="/admin/disc" className="hover:text-foreground" title="Personas que hicieron el test y pagaron ese día o después">
+        Conversión test DISC → pago:{" "}
+        <Cifra valor={conversion && (conversion.porcentaje === null ? "sin tests" : `${conversion.porcentaje} %`)} error={tests.error ?? pagos.error} />
+      </Link>
     </p>
   );
 };

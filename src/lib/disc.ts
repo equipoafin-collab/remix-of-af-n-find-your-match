@@ -44,7 +44,7 @@ export function resumenDisc(scores: Record<DiscType, number> | null) {
   };
 }
 
-const normalizarEmail = (email: string) => email.trim().toLowerCase();
+export const normalizarEmail = (email: string) => email.trim().toLowerCase();
 
 /**
  * T10.5 · Cada test con la ficha de su email. La base de datos enlaza la ficha con el test más reciente;
