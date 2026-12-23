@@ -10,6 +10,7 @@ import { useTareas } from "@/hooks/admin/useTareas";
 import { usePagos } from "@/hooks/admin/usePagos";
 import { useTestsEmbudo } from "@/hooks/admin/useTestsEmbudo";
 import { SIN_REVISAR } from "@/hooks/admin/useClientes";
+import PersonasRecientes from "@/components/admin/PersonasRecientes";
 import { ListaAlertas } from "@/components/admin/alertas/ListaAlertas";
 import { ListaTareas } from "@/components/admin/tareas/ListaTareas";
 import { conversionDisc, pagosCobrados } from "@/lib/embudo";
@@ -47,6 +48,10 @@ const kpis = (r: DashboardResumen): Kpi[] => [
   { label: "Nuevos compatibles (IA)", valor: r.nuevos_compatibles, icon: Sparkles, to: "#compatibles", hint: "7 días, sin decidir" },
   { label: "Alertas urgentes", valor: r.alertas_urgentes, icon: AlertTriangle, to: "/admin/alertas?severidad=urgente", tono: "urgente" },
 ];
+
+// Las cuatro que se miran cada día; el resto se despliega.
+const PRINCIPALES = ["Clientes activos", "Sesiones de hoy", "Pendientes de matching", "Alertas urgentes"];
+const rejilla = "grid grid-cols-2 xl:grid-cols-4 gap-4";
 
 const TarjetaKpi = ({ kpi }: { kpi: Kpi }) => {
   const color = kpi.valor > 0 && kpi.tono === "urgente" ? "text-rose-600"
@@ -221,13 +226,15 @@ const AdminDashboardHome = () => {
         <Captacion />
       </header>
 
+      <PersonasRecientes />
+
       {error ? (
         <p className="font-body text-sm text-rose-700">No se pudieron cargar los indicadores: {error.message}</p>
       ) : isLoading || !resumen ? (
         <p className="font-body text-sm text-muted-foreground">Cargando indicadores…</p>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-          {kpis(resumen).map((k) => <TarjetaKpi key={k.label} kpi={k} />)}
+        <div className={rejilla}>
+          {kpis(resumen).filter((k) => PRINCIPALES.includes(k.label)).map((k) => <TarjetaKpi key={k.label} kpi={k} />)}
         </div>
       )}
 
@@ -237,6 +244,15 @@ const AdminDashboardHome = () => {
         <TareasPendientes />
         <NuevosCompatibles />
       </div>
+
+      {resumen && (
+        <details>
+          <summary className="cursor-pointer font-body text-sm text-muted-foreground hover:text-foreground">Ver más indicadores</summary>
+          <div className={`${rejilla} mt-4`}>
+            {kpis(resumen).filter((k) => !PRINCIPALES.includes(k.label)).map((k) => <TarjetaKpi key={k.label} kpi={k} />)}
+          </div>
+        </details>
+      )}
     </div>
   );
 };

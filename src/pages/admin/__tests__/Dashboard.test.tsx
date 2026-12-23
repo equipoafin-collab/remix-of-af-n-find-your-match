@@ -15,6 +15,7 @@ vi.mock("@/hooks/admin/useAlertas", () => ({ useAlertas: () => ({ data: [], erro
 vi.mock("@/hooks/admin/useTareas", () => ({ useTareas: () => ({ data: [], error: null, isLoading: false }) }));
 vi.mock("@/hooks/admin/usePagos", () => ({ usePagos: () => estado.pagos }));
 vi.mock("@/hooks/admin/useTestsEmbudo", () => ({ useTestsEmbudo: () => estado.tests }));
+vi.mock("@/components/admin/PersonasRecientes", () => ({ default: () => null }));
 vi.mock("@/components/admin/alertas/ListaAlertas", () => ({ ListaAlertas: () => null }));
 vi.mock("@/components/admin/tareas/ListaTareas", () => ({ ListaTareas: () => null }));
 

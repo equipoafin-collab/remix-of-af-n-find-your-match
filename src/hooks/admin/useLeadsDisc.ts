@@ -9,10 +9,11 @@ export function useLeadsDisc() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("disc_results")
-        .select("id, created_at, name, email, telefono, primary_style, secondary_style, score_d, score_i, score_s, score_c, percent_d, percent_i, percent_s, percent_c, pdf_path, perfiles(id)")
+        .select("id, created_at, name, email, telefono, genero, fecha_nacimiento, primary_style, secondary_style, score_d, score_i, score_s, score_c, percent_d, percent_i, percent_s, percent_c, pdf_path, perfiles(id)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return conFicha(data);
     },
   });
 }
+export type LeadDisc = NonNullable<ReturnType<typeof useLeadsDisc>["data"]>[number];

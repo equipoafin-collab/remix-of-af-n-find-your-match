@@ -21,7 +21,14 @@ async function calcular(perfilId: string, forzar: boolean): Promise<ResultadoCal
   return data;
 }
 
-const PERSONA = "id, nombre_completo, edad, zona, ciudad, plan, foto_url, mostrar_en_propuestas";
+const PERSONA = "id, nombre_completo, edad, zona, ciudad, plan, foto_url, mostrar_en_propuestas, estado_cliente";
+
+/**
+ * Nadie de baja, en pausa o finalizado se propone. La base de datos ya caduca esas sugerencias al cambiar el estado;
+ * esto evita enseñar una que se haya guardado justo a la vez. Las ya decididas se conservan como historial.
+ */
+const proponible = (s: { estado: string; candidato: { estado_cliente: string } | null }) =>
+  s.estado !== "pendiente" || s.candidato?.estado_cliente === "activo";
 
 // Las guardadas se leen al instante; las caducadas no se muestran.
 export function useSugerencias(perfilId: string) {
@@ -35,7 +42,7 @@ export function useSugerencias(perfilId: string) {
         .neq("estado", "caducada")
         .order("score", { ascending: false });
       if (error) throw error;
-      return data;
+      return data.filter(proponible);
     },
   });
 }
@@ -58,7 +65,8 @@ export function useSugerenciasPendientes() {
         .order("score", { ascending: false })
         .limit(MAX_PENDIENTES);
       if (error) throw error;
-      return { sugerencias: data, total: count ?? data.length };
+      const sugerencias = data.filter(proponible);
+      return { sugerencias, total: (count ?? data.length) - (data.length - sugerencias.length) };
     },
   });
 }

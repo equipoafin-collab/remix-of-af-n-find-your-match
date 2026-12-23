@@ -187,7 +187,7 @@ const MatchesTab = ({ perfil }: { perfil: Perfil }) => {
         <p className="px-5 py-4 border-t border-border font-body text-sm text-muted-foreground">Cargando matches…</p>
       ) : matches.length === 0 ? (
         <p className="px-5 py-4 border-t border-border font-body text-sm text-muted-foreground">
-          Aún no hay matches. Se crean al aceptar una sugerencia en Sugerencias IA o con "Crear match".
+          Aún no hay matches. Se crean al aceptar una sugerencia en Compatibilidad o con "Crear match".
         </p>
       ) : (
         <ul>{matches.map((m) => <FilaMatch key={m.id} match={m} perfilId={perfil.id} />)}</ul>

@@ -7,25 +7,23 @@ import { useAprenderDelArea } from "@/hooks/admin/useAprendizaje";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Perfil } from "@/types/admin";
 import CabeceraFicha from "@/components/admin/ficha/CabeceraFicha";
-import PdfDiscFicha from "@/components/admin/ficha/PdfDiscFicha";
 import AlertasCliente from "@/components/admin/ficha/AlertasCliente";
 import ResumenTab from "@/components/admin/ficha/ResumenTab";
 import SugerenciasTab from "@/components/admin/ficha/SugerenciasTab";
-import NotasTab from "@/components/admin/ficha/NotasTab";
-import SesionesTab from "@/components/admin/ficha/SesionesTab";
 import MatchesTab from "@/components/admin/ficha/MatchesTab";
 import TareasTab from "@/components/admin/ficha/TareasTab";
 import CuestionarioTab from "@/components/admin/ficha/CuestionarioTab";
 import DocumentosTab from "@/components/admin/ficha/DocumentosTab";
 
-// Orden de la sección T2.1. Una pestaña sin componente sale deshabilitada ("Próximamente").
+// Sesiones, notas y grabación están dentro de la ficha: sus enlaces (?tab=…) la abren en ese bloque.
+const BLOQUES_FICHA = ["sesiones", "notas", "grabacion"];
+
+// Una pestaña sin componente sale deshabilitada ("Próximamente").
 const PESTANAS: { id: string; label: string; Contenido?: ComponentType<{ perfil: Perfil }> }[] = [
-  { id: "resumen", label: "Resumen", Contenido: ResumenTab },
-  { id: "sugerencias", label: "Sugerencias IA", Contenido: SugerenciasTab },
-  { id: "sesiones", label: "Sesiones", Contenido: SesionesTab },
+  { id: "resumen", label: "Ficha", Contenido: ResumenTab },
+  { id: "sugerencias", label: "Compatibilidad", Contenido: SugerenciasTab },
   { id: "matches", label: "Matches", Contenido: MatchesTab },
   { id: "tareas", label: "Tareas", Contenido: TareasTab },
-  { id: "notas", label: "Notas", Contenido: NotasTab },
   { id: "cuestionario", label: "Cuestionario", Contenido: CuestionarioTab },
   { id: "documentos", label: "Documentos", Contenido: DocumentosTab },
 ];
@@ -39,7 +37,8 @@ const PerfilDetalle = () => {
   useCalculoAutomatico(id);
   // T19.7: y aprende de lo que el cliente haya hecho en su área desde la última vez (rondas y feedback).
   useAprenderDelArea(id);
-  const pestana = params.get("tab") ?? "resumen";
+  const tab = params.get("tab") ?? "resumen";
+  const pestana = BLOQUES_FICHA.includes(tab) ? "resumen" : tab;
 
   if (loading) return <div className="p-8 font-body text-muted-foreground">Cargando perfil…</div>;
   if (!cliente) return <div className="p-8 font-body text-muted-foreground">Perfil no encontrado.</div>;
@@ -51,7 +50,6 @@ const PerfilDetalle = () => {
       </button>
 
       <CabeceraFicha cliente={cliente} />
-      <PdfDiscFicha perfil={cliente} />
       <AlertasCliente perfilId={cliente.id} />
 
       <Tabs value={pestana} onValueChange={(tab) => setParams({ tab }, { replace: true })}>

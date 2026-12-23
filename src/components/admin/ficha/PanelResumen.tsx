@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles, Loader2, CheckCircle2, RefreshCw } from "lucide-react";
+import { Sparkles, Loader2, CheckCircle2, RefreshCw, Save } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useActualizarSesion } from "@/hooks/admin/useSesiones";
 import { useGenerarResumen, useGuardarResumen, type ResumenSesion } from "@/hooks/admin/useResumenSesion";
@@ -78,6 +78,15 @@ const PanelResumen = ({ sesion }: { sesion: Sesion }) => {
   const resumen = sesion.resumen_ia ? validarResumen(sesion.resumen_ia) : null;
   const ocupado = actualizar.isPending || generar.isPending;
 
+  const guardarNotas = () =>
+    actualizar.mutate(
+      { id: sesion.id, cambios: { notas_brutas: notas } },
+      {
+        onSuccess: () => toast({ title: "Notas guardadas" }),
+        onError: (error) => toast({ title: "No se pudieron guardar las notas", description: error.message, variant: "destructive" }),
+      },
+    );
+
   const generarResumen = async () => {
     if (sesion.resumen_estado === "revisado" && !confirm("Se sustituirá el resumen revisado por un borrador nuevo. ¿Seguir?")) return;
     // La función lee las notas guardadas en la sesión: se guardan antes si han cambiado.
@@ -102,14 +111,23 @@ const PanelResumen = ({ sesion }: { sesion: Sesion }) => {
           placeholder="Pega aquí tus notas o la transcripción de la sesión…"
           className={campo}
         />
+        <div className="mt-2 flex flex-wrap gap-2">
+        <button
+          onClick={guardarNotas}
+          disabled={ocupado || notas === (sesion.notas_brutas ?? "")}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-foreground text-background font-body text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+        >
+          <Save className="w-4 h-4" /> Guardar notas
+        </button>
         <button
           onClick={generarResumen}
           disabled={ocupado || !notas.trim()}
-          className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold text-accent-foreground font-body text-sm font-semibold hover:bg-gold/90 disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold text-accent-foreground font-body text-sm font-semibold hover:bg-gold/90 disabled:opacity-50"
         >
           {generar.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : resumen ? <RefreshCw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
           {generar.isPending ? "Generando resumen…" : resumen ? "Regenerar con IA" : "Generar resumen con IA"}
         </button>
+        </div>
       </div>
 
       {resumen && (

@@ -115,7 +115,7 @@ const NotasTab = ({ perfil }: { perfil: Perfil }) => {
     <section className="bg-card border border-border rounded-2xl overflow-hidden">
       <div className="p-5 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h3 className="font-display text-sm font-semibold text-foreground">Notas privadas (solo admin)</h3>
+          <h3 className="font-display text-sm font-semibold text-foreground">Bloc de notas (privado, solo el equipo)</h3>
           <p className="font-body text-xs text-muted-foreground">
             Último seguimiento: {perfil.ultimo_seguimiento_at ? fecha(perfil.ultimo_seguimiento_at) : "—"}
           </p>

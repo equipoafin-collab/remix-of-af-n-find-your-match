@@ -56,14 +56,14 @@ const Revisado = ({ perfil }: { perfil: Perfil }) => {
   );
 };
 
-// Siempre visible (sticky) sobre las pestañas. Las alertas del cliente van en la banda de debajo (AlertasCliente).
+// Sobre las pestañas; no se queda fija porque la ficha es una sola página larga. Las alertas del cliente van en la banda de debajo (AlertasCliente).
 const CabeceraFicha = ({ cliente: p }: { cliente: Cliente }) => {
   const calidad = useMemo(() => calidadPerfil(p), [p]);
   const conPlan = !!p.plan || p.sesiones_contratadas > 0;
   const progreso = p.sesiones_contratadas > 0 ? Math.min(100, (p.sesiones_realizadas / p.sesiones_contratadas) * 100) : 0;
 
   return (
-    <div className="md:sticky md:top-0 z-20 -mx-4 px-4 md:-mx-8 md:px-8 py-3 bg-background/95 backdrop-blur">
+    <div>
       <div className="bg-card border border-border rounded-2xl p-5 flex items-start gap-5 flex-wrap">
         <FotoPerfil path={p.foto_url} nombre={p.nombre_completo} className="w-16 h-16 rounded-2xl text-xl" />
 
@@ -90,7 +90,7 @@ const CabeceraFicha = ({ cliente: p }: { cliente: Cliente }) => {
 
         <div className="w-56 space-y-3">
           <div>
-            <p className="font-body text-[11px] uppercase tracking-wider text-muted-foreground">Sesiones</p>
+            <p className="font-body text-[11px] uppercase tracking-wider text-muted-foreground">Sesiones con la psicóloga</p>
             {conPlan ? (
               <>
                 <p className="font-body text-sm text-foreground mt-0.5 tabular-nums">

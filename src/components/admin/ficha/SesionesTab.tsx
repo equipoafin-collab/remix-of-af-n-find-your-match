@@ -119,7 +119,7 @@ const FilaSesion = ({ sesion, perfil }: { sesion: Sesion; perfil: Perfil }) => {
             {sesion.duracion_min} min
             {sesion.tipo === "primera" && <span className={`${badge} bg-gold/15 text-foreground border-gold/40`}>Primera sesión</span>}
             {sesion.tipo === "primera" && perfil.video_presentacion_path && (
-              <Link to="?tab=resumen" className="inline-flex items-center gap-1 text-gold-texto hover:underline">
+              <Link to="?tab=grabacion" className="inline-flex items-center gap-1 text-gold-texto hover:underline">
                 <Video className="w-3 h-3" /> Grabación
               </Link>
             )}
@@ -129,9 +129,9 @@ const FilaSesion = ({ sesion, perfil }: { sesion: Sesion; perfil: Perfil }) => {
           <button
             onClick={() => setAbierta(!abierta)}
             className={`${badge} inline-flex items-center gap-1 hover:opacity-80 ${RESUMEN[sesion.resumen_estado].color}`}
-            title={abierta ? "Ocultar notas y resumen" : "Ver notas y resumen"}
+            title={RESUMEN[sesion.resumen_estado].label}
           >
-            {RESUMEN[sesion.resumen_estado].label}
+            {abierta ? "Cerrar notas" : sesion.notas_brutas ? "Ver notas" : "Escribir notas"}
             <ChevronDown className={`w-3 h-3 transition-transform ${abierta ? "rotate-180" : ""}`} />
           </button>
         )}
@@ -145,6 +145,9 @@ const FilaSesion = ({ sesion, perfil }: { sesion: Sesion; perfil: Perfil }) => {
           {Constants.public.Enums.sesion_estado.map((e) => <option key={e} value={e}>{ESTADO[e].label}</option>)}
         </select>
       </div>
+      {!abierta && sesion.notas_brutas && (
+        <p className="mt-2 font-body text-sm text-muted-foreground whitespace-pre-wrap line-clamp-3">{sesion.notas_brutas}</p>
+      )}
       {abierta && estado === "realizada" && <PanelResumen sesion={sesion} />}
     </li>
   );
@@ -158,7 +161,7 @@ const SesionesTab = ({ perfil }: { perfil: Perfil }) => {
   return (
     <section className="bg-card border border-border rounded-2xl overflow-hidden">
       <div className="p-5 flex items-center justify-between gap-3">
-        <h3 className="font-display text-sm font-semibold text-foreground">Sesiones</h3>
+        <h3 className="font-display text-sm font-semibold text-foreground">Sesiones y sus notas</h3>
         {!creando && (
           <button onClick={() => setCreando(true)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gold text-accent-foreground text-xs font-body font-semibold">
             <Plus className="w-3.5 h-3.5" /> Nueva sesión

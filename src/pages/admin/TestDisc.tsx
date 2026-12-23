@@ -5,6 +5,7 @@ import { useLeadsDisc } from "@/hooks/admin/useLeadsDisc";
 import { useSolicitudesBorradoDisc } from "@/hooks/admin/useSolicitudesBorradoDisc";
 import { DISC_META, type DiscType } from "@/lib/disc";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import CrearFicha from "@/components/admin/CrearFicha";
 import PdfResultadoDisc from "@/components/admin/PdfResultadoDisc";
 
 const estilo = (letra: string) => DISC_META[letra as DiscType]?.title ?? letra;
@@ -99,7 +100,7 @@ const TestDisc = () => {
                     {t.ficha ? (
                       <Link to={`/admin/perfiles/${t.ficha}`} className="text-gold-texto hover:underline font-medium">Ver ficha</Link>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200">Sin ficha</span>
+                      <CrearFicha test={t} />
                     )}
                   </td>
                 </tr>
