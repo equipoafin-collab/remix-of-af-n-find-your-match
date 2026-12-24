@@ -33,6 +33,8 @@ describe("innegociables", () => {
     [{ importa_politica: true, politica_pareja: "Centro" }, { ideologia: "Centro" }],
     [{ hijos: "No quiero tener" }, { hijos: "Tengo" }],
     [{ hijos: "No quiero tener" }, { hijos: "No tengo" }],
+    [{ hijos: "No quiero tener", condiciones: exige("hijos", ["Tengo", "No quiero tener"]) }, { hijos: "Tengo" }],
+    [{ importa_religion: true, religion: "Ateo" }, { religion: "Catolicismo" }],
   ])("coincide con lo que excluye el matching: %o y %o", (a, b) => {
     const [x, y] = [persona(a), persona(b)];
     const excluido = !!matchProfiles(crearPerfil({ id: "a", ...x }), crearPerfil({ id: "b", genero: "Hombre", busca_genero: "Mujer", ...y })).excluded;

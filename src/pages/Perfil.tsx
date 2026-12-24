@@ -271,6 +271,8 @@ const Perfil = () => {
         if (form.importa_politica === "si" && !form.politica_pareja) return "Selecciona la ideología que prefieres";
         if (!form.tiene_tatuajes) return "Indica si tienes tatuajes";
         if (form.tiene_tatuajes === "no" && !form.tatuajes_pareja) return "Indica tu preferencia sobre tatuajes en tu pareja";
+        if (form.importa_religion === "si" && !form.religion_pareja) return "Selecciona la religión que prefieres en tu pareja";
+        if (!form.alcohol) return "Indica tu relación con el alcohol";
         if (!form.mascotas) return "Indica tu relación con las mascotas";
         return errorCondiciones(form.condiciones);
       case 4:
@@ -646,7 +648,7 @@ const Perfil = () => {
                     <PillSelector label="¿Cuál es tu religión o creencia?" options={RELIGION_OPTIONS} value={form.religion} onChange={(v) => update("religion", v)} />
                     <PillSelector label="¿Te importa que tu pareja comparta tu religión?" options={["Sí, mucho", "No, me da igual"]} value={form.importa_religion === "si" ? "Sí, mucho" : form.importa_religion === "no" ? "No, me da igual" : ""} onChange={(v) => update("importa_religion", v === "Sí, mucho" ? "si" : "no")} />
                     {form.importa_religion === "si" && (
-                      <PillSelector label="¿Qué religión prefieres en tu pareja?" options={RELIGION_OPTIONS} value={form.religion_pareja} onChange={(v) => update("religion_pareja", v)} />
+                      <PillSelector label="¿Qué religión prefieres en tu pareja? *" options={RELIGION_OPTIONS} value={form.religion_pareja} onChange={(v) => update("religion_pareja", v)} />
                     )}
                   </div>
 
@@ -659,7 +661,7 @@ const Perfil = () => {
                   {/* Bloque 6: Alcohol */}
                   <div className="bg-card rounded-2xl p-5 border border-border shadow-sm space-y-4">
                     <p className="font-body text-sm font-semibold text-foreground">6. Alcohol</p>
-                    <PillSelector label="¿Cuál es tu relación con el alcohol?" options={ALCOHOL_OPTIONS} value={form.alcohol} onChange={(v) => update("alcohol", v)} />
+                    <PillSelector label="¿Cuál es tu relación con el alcohol? *" options={ALCOHOL_OPTIONS} value={form.alcohol} onChange={(v) => update("alcohol", v)} />
                   </div>
 
                   {/* Bloque 7: Matrimonio */}

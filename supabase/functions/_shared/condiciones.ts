@@ -48,6 +48,21 @@ export function valorDe(p: RespuestasCondicion, clave: ClaveCondicion): string |
   return v?.trim() || null;
 }
 
+/** Religión que exige: la que eligió para su pareja o, si dijo que le importa mucho y no eligió ninguna, la suya. */
+export const religionQuePide = (p: { importa_religion?: boolean | null; religion_pareja?: string | null; religion?: string | null }) =>
+  (p.importa_religion && (p.religion_pareja || p.religion)) || null;
+
+/** Ideología que exige en su pareja. */
+export const politicaQuePide = (p: { importa_politica?: boolean | null; politica_pareja?: string | null }) =>
+  (p.importa_politica && p.politica_pareja) || null;
+
+/** No quiere hijos, pero ha marcado que acepta a quien ya los tiene. */
+export const aceptaQueTengaHijos = (p: { condiciones?: unknown }) => !!normalizarCondiciones(p.condiciones).hijos?.acepta.includes("Tengo");
+
+/** Quien no quiere hijos choca con quien quiere tenerlos y con quien ya los tiene, salvo que haya marcado que esto lo acepta. */
+export const chocaPorHijos = (quien: { hijos?: string | null; condiciones?: unknown }, hijosDelOtro: string | null | undefined) =>
+  quien.hijos === "No quiero tener" && (hijosDelOtro === "Quiero tener" || (hijosDelOtro === "Tengo" && !aceptaQueTengaHijos(quien)));
+
 /** Limpia lo que llega de la BD o del formulario: claves conocidas, importancia válida y solo opciones existentes. */
 export function normalizarCondiciones(raw: unknown): Condiciones {
   const res: Condiciones = {};

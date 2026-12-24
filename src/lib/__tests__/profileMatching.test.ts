@@ -50,6 +50,27 @@ describe("matchProfiles · filtros duros", () => {
     expect(matchProfiles({ ...ana, importa_religion: false, religion_pareja: "Catolicismo" }, { ...luis, religion: "Ateo" }).excluded).toBeUndefined();
   });
 
+  it("si le importa la religión y no elige cuál, cuenta la suya", () => {
+    const exigente = { ...ana, importa_religion: true, religion_pareja: null, religion: "Catolicismo" };
+    expect(matchProfiles(exigente, { ...luis, religion: "Ateo" }).excluded).toBe("Religión incompatible (A requiere Catolicismo)");
+    expect(matchProfiles({ ...luis, religion: "Ateo" }, exigente).excluded).toBe("Religión incompatible (B requiere Catolicismo)");
+    expect(matchProfiles(exigente, { ...luis, religion: "Catolicismo" }).excluded).toBeUndefined();
+  });
+
+  it("no querer hijos no descarta a quien ya tiene si ha marcado que lo acepta", () => {
+    const acepta = { ...ana, hijos: "No quiero tener", condiciones: { hijos: { importancia: "imprescindible", acepta: ["Tengo", "No quiero tener"] } } };
+    expect(matchProfiles(acepta, { ...luis, hijos: "Tengo" }).excluded).toBeUndefined();
+    expect(matchProfiles({ ...luis, hijos: "Tengo" }, acepta).excluded).toBeUndefined();
+    expect(matchProfiles(acepta, { ...luis, hijos: "Quiero tener" }).excluded).toMatch(/hijos/);
+  });
+
+  it("avisa si no se puede comprobar la religión o la política que pide", () => {
+    const exigente = { ...ana, importa_religion: true, religion_pareja: "Ateo", importa_politica: true, politica_pareja: "Centro" };
+    const m = matchProfiles(exigente, { ...luis, religion: null, ideologia: null });
+    expect(m.excluded).toBeUndefined();
+    expect(m.warnings).toContain("Sin dato para comprobar lo que pide A: religión, política");
+  });
+
   it("excluye por política solo si a quien le importa no coincide la ideología", () => {
     const exigente = { ...ana, importa_politica: true, politica_pareja: "Izquierdas" };
     expect(matchProfiles(exigente, { ...luis, ideologia: "Derechas" }).excluded).toBe("Ideología incompatible (A requiere Izquierdas)");
@@ -136,7 +157,7 @@ describe("v3 · estado y exclusiones", () => {
   });
 
   it("expone la versión del algoritmo", () => {
-    expect(VERSION_ALGORITMO).toBe("v3.1");
+    expect(VERSION_ALGORITMO).toBe("v3.2");
   });
 });
 

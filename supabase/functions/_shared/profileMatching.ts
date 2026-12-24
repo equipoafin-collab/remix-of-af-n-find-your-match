@@ -9,8 +9,8 @@
  *   - Zonas distintas si ninguno acepta otras zonas ("Otra" o sin zona no excluye)
  *   - Género buscado ↔ género real
  *   - Rango de edad
- *   - Hijos: incompatible si uno NO quiere y otro tiene/quiere
- *   - Religión: si uno marca "importa" y la del otro no coincide → excluir
+ *   - Hijos: incompatible si uno NO quiere y otro quiere, o tiene y el primero no ha marcado que lo acepta
+ *   - Religión: si uno marca "importa" y la del otro no coincide → excluir (sin elegir cuál, cuenta la suya)
  *   - Política: si uno marca "importa" y la del otro no coincide → excluir
  *   - Condiciones "imprescindible" (tabaco, alcohol, hijos, mascotas, religión, política; condiciones.ts), en los dos sentidos
  *   Si entra en conflicto cualquiera → score = 0 (descartado).
@@ -24,9 +24,9 @@
  *   10% Preferencias        (vestir, tatuajes)
  */
 
-import { etiquetaCondicion, incumplidas } from "./condiciones.ts";
+import { chocaPorHijos, etiquetaCondicion, incumplidas, politicaQuePide, religionQuePide } from "./condiciones.ts";
 
-export const VERSION_ALGORITMO = "v3.1";
+export const VERSION_ALGORITMO = "v3.2";
 
 export interface PerfilForMatching {
   id: string;
@@ -159,22 +159,16 @@ function hardFilterReason(a: PerfilForMatching, b: PerfilForMatching, excluirIds
   if (b.edad_max_busca && a.edad > b.edad_max_busca) return "Edad fuera de rango";
 
   // Hijos incompatibles
-  const noQuiere = (h: string) => h === "No quiero tener";
-  const tieneOQuiere = (h: string) => h === "Tengo" || h === "Quiero tener";
-  if ((noQuiere(a.hijos) && tieneOQuiere(b.hijos)) || (noQuiere(b.hijos) && tieneOQuiere(a.hijos)))
+  if (chocaPorHijos(a, b.hijos) || chocaPorHijos(b, a.hijos))
     return "Conflicto en hijos (uno no quiere, el otro sí)";
 
-  // Religión
-  if (a.importa_religion && a.religion_pareja && b.religion && a.religion_pareja !== b.religion)
-    return `Religión incompatible (A requiere ${a.religion_pareja})`;
-  if (b.importa_religion && b.religion_pareja && a.religion && b.religion_pareja !== a.religion)
-    return `Religión incompatible (B requiere ${b.religion_pareja})`;
-
-  // Política
-  if (a.importa_politica && a.politica_pareja && b.ideologia && a.politica_pareja !== b.ideologia)
-    return `Ideología incompatible (A requiere ${a.politica_pareja})`;
-  if (b.importa_politica && b.politica_pareja && a.ideologia && b.politica_pareja !== a.ideologia)
-    return `Ideología incompatible (B requiere ${b.politica_pareja})`;
+  // Religión y política
+  for (const [quien, otro, nombre] of [[a, b, "A"], [b, a, "B"]] as const) {
+    const religion = religionQuePide(quien);
+    if (religion && otro.religion && religion !== otro.religion) return `Religión incompatible (${nombre} requiere ${religion})`;
+    const politica = politicaQuePide(quien);
+    if (politica && otro.ideologia && politica !== otro.ideologia) return `Ideología incompatible (${nombre} requiere ${politica})`;
+  }
 
   // Condiciones imprescindibles (F1): lo que A exige de B y lo que B exige de A.
   const deA = incumplidas(a, b, "imprescindible").fallan[0];
@@ -339,7 +333,11 @@ function buildInsights(a: PerfilForMatching, b: PerfilForMatching, bd: MatchSugg
     const pref = incumplidas(quien, otro, "preferible");
     for (const f of pref.fallan) warnings.push(`No cumple lo que ${nombre} prefiere en ${f.etiqueta.toLowerCase()} (${f.valor})`);
     if (pref.cumplen.length) highlights.push(`Cumple lo que ${nombre} prefiere en ${pref.cumplen.map(etiquetaCondicion).join(", ").toLowerCase()}`);
-    const sinDato = [...incumplidas(quien, otro, "imprescindible").sinDato, ...pref.sinDato];
+    const sinDato = [...new Set([
+      ...incumplidas(quien, otro, "imprescindible").sinDato, ...pref.sinDato,
+      ...(religionQuePide(quien) && !otro.religion ? ["religion" as const] : []),
+      ...(politicaQuePide(quien) && !otro.ideologia ? ["politica" as const] : []),
+    ])];
     if (sinDato.length) warnings.push(`Sin dato para comprobar lo que pide ${nombre}: ${sinDato.map(etiquetaCondicion).join(", ").toLowerCase()}`);
   }
   return { highlights, warnings };
