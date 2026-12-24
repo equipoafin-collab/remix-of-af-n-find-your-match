@@ -1,17 +1,19 @@
 import { Suspense, useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import CampanaAlertas from "./alertas/CampanaAlertas";
 import ElegirContrasena from "./ElegirContrasena";
 import {
-  LayoutDashboard, Users, Heart, CheckCircle2, ClipboardList,
+  BadgeCheck, FileQuestion, LayoutDashboard, Users, Heart, CheckCircle2, ClipboardList,
   StickyNote, CreditCard, Settings, LogOut, Sparkles, ListChecks, Menu, MessagesSquare, Gamepad2, Zap,
 } from "lucide-react";
 
 const NAV = [
   { to: "/admin", end: true, icon: LayoutDashboard, label: "Dashboard" },
   { to: "/admin/perfiles", icon: Users, label: "Perfiles" },
+  { to: "/admin/perfiles?pago=pagado", icon: BadgeCheck, label: "Perfiles que han pagado" },
+  { to: "/admin/perfiles?pago=solo_disc", icon: FileQuestion, label: "Perfiles solo con DISC" },
   { to: "/admin/compatibilidades", icon: Sparkles, label: "Compatibilidades" },
   { to: "/admin/matches", icon: Heart, label: "Matches Aprobados" },
   { to: "/admin/tareas", icon: ListChecks, label: "Tareas" },
@@ -33,25 +35,31 @@ const Marca = () => (
 );
 
 /** Menú y "Salir": en la barra lateral (escritorio) y en el panel del botón de menú (móvil, T9.5). */
-const Navegacion = ({ alNavegar, salir }: { alNavegar?: () => void; salir: () => void }) => (
+const Navegacion = ({ alNavegar, salir }: { alNavegar?: () => void; salir: () => void }) => {
+  const { pathname, search } = useLocation();
+  const pago = new URLSearchParams(search).get("pago");
+  // Los tres accesos a Perfiles comparten página: solo se marca el del grupo que se está viendo.
+  const grupo = pathname === "/admin/perfiles" && pago ? NAV.find((n) => n.to === `${pathname}?pago=${pago}`)?.to : undefined;
+  const activo = (to: string, end?: boolean) =>
+    grupo ? to === grupo : pathname === to || (!end && pathname.startsWith(`${to}/`));
+
+  return (
   <>
     <nav aria-label="Secciones del CRM" className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
       {NAV.map((n) => (
-        <NavLink
+        <Link
           key={n.to}
           to={n.to}
-          end={n.end}
           onClick={alNavegar}
-          className={({ isActive }) =>
-            `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-body transition-colors ${
-              isActive
-                ? "bg-gold/15 text-foreground font-semibold"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`
-          }
+          aria-current={activo(n.to, n.end) ? "page" : undefined}
+          className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-body transition-colors ${
+            activo(n.to, n.end)
+              ? "bg-gold/15 text-foreground font-semibold"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
         >
-          <n.icon className="w-4 h-4" aria-hidden="true" /> {n.label}
-        </NavLink>
+          <n.icon className="w-4 h-4 shrink-0" aria-hidden="true" /> {n.label}
+        </Link>
       ))}
     </nav>
     <button
@@ -61,7 +69,8 @@ const Navegacion = ({ alNavegar, salir }: { alNavegar?: () => void; salir: () =>
       <LogOut className="w-4 h-4" aria-hidden="true" /> Salir
     </button>
   </>
-);
+  );
+};
 
 const AdminLayout = () => {
   const navigate = useNavigate();

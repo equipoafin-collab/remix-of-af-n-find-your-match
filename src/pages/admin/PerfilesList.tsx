@@ -73,14 +73,15 @@ const PerfilesList = () => {
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Quién ha pagado">
         {PAGOS.map(({ valor, texto: t }) => (
-          <button
+          // Enlaces, para que el menú lateral marque el mismo grupo que se está viendo.
+          <Link
             key={valor}
-            onClick={() => filtrar("pago")(valor)}
-            aria-pressed={filtros.pago === valor}
+            to={valor === TODOS ? "/admin/perfiles" : `/admin/perfiles?pago=${valor}`}
+            aria-current={filtros.pago === valor ? "page" : undefined}
             className={`px-5 py-2.5 rounded-full border font-body text-sm font-semibold transition-colors ${filtros.pago === valor ? "bg-foreground text-background border-foreground" : "bg-card border-border text-foreground hover:bg-muted"}`}
           >
             {t}
-          </button>
+          </Link>
         ))}
       </div>
       {filtros.pago === SOLO_DISC && (
