@@ -15,7 +15,7 @@ const Persona = ({ p }: { p: MatchConPersonas["a"] }) => (
   </Link>
 );
 
-const Pareja = ({ match, children }: { match: MatchConPersonas; children?: ReactNode }) => (
+export const Pareja = ({ match, children }: { match: MatchConPersonas; children?: ReactNode }) => (
   <li className="px-5 py-4 border-t border-border first:border-t-0 space-y-3">
     <div className="flex items-center gap-3 flex-wrap">
       <Persona p={match.a} /> <Heart className="w-4 h-4 text-gold shrink-0" aria-label="y" /> <Persona p={match.b} />
@@ -25,7 +25,7 @@ const Pareja = ({ match, children }: { match: MatchConPersonas; children?: React
   </li>
 );
 
-const SinFecha = ({ match }: { match: MatchConPersonas }) => {
+export const SinFecha = ({ match }: { match: MatchConPersonas }) => {
   const [abierto, setAbierto] = useState(false);
   const propone = match.propuesta_por && (match.propuesta_por === match.perfil_a ? match.a : match.b);
   const elige = match.propuesta_por === match.perfil_a ? match.b : match.a;

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Loader2, Video, ChevronDown } from "lucide-react";
+import { Brain, CalendarClock, Plus, Sparkles, Loader2, Video, ChevronDown } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Constants } from "@/integrations/supabase/types";
 import { useActualizarSesion, useCrearSesion, useSesiones } from "@/hooks/admin/useSesiones";
 import { sesionesHechas } from "@/lib/ficha";
 import type { Perfil, Sesion } from "@/types/admin";
+import { validarResumen } from "../../../../supabase/functions/_shared/resumen";
 import PanelResumen from "./PanelResumen";
 
 type Estado = Sesion["estado"];
@@ -102,6 +103,8 @@ const FilaSesion = ({ sesion, perfil, numero }: { sesion: Sesion; perfil: Perfil
   const [abierta, setAbierta] = useState(false);
   const estado = actualizar.isPending && actualizar.variables?.cambios.estado ? actualizar.variables.cambios.estado : sesion.estado;
 
+  const resumen = sesion.resumen_ia ? validarResumen(sesion.resumen_ia) : null;
+
   const cambiarEstado = (nuevo: Estado) =>
     actualizar.mutate(
       { id: sesion.id, cambios: { estado: nuevo } },
@@ -112,7 +115,10 @@ const FilaSesion = ({ sesion, perfil, numero }: { sesion: Sesion; perfil: Perfil
   return (
     <li className="px-5 py-3 border-t border-border">
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="flex-1 min-w-[220px]">
+        <span aria-hidden="true" className={`w-11 h-11 rounded-full flex items-center justify-center font-display text-lg font-bold shrink-0 ${numero > 0 ? "bg-teal-700 text-white" : "bg-muted text-muted-foreground"}`}>
+          {numero > 0 ? numero : <CalendarClock className="w-5 h-5" />}
+        </span>
+        <div className="flex-1 min-w-[180px]">
           <p className="font-body text-sm font-medium text-foreground">
             {numero > 0 && <span className="font-semibold">Sesión {numero} · </span>}
             {new Date(sesion.fecha_hora).toLocaleString("es-ES", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
@@ -133,7 +139,7 @@ const FilaSesion = ({ sesion, perfil, numero }: { sesion: Sesion; perfil: Perfil
             className={`${badge} inline-flex items-center gap-1 hover:opacity-80 ${RESUMEN[sesion.resumen_estado].color}`}
             title={RESUMEN[sesion.resumen_estado].label}
           >
-            {abierta ? "Cerrar notas" : sesion.notas_brutas ? "Ver notas" : "Escribir notas"}
+            {abierta ? "Cerrar" : !sesion.notas_brutas ? "Escribir notas" : resumen ? "Notas y resumen" : "Notas y hacer resumen"}
             <ChevronDown className={`w-3 h-3 transition-transform ${abierta ? "rotate-180" : ""}`} />
           </button>
         )}
@@ -150,6 +156,13 @@ const FilaSesion = ({ sesion, perfil, numero }: { sesion: Sesion; perfil: Perfil
       {!abierta && sesion.notas_brutas && (
         <p className="mt-2 font-body text-sm text-muted-foreground whitespace-pre-wrap line-clamp-3">{sesion.notas_brutas}</p>
       )}
+      {!abierta && resumen && (
+        <div className="mt-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-teal-950">
+          <p className="font-body text-sm font-semibold flex items-center gap-1.5"><Sparkles className="w-4 h-4" aria-hidden="true" /> Resumen{sesion.resumen_estado === "borrador" && " (falta revisarlo)"}</p>
+          <p className="mt-1 font-body text-sm">{resumen.estado_emocional}</p>
+          {resumen.proximos_pasos.length > 0 && <p className="mt-1 font-body text-sm"><strong>Próximos pasos:</strong> {resumen.proximos_pasos.join(" · ")}</p>}
+        </div>
+      )}
       {abierta && estado === "realizada" && <PanelResumen sesion={sesion} />}
     </li>
   );
@@ -164,7 +177,7 @@ const SesionesTab = ({ perfil }: { perfil: Perfil }) => {
   return (
     <section className="bg-card border border-border rounded-2xl overflow-hidden">
       <div className="p-5 flex items-center justify-between gap-3">
-        <h3 className="font-display text-sm font-semibold text-foreground">Sesiones y sus notas</h3>
+        <h3 className="font-display text-lg font-semibold text-foreground flex items-center gap-3"><span className="w-11 h-11 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0"><Brain className="w-6 h-6" aria-hidden="true" /></span> Sesiones con la psicóloga</h3>
         {!creando && (
           <button onClick={() => setCreando(true)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gold text-accent-foreground text-xs font-body font-semibold">
             <Plus className="w-3.5 h-3.5" /> Nueva sesión

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { MapPin, Cake, User, Trophy, CalendarClock, ListChecks } from "lucide-react";
+import { MapPin, Cake, User, Trophy, CalendarClock, ListChecks, Ban } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useSesiones } from "@/hooks/admin/useSesiones";
 import { useHanPagado } from "@/hooks/admin/usePagos";
@@ -8,7 +8,7 @@ import { sesionesHechas, situacionPago } from "@/lib/ficha";
 import { useUpdatePerfil } from "@/hooks/admin/usePerfiles";
 import DiscAdjunto from "@/components/admin/DiscAdjunto";
 import FotoPerfil from "@/components/admin/FotoPerfil";
-import { EstadoBadge, PagoBadge, PlanBadge, SinRevisarBadge } from "@/components/admin/Badges";
+import { PagoBadge, PlanBadge, SinRevisarBadge } from "@/components/admin/Badges";
 import type { Cliente, Perfil } from "@/types/admin";
 import CambiarEstado from "./CambiarEstado";
 import EditarPlan from "./EditarPlan";
@@ -86,7 +86,13 @@ const CabeceraFicha = ({ cliente: p }: { cliente: Cliente }) => {
   const progreso = p.sesiones_contratadas > 0 ? Math.min(100, (p.sesiones_realizadas / p.sesiones_contratadas) * 100) : 0;
 
   return (
-    <div>
+    <div className="space-y-3">
+      {p.estado_cliente !== "activo" && (
+        <p className={`flex items-center gap-3 rounded-2xl px-5 py-4 font-body text-base ${p.estado_cliente === "baja" ? "bg-rose-700 text-white" : "bg-amber-100 text-amber-950"}`}>
+          <Ban className="w-7 h-7 shrink-0" aria-hidden="true" />
+          <span><strong>{{ baja: "De baja", pausado: "En pausa", finalizado: "Finalizado" }[p.estado_cliente]}.</strong> No se le propone a nadie. Su ficha se conserva entera.</span>
+        </p>
+      )}
       <div className="bg-card border border-border rounded-2xl p-5 flex items-start gap-5 flex-wrap">
         <FotoPerfil path={p.foto_url} nombre={p.nombre_completo} className="w-16 h-16 rounded-2xl text-xl" />
 
@@ -105,7 +111,6 @@ const CabeceraFicha = ({ cliente: p }: { cliente: Cliente }) => {
             <EditarPlan cliente={p} />
             <EnlacePago cliente={p} />
             <AccesoArea cliente={p} />
-            <EstadoBadge estado={p.estado_cliente} />
             {!p.revisado && <SinRevisarBadge />}
             <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-body font-medium border ${calidad.bg} ${calidad.color}`}>
               <Trophy className="w-3 h-3" /> Calidad: {calidad.label}
@@ -156,7 +161,7 @@ const CabeceraFicha = ({ cliente: p }: { cliente: Cliente }) => {
           </div>
         </div>
 
-        <div className="w-48">
+        <div className="w-60">
           <CambiarEstado perfil={p} />
           <Revisado perfil={p} />
         </div>

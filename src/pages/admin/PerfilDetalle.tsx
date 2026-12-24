@@ -16,7 +16,7 @@ import CuestionarioTab from "@/components/admin/ficha/CuestionarioTab";
 import DocumentosTab from "@/components/admin/ficha/DocumentosTab";
 
 // Sesiones, notas y grabación están dentro de la ficha: sus enlaces (?tab=…) la abren en ese bloque.
-const BLOQUES_FICHA = ["sesiones", "notas", "grabacion"];
+const BLOQUES_FICHA = ["sesiones", "notas", "grabacion", "citas", "repetir", "opiniones", "aprobados"];
 
 // Una pestaña sin componente sale deshabilitada ("Próximamente").
 const PESTANAS: { id: string; label: string; Contenido?: ComponentType<{ perfil: Perfil }> }[] = [

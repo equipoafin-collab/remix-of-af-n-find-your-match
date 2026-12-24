@@ -29,15 +29,15 @@ const VideoPresentacion = ({ perfil }: { perfil: Perfil }) => {
   };
 
   const borrar = () => {
-    if (!confirm("¿Eliminar la grabación de la primera sesión? No se puede deshacer.")) return;
+    if (!confirm("¿Eliminar este vídeo? No se puede deshacer.")) return;
     eliminar.mutate(undefined, { onError });
   };
 
   return (
     <section className="bg-card border border-border rounded-2xl p-5 space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h3 className="font-display text-sm font-semibold text-foreground flex items-center gap-2">
-          <Video className="w-4 h-4 text-gold" /> Grabación de la primera sesión
+        <h3 className="font-display text-lg font-semibold text-foreground flex items-center gap-3">
+          <span className="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0"><Video className="w-6 h-6" aria-hidden="true" /></span> Vídeo de presentación o primera sesión
         </h3>
         <div className="flex items-center gap-2">
           <input ref={input} type="file" accept="video/mp4,video/quicktime" className="hidden" onChange={(e) => elegir(e.target.files?.[0])} />
@@ -46,7 +46,7 @@ const VideoPresentacion = ({ perfil }: { perfil: Perfil }) => {
             disabled={ocupado}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background font-body text-sm hover:border-gold disabled:opacity-50"
           >
-            <Upload className="w-4 h-4" /> {perfil.video_presentacion_path ? "Reemplazar" : "Subir grabación"}
+            <Upload className="w-4 h-4" /> {perfil.video_presentacion_path ? "Reemplazar" : "Subir vídeo"}
           </button>
           {perfil.video_presentacion_path && (
             <button
@@ -80,11 +80,15 @@ const VideoPresentacion = ({ perfil }: { perfil: Perfil }) => {
         )
       ) : (
         subir.progreso === null && (
-          <p className="font-body text-sm text-muted-foreground">
-            Aún no hay grabación. Grábala con el móvil o con Zoom/Meet y súbela aquí: .mp4 o .mov, hasta {VIDEO_MAX_MB} MB.
-            Una hora grabada con el móvil suele pasar de ese tamaño: si no cabe, comprímela antes (por ejemplo, a 720p).
-            Graba solo con el consentimiento expreso del cliente.
-          </p>
+          <div className="space-y-2">
+            <button type="button" onClick={() => input.current?.click()} disabled={ocupado}
+              className="w-full rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50 py-10 flex flex-col items-center gap-2 text-sky-900 hover:bg-sky-100">
+              <Upload className="w-10 h-10" aria-hidden="true" />
+              <strong className="font-display text-lg">Sube aquí su vídeo</strong>
+              <span className="font-body text-sm">.mp4 o .mov, hasta {VIDEO_MAX_MB} MB</span>
+            </button>
+            <p className="font-body text-xs text-muted-foreground">Si pesa demasiado, comprímelo antes (por ejemplo, a 720p). Graba solo con el consentimiento expreso del cliente.</p>
+          </div>
         )
       )}
     </section>

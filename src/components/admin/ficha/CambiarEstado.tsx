@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Ban, CheckCircle2, Flag, PauseCircle, type LucideIcon } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -17,6 +18,13 @@ const CONSECUENCIAS: Record<EstadoCliente, string> = {
     "Sale del matching: se cancelan sus tareas pendientes, caducan sus sugerencias y se cierran sus alertas. También se cierran sus matches que aún no han tenido la cita, y te avisamos para que se lo digas a la otra persona. No se borra nada: sesiones, notas y matches se conservan y se puede reactivar.",
   finalizado:
     "Plan terminado o pareja encontrada. Igual que Pausado a efectos de matching y no genera alertas. Conserva tareas e historial.",
+};
+
+const BOTON: Record<EstadoCliente, { icon: LucideIcon; color: string }> = {
+  activo: { icon: CheckCircle2, color: "bg-emerald-700 text-white border-emerald-700" },
+  pausado: { icon: PauseCircle, color: "bg-amber-300 text-amber-950 border-amber-300" },
+  baja: { icon: Ban, color: "bg-rose-700 text-white border-rose-700" },
+  finalizado: { icon: Flag, color: "bg-blue-700 text-white border-blue-700" },
 };
 
 const CambiarEstado = ({ perfil }: { perfil: Perfil }) => {
@@ -45,17 +53,20 @@ const CambiarEstado = ({ perfil }: { perfil: Perfil }) => {
 
   return (
     <div>
-      <label className="font-body text-xs text-muted-foreground uppercase tracking-wider">Estado del cliente</label>
-      {/* El valor sigue al guardado: elegir otro abre la confirmación y, si se cancela, vuelve solo. */}
-      <select aria-label="Estado del cliente"
-        value={perfil.estado_cliente}
-        onChange={(e) => setDestino(e.target.value as EstadoCliente)}
-        className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-background font-body text-sm capitalize"
-      >
-        {Constants.public.Enums.estado_cliente.map((s) => (
-          <option key={s} value={s}>{s}</option>
-        ))}
-      </select>
+      <p id="estado-cliente" className="font-body text-xs text-muted-foreground uppercase tracking-wider">Estado del cliente</p>
+      {/* Elegir otro abre la confirmación; el marcado es siempre el guardado. */}
+      <div role="group" aria-labelledby="estado-cliente" className="mt-1.5 grid grid-cols-2 gap-1.5">
+        {Constants.public.Enums.estado_cliente.map((s) => {
+          const { icon: Icon, color } = BOTON[s];
+          const puesto = perfil.estado_cliente === s;
+          return (
+            <button key={s} type="button" aria-pressed={puesto} onClick={() => !puesto && setDestino(s)}
+              className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg border font-body text-xs font-semibold capitalize ${puesto ? color : "border-border bg-background text-muted-foreground hover:text-foreground"}`}>
+              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" /> {s}
+            </button>
+          );
+        })}
+      </div>
 
       <AlertDialog open={destino !== null} onOpenChange={(abierto) => !abierto && cerrar()}>
         <AlertDialogContent>

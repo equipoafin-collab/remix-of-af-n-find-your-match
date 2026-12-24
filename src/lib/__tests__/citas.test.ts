@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citasDe, numeroCita, panelCitas, quierenRepetir } from "@/lib/citas";
+import { citasDe, numeroCita, opinionesRecibidas, panelCitas, quierenRepetir } from "@/lib/citas";
 import type { MatchEstado } from "@/types/admin";
 
 const ahora = new Date("2026-12-24T12:00:00Z");
@@ -31,7 +31,7 @@ describe("citasDe", () => {
 
 const pareja = (cambios: Record<string, unknown> = {}) => ({
   perfil_a: "yo", perfil_b: "otro", estado: "feedback_registrado" as MatchEstado, fecha_cita: "2026-12-20T18:00:00Z" as string | null, presentado_at: "2026-12-10T10:00:00Z",
-  valoracion_a: 5, valoracion_b: 4, quiere_repetir_a: true as boolean | null, quiere_repetir_b: true as boolean | null, citas_anteriores: [] as unknown, ...cambios,
+  valoracion_a: 5, valoracion_b: 4, quiere_repetir_a: true as boolean | null, quiere_repetir_b: true as boolean | null, feedback_a: null as string | null, feedback_b: null as string | null, citas_anteriores: [] as unknown, ...cambios,
 });
 const archivada = { fecha_cita: "2026-12-05T18:00:00Z", lugar: "Café", valoracion_a: 3, valoracion_b: 4, quiere_repetir_a: true, quiere_repetir_b: true };
 
@@ -59,5 +59,19 @@ describe("repetir cita", () => {
     const p = panelCitas([primera, pareja(), futura, sinPresentar, repite], ahora);
     expect([p.porAceptar.length, p.conFecha.length]).toEqual([1, 1]);
     expect(p.sinFecha.map(numeroCita)).toEqual([2, 1]);
+  });
+});
+
+describe("opinionesRecibidas", () => {
+  it("coge lo que dice el otro, nunca lo que dice ella, esté en el lado que esté", () => {
+    const base = { feedback_a: "dice a", feedback_b: "dice b", valoracion_a: 5, valoracion_b: 2 };
+    const r = opinionesRecibidas(citasDe([pareja(base), pareja({ ...base, perfil_a: "otro", perfil_b: "yo" })], "yo", ahora).hechas);
+    expect(r.opiniones.map((o) => [o.comentario, o.nota]).sort()).toEqual([["dice a", 5], ["dice b", 2]]);
+    expect(r.media).toBe(3.5);
+  });
+
+  it("sin respuesta del otro no hay opinión ni media", () => {
+    const r = opinionesRecibidas(citasDe([pareja({ valoracion_b: null, quiere_repetir_b: null, feedback_a: "mía", feedback_b: " " })], "yo", ahora).hechas);
+    expect(r).toEqual({ opiniones: [], media: null });
   });
 });

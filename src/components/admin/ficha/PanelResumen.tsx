@@ -125,7 +125,7 @@ const PanelResumen = ({ sesion }: { sesion: Sesion }) => {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold text-accent-foreground font-body text-sm font-semibold hover:bg-gold/90 disabled:opacity-50"
         >
           {generar.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : resumen ? <RefreshCw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
-          {generar.isPending ? "Generando resumen…" : resumen ? "Regenerar con IA" : "Generar resumen con IA"}
+          {generar.isPending ? "Generando resumen…" : resumen ? "Volver a hacer el resumen" : "Hacer resumen con IA"}
         </button>
         </div>
       </div>

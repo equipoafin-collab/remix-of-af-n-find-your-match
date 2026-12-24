@@ -65,3 +65,18 @@ export function citasDe<M extends MatchConCita>(matches: M[], perfilId: string, 
     valoradas: notas.length,
   };
 }
+
+interface ConOpiniones {
+  valoracion_a: number | null; valoracion_b: number | null; feedback_a: string | null; feedback_b: string | null;
+  quiere_repetir_a: boolean | null; quiere_repetir_b: boolean | null;
+}
+
+/** Lo que las otras personas han dicho de ella (el lado contrario de cada cita) y la nota media que le ponen. */
+export function opinionesRecibidas<M extends ConOpiniones>(hechas: { match: M; numero: number; lado: "a" | "b" }[]) {
+  const opiniones = hechas.map((c) => {
+    const suya = c.lado === "a" ? "b" : "a";
+    return { ...c, nota: c.match[`valoracion_${suya}`] ?? null, comentario: c.match[`feedback_${suya}`]?.trim() || null, repetiria: c.match[`quiere_repetir_${suya}`] ?? null };
+  }).filter((o) => o.nota !== null || o.comentario || o.repetiria !== null);
+  const notas = opiniones.map((o) => o.nota).filter((n): n is number => n !== null);
+  return { opiniones, media: notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null };
+}

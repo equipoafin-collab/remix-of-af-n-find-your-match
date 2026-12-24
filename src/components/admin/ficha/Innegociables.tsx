@@ -11,16 +11,17 @@ const Innegociables = ({ perfil }: { perfil: Perfil }) => {
   const lista = innegociablesDe(perfil);
   const basicos = filtrosBasicos(perfil);
   return (
-    <section className="rounded-2xl border-2 border-rose-300 bg-rose-50 p-5">
-      <h3 className="font-display text-base font-semibold text-rose-900 flex items-center gap-2 mb-3"><Lock className="w-5 h-5" aria-hidden="true" /> Innegociable</h3>
+    <section id="ficha-innegociables" className="scroll-mt-4 rounded-2xl border-2 border-rose-300 bg-rose-50 p-5">
+      <h3 className="font-display text-lg font-semibold text-rose-900 flex items-center gap-3 mb-4"><span className="w-11 h-11 rounded-xl bg-rose-700 text-white flex items-center justify-center"><Lock className="w-6 h-6" aria-hidden="true" /></span> Innegociable</h3>
       {lista.length ? (
-        <ul className="space-y-2">
+        <ul className="grid grid-cols-2 gap-3">
           {lista.map((i) => {
             const Icon = ICONO_CONDICION[i.clave];
             return (
-              <li key={i.id} className="flex items-center gap-3 rounded-xl border border-rose-200 bg-white p-3 text-brand-navy">
-                <Icon className="w-6 h-6 shrink-0 text-rose-700" aria-hidden="true" />
-                <p className="font-body text-base"><strong>{i.etiqueta}:</strong> {i.texto}</p>
+              <li key={i.id} className="rounded-xl border border-rose-200 bg-white p-4 text-brand-navy">
+                <Icon className="w-9 h-9 mb-2 text-rose-700" aria-hidden="true" />
+                <p className="font-body text-xs text-muted-foreground">{i.etiqueta}</p>
+                <p className="font-body text-base font-semibold break-words">{i.texto}</p>
               </li>
             );
           })}

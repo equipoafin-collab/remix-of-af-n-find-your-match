@@ -1,30 +1,15 @@
 import { Link } from "react-router-dom";
-import { CalendarClock, CalendarHeart, Hourglass, MapPin, Star, ThumbsDown, ThumbsUp } from "lucide-react";
-import AceptarRepetir from "@/components/admin/AceptarRepetir";
+import { CalendarClock, CalendarHeart, Hourglass, MapPin, ThumbsDown, ThumbsUp } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { useMatches, type MatchConPersonas } from "@/hooks/admin/useMatches";
 import { citasDe, numeroCita, pendienteDeCita } from "@/lib/citas";
 import type { Perfil } from "@/types/admin";
+import Estrellas from "./Estrellas";
+import Tarjeta from "./Tarjeta";
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
 const cuando = (iso: string) => new Date(iso).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 const nombre = (p: MatchConPersonas["a"]) => p?.nombre_completo.split(" ")[0] ?? "La otra persona";
-
-const Estrellas = ({ valor, grande = false }: { valor: number; grande?: boolean }) => (
-  <span role="img" aria-label={`${valor.toLocaleString("es-ES", { maximumFractionDigits: 1 })} de 5`} className="inline-flex gap-0.5">
-    {[1, 2, 3, 4, 5].map((n) => {
-      const talla = grande ? "w-7 h-7" : "w-5 h-5";
-      return (
-        <span key={n} className="relative inline-block" aria-hidden="true">
-          <Star className={`${talla} text-muted-foreground/40`} />
-          <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${Math.min(1, Math.max(0, valor - n + 1)) * 100}%` }}>
-            <Star className={`${talla} max-w-none fill-amber-400 text-amber-500`} />
-          </span>
-        </span>
-      );
-    })}
-  </span>
-);
 
 const Opinion = ({ match, lado }: { match: MatchConPersonas; lado: "a" | "b" }) => {
   const [valor, repetir, texto] = [match[`valoracion_${lado}`], match[`quiere_repetir_${lado}`], match[`feedback_${lado}`]];
@@ -51,8 +36,7 @@ const CitasFicha = ({ perfil }: { perfil: Perfil }) => {
   const { hechas, agendadas, media, valoradas } = citasDe(data ?? [], perfil.id);
 
   return (
-    <section className="bg-card border border-border rounded-2xl p-5">
-      <h3 className="font-display text-base font-semibold text-foreground flex items-center gap-2 mb-4"><CalendarHeart className="w-5 h-5 text-gold" aria-hidden="true" /> Citas con sus matches</h3>
+    <Tarjeta id="citas" titulo="Citas y valoraciones" icon={CalendarHeart} color="bg-violet-100 text-violet-700">
       {error ? <p className="font-body text-sm text-rose-700">No se pudieron cargar las citas: {error.message}</p>
         : isLoading ? <p className="font-body text-sm text-muted-foreground">Cargando citas…</p> : (
           <div className="space-y-4">
@@ -69,13 +53,12 @@ const CitasFicha = ({ perfil }: { perfil: Perfil }) => {
               )}
             </div>
 
-            {(data ?? []).filter(pendienteDeCita).map((m) => (
+            {(data ?? []).filter((m) => pendienteDeCita(m) && numeroCita(m) === 1).map((m) => (
               <p key={m.id} className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 font-body text-sm text-amber-900">
                 <Hourglass className="w-5 h-5 shrink-0" aria-hidden="true" />
-                <span>{numeroCita(m) > 1 ? "Quieren repetir. Pendiente de volver a quedar con" : "Pendiente de cita con"} <strong>{(m.perfil_a === perfil.id ? m.b : m.a)?.nombre_completo}</strong>: falta poner el día</span>
+                <span>Pendiente de cita con <strong>{(m.perfil_a === perfil.id ? m.b : m.a)?.nombre_completo}</strong>: falta poner el día</span>
               </p>
             ))}
-            {(data ?? []).map((m) => <AceptarRepetir key={m.id} match={m} />)}
 
             {agendadas.map((m) => (
               <p key={m.id} className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 font-body text-sm text-amber-900">
@@ -117,7 +100,7 @@ const CitasFicha = ({ perfil }: { perfil: Perfil }) => {
             {data && data.length > 0 && <Link to={`/admin/perfiles/${perfil.id}?tab=matches`} className="inline-block font-body text-sm font-semibold text-gold-texto hover:underline">Apuntar o cambiar valoraciones en Matches</Link>}
           </div>
         )}
-    </section>
+    </Tarjeta>
   );
 };
 
