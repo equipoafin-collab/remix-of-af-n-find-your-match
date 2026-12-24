@@ -72,6 +72,22 @@ export function useSugerenciasPendientes() {
   });
 }
 
+export type SugerenciaConCliente = NonNullable<ReturnType<typeof useSugerenciasPendientes>["data"]>["sugerencias"][number];
+
+/** Parejas que la psicóloga ya ha rechazado desde uno de los dos lados: no se le vuelven a preguntar desde el otro. */
+export function useParejasRechazadas() {
+  return useQuery({
+    queryKey: ["sugerencias", "rechazadas"],
+    queryFn: async () => {
+      // ponytail: tope de 1.000 filas de PostgREST; las más recientes primero.
+      const { data, error } = await supabase
+        .from("match_sugerencias").select("perfil_id, candidato_id").eq("estado", "rechazada").order("decidido_at", { ascending: false });
+      if (error) throw error;
+      return data.map((s) => [s.perfil_id, s.candidato_id] as const);
+    },
+  });
+}
+
 // Las sugerencias cambian el contador de v_clientes (cuelga de ["perfiles"]); aceptar crea un match (T6.1)
 // y, con un cliente Premium, su tarea de informe (T6.4). Todas las de ["sugerencias"]: también la vista global (T9.1).
 function useInvalidarSugerencias() {

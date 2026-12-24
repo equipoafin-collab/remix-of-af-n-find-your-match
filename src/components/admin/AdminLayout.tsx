@@ -18,7 +18,7 @@ const NAV = [
   { to: "/admin/perfiles?pago=con_disc", icon: ClipboardCheck, label: "Con DISC", nivel: 2 },
   { to: "/admin/perfiles?pago=sin_disc", icon: ClipboardX, label: "Sin DISC", nivel: 2 },
   { to: "/admin/compatibilidades", icon: Sparkles, label: "Compatibilidades" },
-  { to: "/admin/matches", icon: Heart, label: "Matches Aprobados" },
+  { to: "/admin/matches", icon: Heart, label: "Matches" },
   { to: "/admin/tareas", icon: ListChecks, label: "Tareas" },
   { to: "/admin/seguimiento", icon: CheckCircle2, label: "Seguimiento" },
   { to: "/admin/notas", icon: StickyNote, label: "Notas Privadas" },

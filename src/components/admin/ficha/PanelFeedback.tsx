@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Save } from "lucide-react";
+import { Save, Star } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useGuardarFeedback, type Feedback, type MatchConPersonas } from "@/hooks/admin/useMatches";
 
@@ -20,13 +20,17 @@ const Lado = ({ nombre, texto, valoracion, repetir, onTexto, onValoracion, onRep
       <label className={etiqueta}>Qué le ha parecido</label>
       <textarea aria-label="Qué le ha parecido" value={texto} onChange={(e) => onTexto(e.target.value)} rows={3} maxLength={2000} className={`${campo} resize-y`} />
     </div>
-    <div className="grid grid-cols-2 gap-2">
+    <div className="flex gap-4 flex-wrap">
       <div>
-        <label className={etiqueta}>Valoración</label>
-        <select aria-label="Valoración" value={valoracion} onChange={(e) => onValoracion(e.target.value)} className={campo}>
-          <option value="">—</option>
-          {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} / 5</option>)}
-        </select>
+        <p className={etiqueta}>Valoración</p>
+        <div role="group" aria-label={`Valoración de ${nombre}`} className="mt-1 flex">
+          {[1, 2, 3, 4, 5].map((n) => (
+            // Pulsar la misma estrella quita la nota.
+            <button key={n} type="button" aria-label={`${n} de 5`} aria-pressed={Number(valoracion) === n} onClick={() => onValoracion(Number(valoracion) === n ? "" : String(n))} className="p-1">
+              <Star className={`w-7 h-7 ${n <= Number(valoracion) ? "fill-amber-400 text-amber-500" : "text-muted-foreground/50"}`} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
       </div>
       <div>
         <label className={etiqueta}>¿Volver a verse?</label>
@@ -41,7 +45,7 @@ const Lado = ({ nombre, texto, valoracion, repetir, onTexto, onValoracion, onRep
 );
 
 /** T6.5 · Feedback de los dos tras la cita; visible igual desde la ficha de cada uno. */
-const PanelFeedback = ({ match }: { match: MatchConPersonas }) => {
+const PanelFeedback = ({ match, cerrar }: { match: MatchConPersonas; cerrar?: () => void }) => {
   const guardar = useGuardarFeedback();
   const [f, setF] = useState({
     a: match.feedback_a ?? "", b: match.feedback_b ?? "",
@@ -56,7 +60,12 @@ const PanelFeedback = ({ match }: { match: MatchConPersonas }) => {
       valoracion_a: f.va ? Number(f.va) : null, valoracion_b: f.vb ? Number(f.vb) : null,
       quiere_repetir_a: aRepetir(f.ra), quiere_repetir_b: aRepetir(f.rb),
     };
-    guardar.mutate({ match, feedback }, { onSuccess: () => toast({ title: "Feedback guardado" }) });
+    guardar.mutate({ match, feedback }, {
+      onSuccess: () => {
+        toast({ title: "Valoración guardada", description: "Ya está en la ficha de los dos." });
+        cerrar?.();
+      },
+    });
   };
 
   return (
@@ -71,11 +80,12 @@ const PanelFeedback = ({ match }: { match: MatchConPersonas }) => {
           disabled={guardar.isPending}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background font-body text-sm font-semibold disabled:opacity-50"
         >
-          <Save className="w-4 h-4" /> Guardar feedback
+          <Save className="w-4 h-4" /> Guardar valoración
         </button>
+        {cerrar && <button onClick={cerrar} className="px-3 py-1.5 rounded-lg border border-border font-body text-sm text-muted-foreground hover:text-foreground">Cancelar</button>}
         <span className="font-body text-xs text-muted-foreground">
           {match.feedback_at ? `Registrado el ${new Date(match.feedback_at).toLocaleDateString("es-ES")}. ` : ""}
-          Con el de los dos, el match pasa a "Feedback registrado".
+          Se guarda en la ficha de los dos. Solo la ve el equipo.
         </span>
       </div>
     </div>

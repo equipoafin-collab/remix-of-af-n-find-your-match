@@ -37,7 +37,7 @@ const Persona = ({ p, children }: { p: MatchConPersonas["a"]; children?: ReactNo
   </div>
 );
 
-/** En la ficha (perfilId) se ve el otro de la pareja; en Matches Aprobados (T9.1), los dos. */
+/** En la ficha (perfilId) se ve el otro de la pareja; en la página Matches (T9.1), los dos. */
 export const FilaMatch = ({ match, perfilId }: { match: MatchConPersonas; perfilId?: string }) => {
   const actualizar = useActualizarMatch();
   const [editandoCita, setEditandoCita] = useState(false);
@@ -63,7 +63,7 @@ export const FilaMatch = ({ match, perfilId }: { match: MatchConPersonas; perfil
   return (
     <li className="px-5 py-4 border-t border-border">
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-[260px]">
           <div className="flex items-center gap-3 flex-wrap">
             {perfilId ? (
               <Persona p={match.perfil_a === perfilId ? match.b : match.a}>
@@ -87,6 +87,11 @@ export const FilaMatch = ({ match, perfilId }: { match: MatchConPersonas; perfil
             </p>
           )}
         </div>
+        {pendienteDeCita(match) && !editandoCita && (
+          <button onClick={() => setEditandoCita(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background font-body text-sm font-semibold hover:opacity-90">
+            <CalendarDays className="w-4 h-4" aria-hidden="true" /> Poner fecha
+          </button>
+        )}
         <PresentarMatch match={match} />
         <button
           onClick={() => setVerInforme(!verInforme)}

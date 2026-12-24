@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citasDe, numeroCita, opinionesRecibidas, panelCitas, quierenRepetir } from "@/lib/citas";
+import { citasDe, gruposMatches, numeroCita, opinionesRecibidas, panelCitas, quierenRepetir } from "@/lib/citas";
 import type { MatchEstado } from "@/types/admin";
 
 const ahora = new Date("2026-12-24T12:00:00Z");
@@ -73,5 +73,18 @@ describe("opinionesRecibidas", () => {
   it("sin respuesta del otro no hay opinión ni media", () => {
     const r = opinionesRecibidas(citasDe([pareja({ valoracion_b: null, quiere_repetir_b: null, feedback_a: "mía", feedback_b: " " })], "yo", ahora).hechas);
     expect(r).toEqual({ opiniones: [], media: null });
+  });
+});
+
+describe("gruposMatches", () => {
+  it("pone cada match en su punto y marca las citas archivadas", () => {
+    const repite = pareja({ estado: "propuesto", fecha_cita: null, citas_anteriores: [archivada] });
+    const futura = pareja({ estado: "cita_agendada", fecha_cita: "2026-12-30T18:00:00Z" });
+    const pasada = pareja({ estado: "cita_agendada" });
+    const cerrado = pareja({ estado: "cerrado", fecha_cita: null });
+    const g = gruposMatches([repite, futura, pasada, cerrado, pareja()], ahora);
+    expect(g.porQuedar).toEqual([repite, futura]);
+    expect(g.sinConfirmar).toEqual([pasada]);
+    expect(g.hechas.map((h) => [h.archivada, h.match.valoracion_a])).toEqual([[false, 5], [true, 3]]);
   });
 });

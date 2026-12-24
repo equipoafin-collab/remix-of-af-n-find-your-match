@@ -5,13 +5,13 @@ import { PlanBadge } from "@/components/admin/Badges";
 import { useMatches } from "@/hooks/admin/useMatches";
 import { ESTADO_MATCH } from "@/lib/matches";
 
-// Los cerrados no tienen columna: se consultan en Matches Aprobados.
+// Los cerrados no tienen columna: se consultan en Matches.
 const COLUMNAS = Constants.public.Enums.match_estado.filter((e) => e !== "cerrado");
 
 const fecha = (iso: string, conHora = false) =>
   new Date(iso).toLocaleString("es-ES", { day: "numeric", month: "short", ...(conHora && { hour: "2-digit", minute: "2-digit" }) });
 
-// T9.1 · Tablero de los matches abiertos por estado. Solo lectura: el estado se cambia en Matches Aprobados o en la ficha.
+// T9.1 · Tablero de los matches abiertos por estado. Solo lectura: el estado se cambia en Matches o en la ficha.
 const Seguimiento = () => {
   const { data: matches = [], isLoading, error } = useMatches();
   const cerrados = matches.filter((m) => m.estado === "cerrado").length;
@@ -23,7 +23,7 @@ const Seguimiento = () => {
         <h1 className="font-display text-3xl font-bold text-foreground flex items-center gap-2"><CheckCircle2 className="w-7 h-7 text-gold" /> Seguimiento</h1>
         <p className="font-body text-sm text-muted-foreground mt-1">
           {abiertos} match{abiertos === 1 ? "" : "es"} abierto{abiertos === 1 ? "" : "s"} · {cerrados} cerrado{cerrados === 1 ? "" : "s"} en{" "}
-          <Link to="/admin/matches" className="text-gold-texto underline">Matches Aprobados</Link>
+          <Link to="/admin/matches?ver=todos" className="text-gold-texto underline">Matches</Link>
         </p>
       </div>
 

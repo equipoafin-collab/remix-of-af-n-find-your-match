@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avisoNuevoMatch, avisoPersona, embudoMatches, nuevoMatchManual } from "@/lib/matches";
+import { avisoNuevoMatch, avisoPersona, embudoMatches, nuevoMatchManual, parejasPorAprobar } from "@/lib/matches";
 import type { MatchEstado } from "@/types/admin";
 
 describe("embudoMatches", () => {
@@ -52,5 +52,13 @@ describe("avisoPersona", () => {
   it("si está activa, solo avisa cuando no tiene área", () => {
     expect(avisoPersona({ estado_cliente: "activo", con_area: true })).toBeNull();
     expect(avisoPersona({ estado_cliente: "activo", con_area: false })).toContain("no tiene área");
+  });
+});
+
+describe("parejasPorAprobar", () => {
+  it("una por pareja y ninguna ya decidida, en cualquier orden", () => {
+    const s = (perfil_id: string, candidato_id: string) => ({ perfil_id, candidato_id });
+    const lista = [s("a", "b"), s("b", "a"), s("a", "c"), s("d", "a"), s("b", "d")];
+    expect(parejasPorAprobar(lista, [["c", "a"], ["a", "d"]])).toEqual([s("a", "b"), s("b", "d")]);
   });
 });

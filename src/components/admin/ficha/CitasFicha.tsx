@@ -1,34 +1,14 @@
 import { Link } from "react-router-dom";
-import { CalendarClock, CalendarHeart, Hourglass, MapPin, ThumbsDown, ThumbsUp } from "lucide-react";
+import { CalendarClock, CalendarHeart, Hourglass } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
-import { useMatches, type MatchConPersonas } from "@/hooks/admin/useMatches";
+import { useMatches } from "@/hooks/admin/useMatches";
 import { citasDe, numeroCita, pendienteDeCita } from "@/lib/citas";
 import type { Perfil } from "@/types/admin";
 import Estrellas from "./Estrellas";
 import Tarjeta from "./Tarjeta";
+import TarjetaCita from "./TarjetaCita";
 
-const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
 const cuando = (iso: string) => new Date(iso).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-const nombre = (p: MatchConPersonas["a"]) => p?.nombre_completo.split(" ")[0] ?? "La otra persona";
-
-const Opinion = ({ match, lado }: { match: MatchConPersonas; lado: "a" | "b" }) => {
-  const [valor, repetir, texto] = [match[`valoracion_${lado}`], match[`quiere_repetir_${lado}`], match[`feedback_${lado}`]];
-  return (
-    <div className="rounded-xl border border-border bg-background p-3 space-y-1.5">
-      <p className="font-body text-xs text-muted-foreground">Valoración de {nombre(match[lado])}</p>
-      <div className="flex items-center gap-2 flex-wrap">
-        {valor ? <><Estrellas valor={valor} /><strong className="font-body text-sm text-foreground">{valor} de 5</strong></> : <span className="font-body text-sm text-amber-800">Falta su valoración</span>}
-      </div>
-      {repetir !== null && repetir !== undefined && (
-        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-body text-xs font-semibold ${repetir ? "bg-emerald-50 text-emerald-800 border-emerald-300" : "bg-rose-50 text-rose-800 border-rose-300"}`}>
-          {repetir ? <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />}
-          {repetir ? "Quiere repetir" : "No quiere repetir"}
-        </span>
-      )}
-      {texto && <p className="font-body text-sm text-foreground italic whitespace-pre-wrap">«{texto}»</p>}
-    </div>
-  );
-};
 
 /** Cuántas citas ha tenido con sus matches y qué valoración tuvo cada una. */
 const CitasFicha = ({ perfil }: { perfil: Perfil }) => {
@@ -71,33 +51,21 @@ const CitasFicha = ({ perfil }: { perfil: Perfil }) => {
 
             {hechas.length > 0 && (
               <ol className="space-y-4">
-                {hechas.map(({ match, numero, lado }) => {
-                  const suya = lado === "a" ? "b" : "a";
-                  const otra = match[suya];
+                {hechas.map(({ match, archivada, numero, lado }) => {
+                  const otra = match[lado === "a" ? "b" : "a"];
                   return (
-                    <li key={`${match.id}-${numero}`} className="rounded-xl border border-border p-4 space-y-3">
+                    <TarjetaCita key={`${match.id}-${numero}`} match={match} archivada={archivada} lado={lado} cabecera={
                       <div className="flex items-center gap-3">
                         <FotoPerfil path={otra?.foto_url} nombre={otra?.nombre_completo ?? "?"} className="w-11 h-11 rounded-full text-sm shrink-0" />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-body text-base font-semibold text-foreground">
-                            {numero}.ª cita, con <Link to={`/admin/perfiles/${otra?.id}`} className="hover:text-gold-texto">{otra?.nombre_completo}</Link>
-                          </p>
-                          <p className="font-body text-xs text-muted-foreground flex flex-wrap items-center gap-x-3">
-                            <span>{match.fecha_cita ? fecha(match.fecha_cita) : "Sin fecha apuntada"}</span>
-                            {match.lugar && <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" aria-hidden="true" /> {match.lugar}</span>}
-                          </p>
-                        </div>
+                        <p className="font-body text-base font-semibold text-foreground">
+                          {numero}.ª cita, con <Link to={`/admin/perfiles/${otra?.id}`} className="hover:text-gold-texto">{otra?.nombre_completo}</Link>
+                        </p>
                       </div>
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        <Opinion match={match} lado={lado} />
-                        <Opinion match={match} lado={suya} />
-                      </div>
-                    </li>
+                    } />
                   );
                 })}
               </ol>
             )}
-            {data && data.length > 0 && <Link to={`/admin/perfiles/${perfil.id}?tab=matches`} className="inline-block font-body text-sm font-semibold text-gold-texto hover:underline">Apuntar o cambiar valoraciones en Matches</Link>}
           </div>
         )}
     </Tarjeta>

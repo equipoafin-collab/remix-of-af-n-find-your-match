@@ -151,7 +151,7 @@ export const TarjetaSugerencia = ({ s, perfilId, cliente, elegidaEl, destacada =
             disabled={decidir.isPending}
             className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white font-body text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50"
           >
-            <Check className="w-4 h-4" /> Aceptar
+            <Check className="w-4 h-4" /> Aprobar
           </button>
           <button
             onClick={() => setRechazando(true)}

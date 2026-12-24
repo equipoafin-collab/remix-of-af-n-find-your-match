@@ -73,3 +73,16 @@ export function avisoNuevoMatch(nombreCompleto: string, enlace: string, conCita:
   const nombre = nombreCompleto.trim().split(/\s+/)[0];
   return `Hola, ${nombre}:\n\nTu psicóloga te ha presentado a alguien en Afín${conCita ? " y ya tenéis una cita" : ""}. Entra en tu área para ver quién es y por qué creemos que encajáis:\n${enlace}\n\nUn saludo,\nAfín`;
 }
+
+/**
+ * Sugerencias por aprobar, una por pareja (la de más puntuación si se sugieren el uno al otro) y sin las parejas ya
+ * decididas: las que tienen match o las rechazadas desde el otro lado. Vienen ordenadas de mejor a peor.
+ */
+export function parejasPorAprobar<S extends { perfil_id: string; candidato_id: string }>(sugerencias: S[], decididas: (readonly [string, string])[]) {
+  const clave = (a: string, b: string) => [a, b].sort().join(":");
+  const vistas = new Set(decididas.map(([a, b]) => clave(a, b)));
+  return sugerencias.filter((s) => {
+    const k = clave(s.perfil_id, s.candidato_id);
+    return !vistas.has(k) && !!vistas.add(k);
+  });
+}

@@ -64,7 +64,7 @@ const CitasPendientes = () => {
     <section id="citas" className="bg-card border border-border rounded-2xl overflow-hidden scroll-mt-4">
       <div className="px-5 py-4 flex items-center justify-between gap-3">
         <h2 className="font-display font-semibold text-foreground flex items-center gap-2"><CalendarClock className="w-4 h-4 text-gold" aria-hidden="true" /> Citas pendientes</h2>
-        <Link to="/admin/matches" className="font-body text-xs text-gold-texto hover:underline inline-flex items-center gap-1">Ver todos los matches <ArrowRight className="w-3 h-3" aria-hidden="true" /></Link>
+        <Link to="/admin/matches?ver=cita" className="font-body text-xs text-gold-texto hover:underline inline-flex items-center gap-1">Ver todos los matches <ArrowRight className="w-3 h-3" aria-hidden="true" /></Link>
       </div>
       {error ? <p className="px-5 pb-4 font-body text-sm text-rose-700">No se pudieron cargar las citas: {error.message}</p>
         : isLoading ? <p className="px-5 pb-4 font-body text-sm text-muted-foreground">Cargando…</p>

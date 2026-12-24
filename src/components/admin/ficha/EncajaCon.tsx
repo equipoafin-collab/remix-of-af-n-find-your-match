@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { Ban, Heart, Sparkles } from "lucide-react";
+import { Ban, Check, Heart, Sparkles } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
-import { useCalculoAutomatico, useSugerencias } from "@/hooks/admin/useSugerencias";
+import { useCalculoAutomatico, useDecidirSugerencia, useSugerencias } from "@/hooks/admin/useSugerencias";
 import type { Perfil } from "@/types/admin";
 import { CruceInnegociables } from "./Innegociables";
 import Tarjeta from "./Tarjeta";
@@ -13,10 +13,11 @@ const texto = "font-body text-sm text-muted-foreground";
 const EncajaCon = ({ perfil }: { perfil: Perfil }) => {
   const { data, error } = useSugerencias(perfil.id);
   const calculo = useCalculoAutomatico(perfil.id);
+  const decidir = useDecidirSugerencia();
   const pendientes = (data ?? []).filter((s) => s.estado === "pendiente");
 
   return (
-    <Tarjeta id="sugeridos" titulo="Matches sugeridos" icon={Sparkles}
+    <Tarjeta id="sugeridos" titulo="Pendientes de aprobar" icon={Sparkles}
       extra={<Link to="?tab=sugerencias" className="font-body text-sm font-semibold text-gold-texto hover:underline">Ver y decidir</Link>}>
       {perfil.estado_cliente !== "activo" ? (
         <p className="flex items-center gap-2 font-body text-sm text-rose-700"><Ban className="w-5 h-5 shrink-0" aria-hidden="true" /> No está activo: no se le propone a nadie ni recibe sugerencias.</p>
@@ -44,6 +45,13 @@ const EncajaCon = ({ perfil }: { perfil: Perfil }) => {
                   </ul>
                 </div>
               )}
+              <button
+                onClick={() => decidir.mutate({ id: s.id, perfilId: perfil.id, estado: "aceptada", motivo: null })}
+                disabled={decidir.isPending}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-700 text-white font-body text-sm font-semibold hover:bg-emerald-800 disabled:opacity-50"
+              >
+                <Check className="w-4 h-4" aria-hidden="true" /> Aprobar este match
+              </button>
             </li>
           ))}
         </ul>

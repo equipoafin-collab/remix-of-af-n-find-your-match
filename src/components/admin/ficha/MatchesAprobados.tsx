@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { HeartHandshake } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
-import { useMatches } from "@/hooks/admin/useMatches";
+import { useMatches, type MatchConPersonas } from "@/hooks/admin/useMatches";
+import { citasHechas } from "@/lib/citas";
 import { ESTADO_MATCH } from "@/lib/matches";
 import type { Perfil } from "@/types/admin";
 import Tarjeta from "./Tarjeta";
@@ -11,14 +12,24 @@ const texto = "font-body text-sm text-muted-foreground";
 /** Las personas con las que el equipo ha aprobado un match, y en qué punto está cada uno. */
 const MatchesAprobados = ({ perfil }: { perfil: Perfil }) => {
   const { data, error } = useMatches(perfil.id);
+  // Un grupo por punto del camino; quien repite está pendiente de cita, y su cita anterior sigue en «Citas y valoraciones».
+  const abierta = (m: MatchConPersonas) => ["propuesto", "informe_enviado", "cita_agendada"].includes(m.estado);
+  const grupos = [
+    { titulo: "Pendientes de cita", lista: (data ?? []).filter(abierta) },
+    { titulo: "Ya han ido a la cita", lista: (data ?? []).filter((m) => !abierta(m) && citasHechas([m]).length > 0) },
+    { titulo: "Cerrados sin cita", lista: (data ?? []).filter((m) => !abierta(m) && !citasHechas([m]).length) },
+  ].filter((g) => g.lista.length);
   return (
     <Tarjeta id="aprobados" titulo="Matches aprobados" icon={HeartHandshake} color="bg-rose-100 text-rose-700"
       extra={<Link to="?tab=matches" className="font-body text-sm font-semibold text-gold-texto hover:underline">Gestionar</Link>}>
       {error ? <p className="font-body text-sm text-rose-700">No se pudieron cargar: {error.message}</p>
         : !data ? <p className={texto}>Cargando…</p>
           : !data.length ? <p className={texto}>Todavía no hay ningún match aprobado.</p> : (
+            <div className="space-y-4">{grupos.map(({ titulo, lista }) => (
+            <div key={titulo}>
+            <h4 className="font-body text-sm font-semibold text-foreground mb-2">{titulo} ({lista.length})</h4>
             <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {data.map((m) => {
+              {lista.map((m) => {
                 const otra = m.perfil_a === perfil.id ? m.b : m.a;
                 const estado = ESTADO_MATCH[m.estado];
                 return (
@@ -35,6 +46,7 @@ const MatchesAprobados = ({ perfil }: { perfil: Perfil }) => {
                 );
               })}
             </ul>
+            </div>))}</div>
           )}
     </Tarjeta>
   );
