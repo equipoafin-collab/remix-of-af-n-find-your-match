@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import CampanaAlertas from "./alertas/CampanaAlertas";
 import ElegirContrasena from "./ElegirContrasena";
 import {
-  BadgeCheck, FileQuestion, LayoutDashboard, Users, Heart, CheckCircle2, ClipboardList,
+  BadgeCheck, CircleDashed, FileQuestion, LayoutDashboard, Users, Heart, CheckCircle2, ClipboardList,
   StickyNote, CreditCard, Settings, LogOut, Sparkles, ListChecks, Menu, MessagesSquare, Gamepad2, Zap,
 } from "lucide-react";
 
@@ -13,6 +13,7 @@ const NAV = [
   { to: "/admin", end: true, icon: LayoutDashboard, label: "Dashboard" },
   { to: "/admin/perfiles", icon: Users, label: "Perfiles" },
   { to: "/admin/perfiles?pago=pagado", icon: BadgeCheck, label: "Perfiles que han pagado" },
+  { to: "/admin/perfiles?pago=sin_pagar", icon: CircleDashed, label: "Perfiles que no han pagado" },
   { to: "/admin/perfiles?pago=solo_disc", icon: FileQuestion, label: "Perfiles solo con DISC" },
   { to: "/admin/compatibilidades", icon: Sparkles, label: "Compatibilidades" },
   { to: "/admin/matches", icon: Heart, label: "Matches Aprobados" },
@@ -38,7 +39,7 @@ const Marca = () => (
 const Navegacion = ({ alNavegar, salir }: { alNavegar?: () => void; salir: () => void }) => {
   const { pathname, search } = useLocation();
   const pago = new URLSearchParams(search).get("pago");
-  // Los tres accesos a Perfiles comparten página: solo se marca el del grupo que se está viendo.
+  // Los accesos a Perfiles comparten página: solo se marca el del grupo que se está viendo.
   const grupo = pathname === "/admin/perfiles" && pago ? NAV.find((n) => n.to === `${pathname}?pago=${pago}`)?.to : undefined;
   const activo = (to: string, end?: boolean) =>
     grupo ? to === grupo : pathname === to || (!end && pathname.startsWith(`${to}/`));

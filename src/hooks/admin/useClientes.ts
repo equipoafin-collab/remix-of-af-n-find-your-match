@@ -10,6 +10,7 @@ export const SIN_REVISAR = "sin revisar";
 export const SOLO_CLIENTES = "clientes";
 export const SOLO_LEADS = "leads";
 export const HAN_PAGADO = "pagado";
+export const SIN_PAGAR = "sin_pagar"; // nadie con un pago cobrado: solo DISC, plan sin pagar o sin test
 export const SOLO_DISC = "solo_disc";
 
 /** Filtros que enlaza el Dashboard (T8.2), con las mismas condiciones que dashboard_resumen (T8.1). */
@@ -25,7 +26,7 @@ export interface FiltrosClientes {
   ciudad: string;
   estado: string;   // estado_cliente, SIN_REVISAR o TODOS
   plan: string;     // plan_tipo, SOLO_CLIENTES, SOLO_LEADS o TODOS
-  pago: string;     // HAN_PAGADO, SOLO_DISC o TODOS
+  pago: string;     // HAN_PAGADO, SIN_PAGAR, SOLO_DISC o TODOS
   situacion: string; // clave de SITUACIONES o TODOS
   hijos: string;
   tabaco: string;
@@ -40,10 +41,11 @@ export function useClientes(filtros: FiltrosClientes, pagina: number, umbralPoca
     queryKey: ["perfiles", "clientes", filtros, pagina, umbralPocasSesiones],
     queryFn: async () => {
       // Con filtro de pago se enlaza la tabla de pagos: !inner deja a quien tiene alguno cobrado; is null, a quien no tiene ninguno.
-      const columnas = filtros.pago === HAN_PAGADO ? "*, pagos!inner(estado)" : filtros.pago === SOLO_DISC ? "*, pagos(estado)" : "*";
+      const columnas = filtros.pago === HAN_PAGADO ? "*, pagos!inner(estado)" : filtros.pago === TODOS ? "*" : "*, pagos(estado)";
       let q = supabase.from("v_clientes").select(columnas as "*", { count: "exact" });
       if (filtros.pago !== TODOS) q = q.filter("pagos.estado", "eq", "pagado");
-      if (filtros.pago === SOLO_DISC) q = q.filter("pagos", "is", null).is("plan", null).not("disc_perfil", "is", null);
+      if (filtros.pago === SIN_PAGAR || filtros.pago === SOLO_DISC) q = q.filter("pagos", "is", null);
+      if (filtros.pago === SOLO_DISC) q = q.is("plan", null).not("disc_perfil", "is", null);
       for (const col of COLUMNAS_IGUAL) if (filtros[col] !== TODOS) q = q.eq(col, filtros[col]);
 
       if (filtros.estado === SIN_REVISAR) q = q.eq("revisado", false);

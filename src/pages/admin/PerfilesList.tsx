@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, Filter, ChevronRight, ChevronLeft, MapPin } from "lucide-react";
 import {
-  HAN_PAGADO, POR_PAGINA, SIN_REVISAR, SITUACIONES, SOLO_CLIENTES, SOLO_DISC, SOLO_LEADS, TODOS,
+  HAN_PAGADO, POR_PAGINA, SIN_PAGAR, SIN_REVISAR, SITUACIONES, SOLO_CLIENTES, SOLO_DISC, SOLO_LEADS, TODOS,
   useClientes, useOpcionesFiltro, type FiltrosClientes,
 } from "@/hooks/admin/useClientes";
 import FotoPerfil from "@/components/admin/FotoPerfil";
@@ -16,7 +16,7 @@ import { valorDeUrl } from "@/lib/dashboard";
 const ESTADOS = [...Constants.public.Enums.estado_cliente, SIN_REVISAR];
 const PLANES = [SOLO_CLIENTES, ...Constants.public.Enums.plan_tipo, SOLO_LEADS];
 
-const PAGOS = [{ valor: TODOS, texto: "Todos" }, { valor: HAN_PAGADO, texto: "Han pagado" }, { valor: SOLO_DISC, texto: "Solo DISC" }];
+const PAGOS = [{ valor: TODOS, texto: "Todos" }, { valor: HAN_PAGADO, texto: "Han pagado" }, { valor: SIN_PAGAR, texto: "No han pagado" }, { valor: SOLO_DISC, texto: "Solo DISC" }];
 
 const FILTROS_INICIALES: FiltrosClientes = {
   busqueda: "", genero: TODOS, ciudad: TODOS, estado: TODOS, plan: TODOS, pago: TODOS, situacion: TODOS, hijos: TODOS, tabaco: TODOS, religion: TODOS,
@@ -27,7 +27,7 @@ const filtrosDeUrl = (params: URLSearchParams): FiltrosClientes => ({
   ...FILTROS_INICIALES,
   plan: valorDeUrl(params, "plan", PLANES) ?? TODOS,
   estado: valorDeUrl(params, "estado", ESTADOS) ?? TODOS,
-  pago: valorDeUrl(params, "pago", [HAN_PAGADO, SOLO_DISC]) ?? TODOS,
+  pago: valorDeUrl(params, "pago", [HAN_PAGADO, SIN_PAGAR, SOLO_DISC]) ?? TODOS,
   situacion: valorDeUrl(params, "situacion", Object.keys(SITUACIONES)) ?? TODOS,
 });
 
@@ -84,7 +84,7 @@ const PerfilesList = () => {
           </Link>
         ))}
       </div>
-      {filtros.pago === SOLO_DISC && (
+      {(filtros.pago === SIN_PAGAR || filtros.pago === SOLO_DISC) && (
         <p className="font-body text-sm text-muted-foreground">
           Aquí están quienes ya tienen ficha. Quien hizo el test y aún no la tiene está en <Link to="/admin/disc" className="text-gold-texto font-semibold hover:underline">Test DISC</Link>.
         </p>
