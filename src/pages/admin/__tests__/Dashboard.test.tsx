@@ -8,12 +8,16 @@ const estado = vi.hoisted(() => ({ pagos: {} as object, tests: {} as object }));
 
 vi.mock("@/hooks/admin/useDashboard", () => ({
   useDashboardResumen: () => ({ data: undefined, error: null, isLoading: true }),
-  useAgendaHoy: () => ({ data: [], error: null, isLoading: false }),
   useSinRevisar: () => ({ data: 3, error: null, isLoading: false }),
 }));
 vi.mock("@/hooks/admin/useAlertas", () => ({ useAlertas: () => ({ data: [], error: null, isLoading: false }) }));
 vi.mock("@/hooks/admin/useTareas", () => ({ useTareas: () => ({ data: [], error: null, isLoading: false }) }));
-vi.mock("@/components/admin/CitasPendientes", () => ({ default: () => null }));
+vi.mock("@/components/admin/dashboard/AgendaSemana", () => ({ default: () => null }));
+vi.mock("@/components/admin/dashboard/AprobarMatches", () => ({ default: () => null }));
+vi.mock("@/components/admin/dashboard/MatchesEnMarcha", () => ({ default: () => null }));
+vi.mock("@/components/admin/dashboard/CitasPorAgendar", () => ({ default: () => null }));
+vi.mock("@/components/admin/dashboard/LlamadasPendientes", () => ({ default: () => null }));
+vi.mock("@/components/admin/dashboard/ResumenDia", () => ({ default: () => null }));
 vi.mock("@/hooks/admin/usePagos", () => ({ usePagos: () => estado.pagos }));
 vi.mock("@/hooks/admin/useTestsEmbudo", () => ({ useTestsEmbudo: () => estado.tests }));
 vi.mock("@/components/admin/PersonasRecientes", () => ({ default: () => null }));

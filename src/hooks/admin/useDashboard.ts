@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { rangoDeHoy } from "@/lib/dashboard";
+import { DIAS_AGENDA, rangoDeHoy } from "@/lib/dashboard";
 
 /** Respuesta de dashboard_resumen() (T8.1). */
 export interface DashboardResumen {
@@ -43,19 +43,19 @@ export function useSinRevisar() {
   });
 }
 
-/** Agenda de hoy: sesiones no canceladas y citas de matches (agendadas o ya hechas), por hora. */
-export function useAgendaHoy() {
+/** Agenda de hoy y los seis días siguientes: sesiones no canceladas y citas de matches (agendadas o ya hechas), por hora. */
+export function useAgendaSemana() {
   return useQuery({
-    queryKey: ["perfiles", "agenda-hoy"],
+    queryKey: ["perfiles", "agenda-semana"],
     queryFn: async () => {
-      const { desde, hasta } = rangoDeHoy();
+      const { desde, hasta } = rangoDeHoy(new Date(), DIAS_AGENDA);
       const [sesiones, citas] = await Promise.all([
         supabase.from("sesiones")
-          .select("id, fecha_hora, tipo, estado, perfil:perfiles!sesiones_perfil_id_fkey(id, nombre_completo)")
+          .select("id, fecha_hora, tipo, estado, perfil:perfiles!sesiones_perfil_id_fkey(id, nombre_completo, foto_url)")
           .gte("fecha_hora", desde).lt("fecha_hora", hasta).neq("estado", "cancelada"),
         supabase.from("matches")
-          .select("id, fecha_cita, lugar, estado, a:perfiles!matches_perfil_a_fkey(id, nombre_completo), b:perfiles!matches_perfil_b_fkey(id, nombre_completo)")
-          .gte("fecha_cita", desde).lt("fecha_cita", hasta).in("estado", ["cita_agendada", "cita_realizada"]),
+          .select("id, fecha_cita, lugar, estado, a:perfiles!matches_perfil_a_fkey(id, nombre_completo, foto_url), b:perfiles!matches_perfil_b_fkey(id, nombre_completo, foto_url)")
+          .gte("fecha_cita", desde).lt("fecha_cita", hasta).in("estado", ["cita_agendada", "cita_realizada", "feedback_registrado"]),
       ]);
       if (sesiones.error) throw sesiones.error;
       if (citas.error) throw citas.error;
@@ -74,4 +74,19 @@ export function useAgendaHoy() {
     },
   });
 }
-export type EventoAgenda = NonNullable<ReturnType<typeof useAgendaHoy>["data"]>[number];
+export type EventoAgenda = NonNullable<ReturnType<typeof useAgendaSemana>["data"]>[number];
+
+/** Las próximas sesiones programadas de estas personas, la más cercana primero. */
+export function useProximasSesiones(perfilIds: string[]) {
+  const ids = [...new Set(perfilIds)].sort();
+  return useQuery({
+    queryKey: ["sesiones", "proximas", ids],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("sesiones").select("perfil_id, fecha_hora")
+        .in("perfil_id", ids).eq("estado", "programada").gte("fecha_hora", new Date().toISOString()).order("fecha_hora");
+      if (error) throw error;
+      return data;
+    },
+    enabled: ids.length > 0,
+  });
+}

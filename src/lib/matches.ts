@@ -71,7 +71,7 @@ export const aLocal = (iso: string) => {
 /** T6.6 · Aviso al cliente de su match nuevo. Sin el nombre del otro ni nada sensible: un correo lo puede leer cualquiera. */
 export function avisoNuevoMatch(nombreCompleto: string, enlace: string, conCita: boolean) {
   const nombre = nombreCompleto.trim().split(/\s+/)[0];
-  return `Hola, ${nombre}:\n\nTu psicóloga te ha presentado a alguien en Afín${conCita ? " y ya tenéis una cita" : ""}. Entra en tu área para ver quién es y por qué creemos que encajáis:\n${enlace}\n\nUn saludo,\nAfín`;
+  return `Hola, ${nombre}:\n\nTenemos una persona que encaja contigo${conCita ? " y ya tenéis una cita" : ""}. Entra en tu área para ver quién es y por qué creemos que encajáis:\n${enlace}\n\nUn saludo,\nAfín`;
 }
 
 /**
@@ -85,4 +85,16 @@ export function parejasPorAprobar<S extends { perfil_id: string; candidato_id: s
     const k = clave(s.perfil_id, s.candidato_id);
     return !vistas.has(k) && !!vistas.add(k);
   });
+}
+
+/** Mensaje para mandar el informe de afinidad: con el enlace si lo ve en su área; sin él, va el PDF adjunto. */
+export function avisoInforme(nombreCompleto: string, enlace?: string) {
+  const nombre = nombreCompleto.trim().split(/\s+/)[0];
+  return `Hola, ${nombre}:\n\nYa tenéis vuestro informe de afinidad: lo que os une, lo que conviene tener en cuenta y preguntas para vuestra cita. ${enlace ? `Lo tienes en tu área:\n${enlace}` : "Te lo adjunto en PDF."}\n\nUn saludo,\nAfín`;
+}
+
+/** Qué se ha hecho ya con un match aprobado. Con cita puesta, o si repiten, los dos ya saben el uno del otro. */
+export function pasosMatch(m: { avisado_a_at: string | null; avisado_b_at: string | null; informe_enviado_at: string | null; fecha_cita: string | null; citas_anteriores?: unknown }) {
+  const seConocen = !!m.fecha_cita || citasAnteriores(m).length > 0;
+  return { avisados: seConocen ? 2 : [m.avisado_a_at, m.avisado_b_at].filter(Boolean).length, informe: !!m.informe_enviado_at };
 }

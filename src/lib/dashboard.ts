@@ -6,11 +6,21 @@ const inicioDelDia = (ahora: Date) => {
   return d;
 };
 
-/** [inicio de hoy, inicio de mañana) para la agenda. */
-export function rangoDeHoy(ahora = new Date()) {
+export const DIAS_AGENDA = 7;
+
+/** Hoy y los días siguientes, a las 0:00. */
+export const proximosDias = (cuantos: number, ahora = new Date()) =>
+  Array.from({ length: cuantos }, (_, i) => {
+    const d = inicioDelDia(ahora);
+    d.setDate(d.getDate() + i);
+    return d;
+  });
+
+/** [inicio de hoy, inicio del día siguiente al último) para la agenda; por defecto, solo hoy. */
+export function rangoDeHoy(ahora = new Date(), dias = 1) {
   const desde = inicioDelDia(ahora);
   const hasta = new Date(desde);
-  hasta.setDate(hasta.getDate() + 1);
+  hasta.setDate(hasta.getDate() + dias);
   return { desde: desde.toISOString(), hasta: hasta.toISOString() };
 }
 

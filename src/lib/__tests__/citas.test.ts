@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citasDe, gruposMatches, numeroCita, opinionesRecibidas, panelCitas, quierenRepetir } from "@/lib/citas";
+import { citasDe, gruposMatches, numeroCita, opinionesRecibidas, panelCitas, porLlamar, quierenRepetir } from "@/lib/citas";
 import type { MatchEstado } from "@/types/admin";
 
 const ahora = new Date("2026-12-24T12:00:00Z");
@@ -87,4 +87,11 @@ describe("gruposMatches", () => {
     expect(g.sinConfirmar).toEqual([pasada]);
     expect(g.hechas.map((h) => [h.archivada, h.match.valoracion_a])).toEqual([[false, 5], [true, 3]]);
   });
+});
+
+it("porLlamar: con la cita pasada y hasta que los dos dicen si repiten", () => {
+  const falta = pareja({ estado: "cita_agendada", quiere_repetir_b: null });
+  const futura = pareja({ estado: "cita_agendada", fecha_cita: "2026-12-30T18:00:00Z", quiere_repetir_a: null, quiere_repetir_b: null });
+  const cerrado = pareja({ estado: "cerrado", quiere_repetir_a: null });
+  expect(porLlamar([falta, futura, cerrado, pareja(), pareja({ quiere_repetir_a: false })], ahora)).toEqual([falta]);
 });

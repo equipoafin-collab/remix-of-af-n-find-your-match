@@ -70,6 +70,12 @@ export function gruposMatches<M extends MatchConCita>(matches: M[], ahora = new 
   };
 }
 
+/** Ya han tenido la cita (o su fecha ha pasado) y falta saber si alguno de los dos repetiría: hay que llamarles. */
+export const porLlamar = <M extends MatchConCita & { quiere_repetir_a: boolean | null; quiere_repetir_b: boolean | null }>(matches: M[], ahora = new Date()) =>
+  matches.filter((m) =>
+    (m.estado === "cita_realizada" || m.estado === "feedback_registrado" || (m.estado === "cita_agendada" && !!m.fecha_cita && new Date(m.fecha_cita) <= ahora)) &&
+    (m.quiere_repetir_a === null || m.quiere_repetir_b === null));
+
 /**
  * Las citas de una persona con sus matches: las que ha tenido (la más reciente primero, numeradas por orden),
  * las que siguen como agendadas y la media de lo que ella ha valorado (null si aún no ha valorado ninguna).

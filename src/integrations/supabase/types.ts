@@ -728,6 +728,8 @@ export type Database = {
       }
       matches: {
         Row: {
+          avisado_a_at: string | null
+          avisado_b_at: string | null
           citas_anteriores: Json
           created_at: string
           estado: Database["public"]["Enums"]["match_estado"]
@@ -740,6 +742,8 @@ export type Database = {
           id: string
           informe: Json | null
           informe_enviado_at: string | null
+          llamado_a_at: string | null
+          llamado_b_at: string | null
           lugar: string | null
           motivos_cliente: string[]
           perfil_a: string
@@ -756,6 +760,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avisado_a_at?: string | null
+          avisado_b_at?: string | null
           citas_anteriores?: Json
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
@@ -768,6 +774,8 @@ export type Database = {
           id?: string
           informe?: Json | null
           informe_enviado_at?: string | null
+          llamado_a_at?: string | null
+          llamado_b_at?: string | null
           lugar?: string | null
           motivos_cliente?: string[]
           perfil_a: string
@@ -783,6 +791,8 @@ export type Database = {
           valoracion_b?: number | null
         }
         Update: {
+          avisado_a_at?: string | null
+          avisado_b_at?: string | null
           citas_anteriores?: Json
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
@@ -795,6 +805,8 @@ export type Database = {
           id?: string
           informe?: Json | null
           informe_enviado_at?: string | null
+          llamado_a_at?: string | null
+          llamado_b_at?: string | null
           lugar?: string | null
           motivos_cliente?: string[]
           perfil_a?: string
@@ -2120,6 +2132,8 @@ export type Database = {
           id: string
           informe: Json | null
           informe_enviado_at: string | null
+          llamado_a_at: string | null
+          llamado_b_at: string | null
           lugar: string | null
           motivos_cliente: string[]
           perfil_a: string

@@ -34,13 +34,13 @@ const Pasos = ({ match }: { match: MiMatch }) => {
   );
 };
 
-const Informe = ({ informe }: { informe: NonNullable<MiMatch["informe"]> }) => (
+const Informe = ({ informe, otra }: { informe: NonNullable<MiMatch["informe"]>; otra: string }) => (
     <details open className="rounded-xl border border-border group">
       <summary className="flex items-center justify-between gap-2 px-4 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-        <span className="font-body text-sm font-semibold text-foreground">Vuestro informe de compatibilidad</span>
+        <span className="font-body text-sm font-semibold text-foreground">Vuestro informe de afinidad</span>
         <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
-      <div className="px-4 pb-4"><InformeVisual informe={informe} /></div>
+      <div className="px-4 pb-4"><InformeVisual informe={informe} nombres={["Tú", otra]} /></div>
     </details>
 );
 
@@ -128,7 +128,7 @@ const TarjetaMatch = ({ match }: { match: MiMatch }) => {
 
       <AgendarCita match={match} />
       <FeedbackCita match={match} />
-      {match.informe && <Informe informe={match.informe} />}
+      {match.informe && <Informe informe={match.informe} otra={match.otra.nombre} />}
     </motion.article>
   );
 };

@@ -10,7 +10,7 @@ const onError = (error: Error) => toast({ title: "Error", description: error.mes
 
 // Se monta al abrir, con los motivos ya guardados. Los de la IA (T19.7) solo se enseñan: están escritos para la
 // psicóloga y pueden citar sesiones, religión o ideología, así que no se precargan.
-const Formulario = ({ match, motivosSugerencia, cerrar }: { match: MatchConPersonas; motivosSugerencia: string[]; cerrar: () => void }) => {
+export const FormPresentar = ({ match, motivosSugerencia, cerrar }: { match: MatchConPersonas; motivosSugerencia: string[]; cerrar: () => void }) => {
   const actualizar = useActualizarMatch();
   const [texto, setTexto] = useState(match.motivos_cliente.join("\n"));
   const motivos = limpiarMotivos(texto);
@@ -92,7 +92,7 @@ const PresentarMatch = ({ match }: { match: MatchConPersonas }) => {
               Al presentarlo, los dos lo ven en su área con el nombre de pila, la edad, la zona, la foto y las aficiones del otro, y estos motivos.
             </DialogDescription>
           </DialogHeader>
-          {abierto && <Formulario match={match} motivosSugerencia={sugerencia.data ?? []} cerrar={() => setAbierto(false)} />}
+          {abierto && <FormPresentar match={match} motivosSugerencia={sugerencia.data ?? []} cerrar={() => setAbierto(false)} />}
         </DialogContent>
       </Dialog>
     </>

@@ -1,16 +1,21 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   UserCheck, CalendarDays, TrendingUp, Crown, HeartHandshake, FileText, MessageSquare, Hourglass, PauseCircle, UserX,
-  Sparkles, AlertTriangle, CalendarClock, ListChecks, Bell, ArrowRight, Heart, type LucideIcon,
+  Sparkles, AlertTriangle, ListChecks, Bell, ArrowRight, type LucideIcon,
 } from "lucide-react";
-import { useAgendaHoy, useDashboardResumen, useSinRevisar, type DashboardResumen } from "@/hooks/admin/useDashboard";
+import { useDashboardResumen, useSinRevisar, type DashboardResumen } from "@/hooks/admin/useDashboard";
 import { useAlertas } from "@/hooks/admin/useAlertas";
 import { useTareas } from "@/hooks/admin/useTareas";
 import { usePagos } from "@/hooks/admin/usePagos";
 import { useTestsEmbudo } from "@/hooks/admin/useTestsEmbudo";
 import { SIN_REVISAR } from "@/hooks/admin/useClientes";
-import CitasPendientes from "@/components/admin/CitasPendientes";
+import AgendaSemana from "@/components/admin/dashboard/AgendaSemana";
+import AprobarMatches from "@/components/admin/dashboard/AprobarMatches";
+import CitasPorAgendar from "@/components/admin/dashboard/CitasPorAgendar";
+import LlamadasPendientes from "@/components/admin/dashboard/LlamadasPendientes";
+import MatchesEnMarcha from "@/components/admin/dashboard/MatchesEnMarcha";
+import ResumenDia from "@/components/admin/dashboard/ResumenDia";
 import PersonasRecientes from "@/components/admin/PersonasRecientes";
 import { ListaAlertas } from "@/components/admin/alertas/ListaAlertas";
 import { ListaTareas } from "@/components/admin/tareas/ListaTareas";
@@ -33,7 +38,7 @@ interface Kpi {
 
 const kpis = (r: DashboardResumen): Kpi[] => [
   { label: "Clientes activos", valor: r.clientes_activos, icon: UserCheck, to: "/admin/perfiles?plan=clientes&estado=activo" },
-  { label: "Sesiones de hoy", valor: r.sesiones_hoy, icon: CalendarDays, to: "#agenda",
+  { label: "Sesiones de hoy", valor: r.sesiones_hoy, icon: CalendarDays, to: "#ficha-agenda",
     hint: r.citas_hoy ? `y ${plural(r.citas_hoy, "cita", "citas")} de matches` : "Ver la agenda" },
   { label: "Nuevos clientes", valor: r.nuevos_clientes, icon: TrendingUp, to: "/admin/perfiles?situacion=nuevos", hint: "Últimos 30 días" },
   { label: "Clientes Premium", valor: r.premium, icon: Crown, to: "/admin/perfiles?plan=premium&estado=activo", hint: "Activos" },
@@ -49,10 +54,6 @@ const kpis = (r: DashboardResumen): Kpi[] => [
   { label: "Nuevos compatibles (IA)", valor: r.nuevos_compatibles, icon: Sparkles, to: "#compatibles", hint: "7 días, sin decidir" },
   { label: "Alertas urgentes", valor: r.alertas_urgentes, icon: AlertTriangle, to: "/admin/alertas?severidad=urgente", tono: "urgente" },
 ];
-
-// Las cuatro que se miran cada día; el resto se despliega.
-const PRINCIPALES = ["Clientes activos", "Sesiones de hoy", "Pendientes de matching", "Alertas urgentes"];
-const rejilla = "grid grid-cols-2 xl:grid-cols-4 gap-4";
 
 const TarjetaKpi = ({ kpi }: { kpi: Kpi }) => {
   const color = kpi.valor > 0 && kpi.tono === "urgente" ? "text-rose-600"
@@ -95,42 +96,6 @@ const EstadoCarga = ({ isLoading, error, vacio }: { isLoading: boolean; error: E
     : isLoading ? <p className="px-5 py-4 font-body text-sm text-muted-foreground">Cargando…</p>
       : vacio ? <p className="px-5 py-4 font-body text-sm text-muted-foreground">{vacio}</p>
         : null;
-
-const ESTADO_AGENDA: Record<string, string> = { realizada: "Realizada", no_asistio: "No asistió", cita_realizada: "Hecha" };
-const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-
-const AgendaHoy = () => {
-  const { data: eventos = [], isLoading, error } = useAgendaHoy();
-  return (
-    <Panel id="agenda" titulo="Agenda de hoy" icon={CalendarClock}>
-      <EstadoCarga isLoading={isLoading} error={error} vacio={!eventos.length && "Nada programado para hoy."} />
-      <ul>
-        {eventos.map((e) => (
-          <li key={e.id} className="px-5 py-3 border-t border-border first:border-t-0 flex items-start gap-4">
-            <span className="font-body text-sm font-semibold text-foreground tabular-nums w-12 shrink-0">{hora(e.hora)}</span>
-            <div className="flex-1 min-w-0">
-              <p className="font-body text-sm text-foreground">
-                {e.personas.map((p, i) => (
-                  <Fragment key={p.id}>
-                    {i > 0 && " y "}
-                    <Link to={`/admin/perfiles/${p.id}?tab=${e.cita ? "matches" : "sesiones"}`} className="hover:text-gold-texto hover:underline">
-                      {p.nombre_completo}
-                    </Link>
-                  </Fragment>
-                ))}
-              </p>
-              <p className="font-body text-xs text-muted-foreground mt-0.5 inline-flex items-center gap-1.5">
-                {e.cita ? <Heart className="w-3 h-3" /> : <CalendarDays className="w-3 h-3" />}
-                {e.detalle}
-                {ESTADO_AGENDA[e.estado] && ` · ${ESTADO_AGENDA[e.estado]}`}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  );
-};
 
 const MAX_FILAS = 6;
 
@@ -213,51 +178,44 @@ const Captacion = () => {
   );
 };
 
-const AdminDashboardHome = () => {
+/** Los indicadores de gestión, plegados: el día a día de la psicóloga está arriba. */
+const MasDatos = () => {
   const { data: resumen, isLoading, error } = useDashboardResumen();
-  const hoy = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
-
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-7xl">
-      <header className="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-foreground">Dashboard</h1>
-          <p className="font-body text-sm text-muted-foreground mt-1 first-letter:uppercase">{hoy}</p>
-        </div>
+    <details className="group">
+      <summary className="cursor-pointer font-body text-sm font-semibold text-muted-foreground hover:text-foreground">Ver más datos: alertas, tareas e indicadores</summary>
+      <div className="mt-4 space-y-4">
         <Captacion />
-      </header>
-
-      <PersonasRecientes />
-
-      {error ? (
-        <p className="font-body text-sm text-rose-700">No se pudieron cargar los indicadores: {error.message}</p>
-      ) : isLoading || !resumen ? (
-        <p className="font-body text-sm text-muted-foreground">Cargando indicadores…</p>
-      ) : (
-        <div className={rejilla}>
-          {kpis(resumen).filter((k) => PRINCIPALES.includes(k.label)).map((k) => <TarjetaKpi key={k.label} kpi={k} />)}
+        {error ? <p className="font-body text-sm text-rose-700">No se pudieron cargar los indicadores: {error.message}</p>
+          : isLoading || !resumen ? <p className="font-body text-sm text-muted-foreground">Cargando indicadores…</p>
+            : <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">{kpis(resumen).map((k) => <TarjetaKpi key={k.label} kpi={k} />)}</div>}
+        <PersonasRecientes />
+        <div className="grid lg:grid-cols-2 gap-4 items-start">
+          <AlertasImportantes />
+          <TareasPendientes />
+          <NuevosCompatibles />
         </div>
-      )}
-
-      <CitasPendientes />
-
-      <div className="grid lg:grid-cols-2 gap-4 items-start">
-        <AgendaHoy />
-        <AlertasImportantes />
-        <TareasPendientes />
-        <NuevosCompatibles />
       </div>
-
-      {resumen && (
-        <details>
-          <summary className="cursor-pointer font-body text-sm text-muted-foreground hover:text-foreground">Ver más indicadores</summary>
-          <div className={`${rejilla} mt-4`}>
-            {kpis(resumen).filter((k) => !PRINCIPALES.includes(k.label)).map((k) => <TarjetaKpi key={k.label} kpi={k} />)}
-          </div>
-        </details>
-      )}
-    </div>
+    </details>
   );
 };
+
+/** El día de la psicóloga: sesiones, matches por aprobar y los aprobados con lo que falta en cada uno. */
+const AdminDashboardHome = () => (
+  <div className="p-4 md:p-8 space-y-6 max-w-6xl">
+    <h1 className="font-display text-3xl font-bold text-foreground first-letter:uppercase">
+      {new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}
+    </h1>
+    <ResumenDia />
+    <div className="grid lg:grid-cols-2 gap-6 items-start">
+      <AgendaSemana />
+      <AprobarMatches />
+    </div>
+    <MatchesEnMarcha />
+    <LlamadasPendientes />
+    <CitasPorAgendar />
+    <MasDatos />
+  </div>
+);
 
 export default AdminDashboardHome;

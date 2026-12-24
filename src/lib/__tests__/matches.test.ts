@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avisoNuevoMatch, avisoPersona, embudoMatches, nuevoMatchManual, parejasPorAprobar } from "@/lib/matches";
+import { avisoInforme, avisoNuevoMatch, avisoPersona, embudoMatches, nuevoMatchManual, parejasPorAprobar, pasosMatch } from "@/lib/matches";
 import type { MatchEstado } from "@/types/admin";
 
 describe("embudoMatches", () => {
@@ -60,5 +60,20 @@ describe("parejasPorAprobar", () => {
     const s = (perfil_id: string, candidato_id: string) => ({ perfil_id, candidato_id });
     const lista = [s("a", "b"), s("b", "a"), s("a", "c"), s("d", "a"), s("b", "d")];
     expect(parejasPorAprobar(lista, [["c", "a"], ["a", "d"]])).toEqual([s("a", "b"), s("b", "d")]);
+  });
+});
+
+describe("pasosMatch y avisoInforme", () => {
+  const m = { avisado_a_at: null, avisado_b_at: null, informe_enviado_at: null, fecha_cita: null };
+  it("cuenta a quién se ha avisado; con cita o si repiten, ya se conocen", () => {
+    expect(pasosMatch(m)).toEqual({ avisados: 0, informe: false });
+    expect(pasosMatch({ ...m, avisado_b_at: "2026-12-24", informe_enviado_at: "2026-12-24" })).toEqual({ avisados: 1, informe: true });
+    expect(pasosMatch({ ...m, fecha_cita: "2026-12-30" }).avisados).toBe(2);
+    expect(pasosMatch({ ...m, citas_anteriores: [{}] }).avisados).toBe(2);
+  });
+  it("sin área, el mensaje habla del PDF y no lleva enlace", () => {
+    expect(avisoInforme("Ana Ruiz", "https://afin.app/x")).toContain("https://afin.app/x");
+    expect(avisoInforme("Ana Ruiz")).toMatch(/^Hola, Ana:[\s\S]*PDF/);
+    expect(avisoInforme("Ana Ruiz")).not.toContain("http");
   });
 });

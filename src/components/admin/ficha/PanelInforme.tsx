@@ -73,7 +73,7 @@ const EditorInforme = ({ match, inicial, nombres }: { match: MatchConPersonas; i
         ))}
       </div>
       {!editar && (vista ? (
-        <div className="max-w-xl"><InformeVisual informe={vista} /></div>
+        <div className="max-w-xl"><InformeVisual informe={vista} nombres={[nombres[0].split(" ")[0], nombres[1].split(" ")[0]]} /></div>
       ) : <p className="font-body text-sm text-rose-700">Al informe le faltan la puntuación o el resumen. Complétalo en «Editar textos».</p>)}
       {editar && (<>
       <div className="grid sm:grid-cols-4 gap-3">

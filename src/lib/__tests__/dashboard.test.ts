@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inicioNuevos, rangoDeHoy, valorDeUrl } from "@/lib/dashboard";
+import { inicioNuevos, proximosDias, rangoDeHoy, valorDeUrl } from "@/lib/dashboard";
 
 describe("fechas del Dashboard", () => {
   it("cuentan en hora local aunque en UTC ya sea otro día", () => {
@@ -18,4 +18,11 @@ describe("valorDeUrl", () => {
     expect(valorDeUrl(params, "estado", ["activo"])).toBeUndefined();
     expect(valorDeUrl(params, "falta", ["activo"])).toBeUndefined();
   });
+});
+
+it("la semana de la agenda empieza hoy a las 0:00 y termina después del último día, también al cambiar la hora", () => {
+  const ahora = new Date(2026, 9, 23, 18, 30);
+  const dias = proximosDias(7, ahora);
+  expect(dias.map((d) => [d.getDate(), d.getHours()])).toEqual([23, 24, 25, 26, 27, 28, 29].map((d) => [d, 0]));
+  expect(rangoDeHoy(ahora, 7)).toEqual({ desde: dias[0].toISOString(), hasta: new Date(2026, 9, 30).toISOString() });
 });

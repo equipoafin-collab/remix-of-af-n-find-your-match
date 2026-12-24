@@ -41,7 +41,7 @@ export function crearInformePdf(informe: InformeCompatibilidad, nombreA: string,
   const pieNombres = 34 + nombres.length * 10;
   const altoCabecera = Math.max(pieNombres + 21, 67) + resumen.length * 5.2 + 4;
   doc.setFillColor(...NOCHE); doc.rect(0, 0, W, altoCabecera, "F");
-  fuente(11, true, ROJO); doc.text("AFÍN · INFORME DE COMPATIBILIDAD", M, 20);
+  fuente(11, true, ROJO); doc.text("AFÍN · INFORME DE AFINIDAD", M, 20);
   fuente(24, true, BLANCO); doc.text(nombres, M, 34);
   const nivel = nivelInforme(informe.nivel);
   if (nivel) {
@@ -103,5 +103,7 @@ export function crearInformePdf(informe: InformeCompatibilidad, nombreA: string,
 }
 
 export function exportarInformePdf(informe: InformeCompatibilidad, nombreA: string, nombreB: string) {
-  crearInformePdf(informe, nombreA, nombreB).save(`informe-afin-${nombreA}-${nombreB}.pdf`.replace(/\s+/g, "-").toLowerCase());
+  // Solo los nombres de pila: el PDF le llega a la otra persona, que no debe ver los apellidos.
+  const [a, b] = [nombreA, nombreB].map((n) => n.trim().split(/\s+/)[0]);
+  crearInformePdf(informe, nombreA, nombreB).save(`informe-afinidad-${a}-${b}.pdf`.replace(/\s+/g, "-").toLowerCase());
 }

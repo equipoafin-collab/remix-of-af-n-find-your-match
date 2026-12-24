@@ -3,15 +3,15 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CalendarHeart, CalendarClock, CheckCircle2, Heart, List, ShieldCheck, type LucideIcon } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Constants } from "@/integrations/supabase/types";
-import AceptarRepetir from "@/components/admin/AceptarRepetir";
+import LlamarTrasCita from "@/components/admin/LlamarTrasCita";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import PorAprobar from "@/components/admin/PorAprobar";
 import { FilaMatch } from "@/components/admin/ficha/MatchesTab";
 import TarjetaCita from "@/components/admin/ficha/TarjetaCita";
 import { useActualizarMatch, useMatches, type MatchConPersonas } from "@/hooks/admin/useMatches";
-import { useParejasRechazadas, useSugerenciasPendientes } from "@/hooks/admin/useSugerencias";
+import { usePorAprobar } from "@/hooks/admin/usePorAprobar";
 import { gruposMatches } from "@/lib/citas";
-import { ESTADO_MATCH, embudoMatches, parejasPorAprobar } from "@/lib/matches";
+import { ESTADO_MATCH, embudoMatches } from "@/lib/matches";
 import type { MatchEstado } from "@/types/admin";
 
 const selector = "px-3 py-2 rounded-lg border border-border bg-background font-body text-sm";
@@ -94,16 +94,15 @@ const MatchesAprobados = () => {
   const [params, setParams] = useSearchParams();
   const ver = VISTAS.find((v) => v.id === params.get("ver")) ?? VISTAS[0];
   const consulta = useMatches();
-  const pendientes = useSugerenciasPendientes();
-  const rechazadas = useParejasRechazadas();
+  const pendientes = usePorAprobar();
   const matches = consulta.data ?? [];
   const { porQuedar, sinConfirmar, hechas } = gruposMatches(matches);
-  const porAprobar = parejasPorAprobar(pendientes.data?.sugerencias ?? [], [...matches.map((m) => [m.perfil_a, m.perfil_b] as const), ...(rechazadas.data ?? [])]);
+  const porAprobar = pendientes.data ?? [];
 
-  const listo = !!consulta.data && (ver.id !== "aprobar" || (!!pendientes.data && !!rechazadas.data));
-  const error = consulta.error ?? (ver.id === "aprobar" ? pendientes.error ?? rechazadas.error : null);
+  const listo = !!consulta.data && (ver.id !== "aprobar" || !!pendientes.data);
+  const error = consulta.error ?? (ver.id === "aprobar" ? pendientes.error : null);
   const cuantos = {
-    aprobar: consulta.data && pendientes.data && rechazadas.data ? porAprobar.length : null,
+    aprobar: pendientes.data?.length ?? null,
     cita: consulta.data ? porQuedar.length : null,
     hechas: consulta.data ? hechas.length + sinConfirmar.length : null,
     todos: consulta.data ? matches.length : null,
@@ -118,7 +117,7 @@ const MatchesAprobados = () => {
           <button key={id} type="button" aria-pressed={ver.id === id} onClick={() => setParams({ ver: id }, { replace: true })}
             className={`text-left rounded-2xl border p-4 transition-shadow hover:shadow-md ${color} ${ver.id === id ? "ring-2 ring-foreground" : ""}`}>
             <Icon className="w-6 h-6 mb-2" aria-hidden="true" />
-            <strong className="block font-display text-3xl tabular-nums">{cuantos[id] ?? (consulta.error || pendientes.error || rechazadas.error ? "—" : "…")}</strong>
+            <strong className="block font-display text-3xl tabular-nums">{cuantos[id] ?? (consulta.error || pendientes.error ? "—" : "…")}</strong>
             <span className="block font-body text-sm font-semibold">{titulo}</span>
             <span className="block font-body text-xs">{detalle}</span>
           </button>
@@ -138,7 +137,7 @@ const MatchesAprobados = () => {
                     {sinConfirmar.map((m) => <SinConfirmar key={m.id} match={m} />)}
                     {hechas.map(({ match, archivada }) => (
                       <TarjetaCita key={`${match.id}-${archivada ? match.fecha_cita : "actual"}`} match={match} archivada={archivada} cabecera={<Parejita match={match} />}>
-                        {!archivada && <AceptarRepetir match={match} />}
+                        {!archivada && match.estado !== "cerrado" && match.estado !== "continuan" && <LlamarTrasCita match={match} />}
                       </TarjetaCita>
                     ))}
                   </ul>

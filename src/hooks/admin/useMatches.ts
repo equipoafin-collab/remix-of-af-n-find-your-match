@@ -5,7 +5,7 @@ import { toast } from "@/hooks/use-toast";
 import { mensajeDeFuncion } from "./mensajeDeFuncion";
 import { useActualizarAprendizaje } from "./useAprendizaje";
 
-const PERSONA = "id, nombre_completo, edad, zona, ciudad, plan, foto_url";
+const PERSONA = "id, nombre_completo, edad, zona, ciudad, plan, foto_url, telefono";
 
 // Los del cliente en cualquier lado de la pareja (A aceptó la sugerencia, B era el candidato); sin cliente, todos (T9.1).
 export function useMatches(perfilId?: string) {

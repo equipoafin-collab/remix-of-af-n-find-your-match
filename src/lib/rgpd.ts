@@ -62,6 +62,8 @@ export function construirExportacion(d: DatosCliente, ahora = new Date()) {
         propuesta_cita: m.propuesta_por === id ? { franjas: m.propuesta_franjas, lugar: m.propuesta_lugar } : null,
         informe: m.informe,
         informe_enviado_at: m.informe_enviado_at,
+        avisado_at: m[`avisado_${lado}_at`],
+        llamado_at: m[`llamado_${lado}_at`],
         created_at: m.created_at,
         feedback: m[`feedback_${lado}`],
         valoracion: m[`valoracion_${lado}`],
