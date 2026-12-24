@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Sparkles, Loader2, AlertTriangle, RefreshCw, Check, X, Heart } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
@@ -6,6 +6,7 @@ import { PlanBadge } from "@/components/admin/Badges";
 import type { Perfil } from "@/types/admin";
 import { NOMBRES_DIMENSION } from "@/lib/profileMatching";
 import { MOTIVOS_RECHAZO as MOTIVOS } from "../../../../supabase/functions/_shared/aprendizaje";
+import { CruceInnegociables } from "./Innegociables";
 import AprendizajeCliente from "./AprendizajeCliente";
 import RondaPropuestas from "./RondaPropuestas";
 import { useRondas } from "@/hooks/admin/usePropuestas";
@@ -32,8 +33,8 @@ const colorScore = (score: number) =>
   score >= 80 ? "text-emerald-600 border-emerald-200 bg-emerald-50" : score >= 60 ? "text-amber-700 border-amber-200 bg-amber-50" : "text-rose-700 border-rose-200 bg-rose-50";
 
 /** `elegidaEl`: fecha en que el cliente dijo que se ve más con esta persona (T19.4); `destacada`: se llega desde su alerta. */
-export const TarjetaSugerencia = ({ s, perfilId, elegidaEl, destacada = false }: {
-  s: Sugerencia; perfilId: string; elegidaEl?: string; destacada?: boolean;
+export const TarjetaSugerencia = ({ s, perfilId, cliente, elegidaEl, destacada = false }: {
+  s: Sugerencia; perfilId: string; cliente: ComponentProps<typeof CruceInnegociables>["a"] | null; elegidaEl?: string; destacada?: boolean;
 }) => {
   const decidir = useDecidirSugerencia();
   const ref = useRef<HTMLDivElement>(null);
@@ -76,6 +77,8 @@ export const TarjetaSugerencia = ({ s, perfilId, elegidaEl, destacada = false }:
           <Heart className="w-3.5 h-3.5" /> El cliente se ve más con esta persona (ronda del {fecha(elegidaEl)})
         </p>
       )}
+
+      {cliente && c && <CruceInnegociables a={cliente} b={c} />}
 
       {(s.motivos.length > 0 || s.riesgos.length > 0) && (
         <div className="flex flex-wrap gap-1.5">
@@ -238,6 +241,7 @@ const SugerenciasTab = ({ perfil }: { perfil: Perfil }) => {
               key={s.id}
               s={s}
               perfilId={perfil.id}
+              cliente={perfil}
               elegidaEl={elegidas.get(s.candidato_id) ?? undefined}
               destacada={s.id === destacada}
             />

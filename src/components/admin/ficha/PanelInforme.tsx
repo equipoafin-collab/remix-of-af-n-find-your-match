@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Sparkles, Loader2, Save, Download, Send, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Sparkles, Loader2, Save, Download, Send, RefreshCw, CheckCircle2, Eye, Pencil } from "lucide-react";
+import InformeVisual from "@/components/InformeVisual";
 import { toast } from "@/hooks/use-toast";
 import { useActualizarMatch, useGenerarInforme, type MatchConPersonas } from "@/hooks/admin/useMatches";
 import { exportarInformePdf } from "@/lib/informePdf";
@@ -30,6 +31,8 @@ const aInforme = (b: Borrador) =>
 
 const EditorInforme = ({ match, inicial, nombres }: { match: MatchConPersonas; inicial: InformeCompatibilidad; nombres: [string, string] }) => {
   const [b, setB] = useState(() => aBorrador(inicial));
+  const [editar, setEditar] = useState(false);
+  const vista = aInforme(b);
   const actualizar = useActualizarMatch();
   const generar = useGenerarInforme();
   const set = (clave: keyof Borrador) => (e: { target: { value: string } }) => setB({ ...b, [clave]: e.target.value });
@@ -62,6 +65,17 @@ const EditorInforme = ({ match, inicial, nombres }: { match: MatchConPersonas; i
   return (
     <div className="space-y-3">
       <p className="font-body text-xs text-amber-700">Lo leerán los clientes: revisa que no aparezca nada de las sesiones ni de tus notas antes de enviarlo.</p>
+      <div className="inline-flex rounded-lg border border-border overflow-hidden">
+        {[false, true].map((e) => (
+          <button key={String(e)} onClick={() => setEditar(e)} aria-pressed={editar === e} className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-body text-sm font-semibold ${editar === e ? "bg-foreground text-background" : "text-foreground hover:bg-muted"}`}>
+            {e ? <Pencil className="w-4 h-4" /> : <Eye className="w-4 h-4" />} {e ? "Editar textos" : "Así lo ven"}
+          </button>
+        ))}
+      </div>
+      {!editar && (vista ? (
+        <div className="max-w-xl"><InformeVisual informe={vista} /></div>
+      ) : <p className="font-body text-sm text-rose-700">Al informe le faltan la puntuación o el resumen. Complétalo en «Editar textos».</p>)}
+      {editar && (<>
       <div className="grid sm:grid-cols-4 gap-3">
         <div>
           <label className={etiqueta}>Compatibilidad (%)</label>
@@ -90,6 +104,7 @@ const EditorInforme = ({ match, inicial, nombres }: { match: MatchConPersonas; i
         <label className={etiqueta}>Análisis</label>
         <textarea aria-label="Análisis" value={b.analisis_detallado} onChange={set("analisis_detallado")} rows={4} className={campo} />
       </div>
+      </>)}
       <div className="flex flex-wrap gap-2 items-center">
         <button onClick={guardar} disabled={actualizar.isPending} className={`${boton} bg-foreground text-background`}>
           <Save className="w-4 h-4" /> Guardar cambios

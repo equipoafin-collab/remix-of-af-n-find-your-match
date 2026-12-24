@@ -82,3 +82,16 @@ export function useEliminarPago() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pagos"] }),
   });
 }
+
+/** De estas personas, las que tienen algún pago cobrado. Cuelga de ["pagos"]: se refresca al registrar uno. */
+export function useHanPagado(ids: string[]) {
+  return useQuery({
+    queryKey: ["pagos", "han-pagado", ids],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("pagos").select("perfil_id").eq("estado", "pagado").in("perfil_id", ids);
+      if (error) throw error;
+      return data.map((p) => p.perfil_id);
+    },
+    enabled: ids.length > 0,
+  });
+}

@@ -1,3 +1,5 @@
+import { BadgeCheck, ClipboardList, Clock, type LucideIcon } from "lucide-react";
+import type { SituacionPago } from "@/lib/ficha";
 import type { EstadoCliente, PlanTipo } from "@/types/admin";
 
 const badge = "px-2 py-0.5 rounded-full text-xs font-body font-medium border";
@@ -29,3 +31,16 @@ export const PlanBadge = ({ plan }: { plan: PlanTipo | null }) =>
   ) : (
     <span className={`${badge} bg-muted text-muted-foreground border-border`}>Lead</span>
   );
+
+const PAGO: Record<SituacionPago, { texto: string; color: string; icon: LucideIcon }> = {
+  pagado: { texto: "Ha pagado", color: "bg-emerald-600 text-white border-emerald-600", icon: BadgeCheck },
+  pendiente: { texto: "Plan sin pagar", color: "bg-amber-100 text-amber-900 border-amber-300", icon: Clock },
+  solo_disc: { texto: "Solo DISC", color: "bg-violet-100 text-violet-900 border-violet-300", icon: ClipboardList },
+  sin_disc: { texto: "Sin DISC ni pago", color: "bg-muted text-muted-foreground border-border", icon: ClipboardList },
+};
+
+/** Si ha pagado o solo ha hecho el test DISC. */
+export const PagoBadge = ({ situacion }: { situacion: SituacionPago }) => {
+  const { texto, color, icon: Icon } = PAGO[situacion];
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-body font-semibold border ${color}`}><Icon className="w-3.5 h-3.5" aria-hidden="true" /> {texto}</span>;
+};

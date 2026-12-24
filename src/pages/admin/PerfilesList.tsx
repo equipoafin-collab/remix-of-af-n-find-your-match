@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, Filter, ChevronRight, ChevronLeft, MapPin } from "lucide-react";
 import {
-  POR_PAGINA, SIN_REVISAR, SITUACIONES, SOLO_CLIENTES, SOLO_LEADS, TODOS,
+  HAN_PAGADO, POR_PAGINA, SIN_REVISAR, SITUACIONES, SOLO_CLIENTES, SOLO_DISC, SOLO_LEADS, TODOS,
   useClientes, useOpcionesFiltro, type FiltrosClientes,
 } from "@/hooks/admin/useClientes";
 import FotoPerfil from "@/components/admin/FotoPerfil";
-import { EstadoBadge, PlanBadge, SinRevisarBadge } from "@/components/admin/Badges";
+import { EstadoBadge, PagoBadge, PlanBadge, SinRevisarBadge } from "@/components/admin/Badges";
+import { useHanPagado } from "@/hooks/admin/usePagos";
+import { situacionPago } from "@/lib/ficha";
 import { useConfiguracion } from "@/hooks/admin/useConfiguracion";
 import { Constants } from "@/integrations/supabase/types";
 import { valorDeUrl } from "@/lib/dashboard";
@@ -14,8 +16,10 @@ import { valorDeUrl } from "@/lib/dashboard";
 const ESTADOS = [...Constants.public.Enums.estado_cliente, SIN_REVISAR];
 const PLANES = [SOLO_CLIENTES, ...Constants.public.Enums.plan_tipo, SOLO_LEADS];
 
+const PAGOS = [{ valor: TODOS, texto: "Todos" }, { valor: HAN_PAGADO, texto: "Han pagado" }, { valor: SOLO_DISC, texto: "Solo DISC" }];
+
 const FILTROS_INICIALES: FiltrosClientes = {
-  busqueda: "", genero: TODOS, ciudad: TODOS, estado: TODOS, plan: TODOS, situacion: TODOS, hijos: TODOS, tabaco: TODOS, religion: TODOS,
+  busqueda: "", genero: TODOS, ciudad: TODOS, estado: TODOS, plan: TODOS, pago: TODOS, situacion: TODOS, hijos: TODOS, tabaco: TODOS, religion: TODOS,
 };
 
 // Los enlaces del Dashboard llegan con ?plan=, ?estado= y ?situacion= (App vuelve a montar la página si cambia la URL).
@@ -23,6 +27,7 @@ const filtrosDeUrl = (params: URLSearchParams): FiltrosClientes => ({
   ...FILTROS_INICIALES,
   plan: valorDeUrl(params, "plan", PLANES) ?? TODOS,
   estado: valorDeUrl(params, "estado", ESTADOS) ?? TODOS,
+  pago: valorDeUrl(params, "pago", [HAN_PAGADO, SOLO_DISC]) ?? TODOS,
   situacion: valorDeUrl(params, "situacion", Object.keys(SITUACIONES)) ?? TODOS,
 });
 
@@ -39,6 +44,7 @@ const PerfilesList = () => {
   const { data: opciones } = useOpcionesFiltro();
   const clientes = data?.clientes ?? [];
   const total = data?.total ?? 0;
+  const pagos = useHanPagado(clientes.map((p) => p.id));
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
 
   const filtrar = (campo: keyof FiltrosClientes) => (valor: string) => {
@@ -64,6 +70,25 @@ const PerfilesList = () => {
           <p className="font-body text-sm text-muted-foreground mt-1">{total} perfiles</p>
         </div>
       </header>
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Quién ha pagado">
+        {PAGOS.map(({ valor, texto: t }) => (
+          <button
+            key={valor}
+            onClick={() => filtrar("pago")(valor)}
+            aria-pressed={filtros.pago === valor}
+            className={`px-5 py-2.5 rounded-full border font-body text-sm font-semibold transition-colors ${filtros.pago === valor ? "bg-foreground text-background border-foreground" : "bg-card border-border text-foreground hover:bg-muted"}`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      {filtros.pago === SOLO_DISC && (
+        <p className="font-body text-sm text-muted-foreground">
+          Aquí están quienes ya tienen ficha. Quien hizo el test y aún no la tiene está en <Link to="/admin/disc" className="text-gold-texto font-semibold hover:underline">Test DISC</Link>.
+        </p>
+      )}
+      {pagos.error && <p className="font-body text-sm text-rose-700">No se pudo comprobar quién ha pagado: {pagos.error.message}</p>}
 
       {/* Buscador + filtros */}
       <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
@@ -102,7 +127,7 @@ const PerfilesList = () => {
           <table className="w-full">
             <thead>
               <tr className="bg-muted">
-                {["Persona", "Edad", "Ciudad", "Género", "Busca", "Plan", "Sesiones", "Próxima cita", "Estado", "Alta", ""].map((h) => (
+                {["Persona", "Edad", "Ciudad", "Género", "Busca", "Pago", "Plan", "Sesiones", "Próxima cita", "Estado", "Alta", ""].map((h) => (
                   <th key={h} className="text-left px-4 py-3 font-body text-xs font-semibold text-muted-foreground uppercase whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -125,7 +150,8 @@ const PerfilesList = () => {
                   </td>
                   <td className="px-4 py-3 font-body text-sm text-muted-foreground">{p.genero || "—"}</td>
                   <td className="px-4 py-3 font-body text-sm text-muted-foreground">{p.busca_genero || "—"}</td>
-                  <td className="px-4 py-3"><PlanBadge plan={p.plan} /></td>
+                  <td className="px-4 py-3">{pagos.data && <PagoBadge situacion={situacionPago(p, pagos.data.includes(p.id))} />}</td>
+                  <td className="px-4 py-3">{p.plan ? <PlanBadge plan={p.plan} /> : <span className="font-body text-sm text-muted-foreground">—</span>}</td>
                   <td className="px-4 py-3 font-body text-sm text-muted-foreground tabular-nums">
                     {p.plan || p.sesiones_contratadas > 0 ? `${p.sesiones_realizadas}/${p.sesiones_contratadas}` : "—"}
                   </td>

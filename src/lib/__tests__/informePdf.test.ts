@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { jsPDF } from "jspdf";
-import { aWinAnsi } from "@/lib/informePdf";
+import { aWinAnsi, crearInformePdf } from "@/lib/informePdf";
 
 describe("aWinAnsi", () => {
   it("conserva tildes y signos de WinAnsi y sustituye o quita lo demás", () => {
@@ -15,5 +15,22 @@ describe("aWinAnsi", () => {
     const pdf = doc.output();
     expect(pdf).not.toContain("(þÿ");
     expect(pdf).not.toContain("\u0000P");
+  });
+});
+
+describe("crearInformePdf", () => {
+  const informe = { score: 82, nivel: "Muy Alto", resumen: "Os une la familia.", fortalezas: ["Queréis hijos"], fricciones: ["Horarios distintos"], preguntas_sugeridas: ["¿Playa o montaña?"], analisis_detallado: "Buena base." };
+
+  it("cabe en una página con un informe normal", () => {
+    expect(crearInformePdf(informe, "Laura Ejemplo", "Andrés Invento").getNumberOfPages()).toBe(1);
+  });
+
+  it("pasa de página sin perder texto cuando es muy largo", () => {
+    const largo = Array.from({ length: 400 }, (_, i) => `frase${i}`).join(" es bastante larga y sigue. ");
+    const doc = crearInformePdf({ ...informe, fortalezas: Array(12).fill("Punto. ".repeat(30)), analisis_detallado: largo }, "A", "B");
+    expect(doc.getNumberOfPages()).toBeGreaterThan(3);
+    const pdf = doc.output();
+    expect(pdf).toContain("frase0 ");
+    expect(pdf).toContain("frase399");
   });
 });

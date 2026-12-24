@@ -4,6 +4,12 @@ import type { Cliente } from "@/types/admin";
 import { CLAVES_CUESTIONARIO, errorCondiciones, normalizarCondiciones, type Condiciones } from "./condiciones";
 import { edadCumplida, EDAD_MINIMA } from "./perfilDisc";
 
+export type SituacionPago = "pagado" | "pendiente" | "solo_disc" | "sin_disc";
+
+/** ¿Ha pagado o solo ha hecho el test? Cuenta un pago cobrado, no el plan: se le puede poner un plan antes de que pague. */
+export const situacionPago = (p: Pick<Cliente, "plan" | "disc_perfil">, haPagado: boolean): SituacionPago =>
+  haPagado ? "pagado" : p.plan ? "pendiente" : p.disc_perfil ? "solo_disc" : "sin_disc";
+
 type DatosPaso = Pick<Cliente, "estado_cliente" | "disc_perfil" | "plan" | "sesiones_realizadas" | "proxima_cita" | "matches_abiertos" | "sugerencias_pendientes">;
 
 /** Lo siguiente que hay que hacer con una persona, en una frase. */

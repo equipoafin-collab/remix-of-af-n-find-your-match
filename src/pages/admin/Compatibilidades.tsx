@@ -40,7 +40,7 @@ const Compatibilidades = () => {
                   </Link>
                   <PlanBadge plan={s.cliente?.plan ?? null} />
                 </p>
-                <TarjetaSugerencia s={s} perfilId={s.perfil_id} />
+                <TarjetaSugerencia s={s} perfilId={s.perfil_id} cliente={s.cliente} />
               </div>
             ))}
           </div>

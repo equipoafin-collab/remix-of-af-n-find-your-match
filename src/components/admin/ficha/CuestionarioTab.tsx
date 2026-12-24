@@ -4,10 +4,12 @@ import {
   PenLine, Phone, Quote, Rocket, Ruler, Shirt, Sparkles, Sun, User, Users, Weight, Wine, Activity, Palette, type LucideIcon,
 } from "lucide-react";
 import { useTestsDiscDeFicha } from "@/hooks/admin/usePdfDisc";
-import { normalizarCondiciones, PREGUNTAS_CONDICION, type ClaveCondicion, type Importancia } from "@/lib/condiciones";
+import { normalizarCondiciones, PREGUNTAS_CONDICION, type Importancia } from "@/lib/condiciones";
 import { calculateDisc, DISC_META, porcentajesEnteros, type DiscType } from "@/lib/disc";
+import { innegociablesDe, textoAcepta } from "@/lib/innegociables";
 import type { Perfil } from "@/types/admin";
 import HistorialDisc from "./HistorialDisc";
+import { ICONO_CONDICION } from "./iconosCondicion";
 
 const Bloque = ({ titulo, icon: Icon, children }: { titulo: string; icon: LucideIcon; children: ReactNode }) => (
   <section className="bg-card border border-border rounded-2xl p-5">
@@ -86,35 +88,29 @@ const EstiloDisc = ({ perfil: p }: { perfil: Perfil }) => {
   );
 };
 
-const ICONO: Record<ClaveCondicion, LucideIcon> = { tabaco: Cigarette, alcohol: Wine, hijos: Baby, mascotas: PawPrint, religion: Church, politica: Landmark };
 const IMPORTANCIA: Record<Exclude<Importancia, "igual">, { texto: string; icon: LucideIcon; tarjeta: string; etiqueta: string }> = {
-  imprescindible: { texto: "Imprescindible", icon: Ban, tarjeta: "border-rose-200 bg-rose-50", etiqueta: "text-rose-700" },
+  imprescindible: { texto: "Innegociable", icon: Ban, tarjeta: "border-rose-200 bg-rose-50", etiqueta: "text-rose-700" },
   preferible: { texto: "Preferible", icon: Heart, tarjeta: "border-amber-200 bg-amber-50", etiqueta: "text-amber-800" },
 };
 
-// «Acepta: No» no se entendería.
-const TABACO: Record<string, string> = { No: "que no fume", Ocasional: "que fume a veces", Sí: "que fume" };
-
-/** Lo que pide a su pareja, por importancia. Religión y política tienen además su pregunta antigua, que cuenta como imprescindible. */
+/** Lo que pide a su pareja, por importancia. Lo innegociable va primero. */
 const QuePide = ({ perfil: p }: { perfil: Perfil }) => {
   const condiciones = normalizarCondiciones(p.condiciones);
-  const pide = PREGUNTAS_CONDICION.flatMap(({ clave, etiqueta }) => {
-    const c = condiciones[clave];
-    return c && c.importancia !== "igual" ? [{ id: clave as string, icon: ICONO[clave], etiqueta, importancia: c.importancia, acepta: c.acepta.map((v) => (clave === "tabaco" ? TABACO[v] ?? v : v)).join(" / ") }] : [];
-  });
-  if (p.importa_religion && p.religion_pareja) pide.push({ id: "religion_pareja", icon: Church, etiqueta: "Religión", importancia: "imprescindible", acepta: p.religion_pareja });
-  if (p.importa_politica && p.politica_pareja) pide.push({ id: "politica_pareja", icon: Landmark, etiqueta: "Política", importancia: "imprescindible", acepta: p.politica_pareja });
-  if (p.hijos === "No quiero tener") pide.push({ id: "sin_hijos", icon: Baby, etiqueta: "Hijos", importancia: "imprescindible", acepta: "alguien que no tenga ni quiera tener" });
+  const pide: { id: string; icon: LucideIcon; etiqueta: string; importancia: Exclude<Importancia, "igual">; acepta: string }[] = [
+    ...innegociablesDe(p).map((i) => ({ id: i.id, icon: ICONO_CONDICION[i.clave], etiqueta: i.etiqueta, importancia: "imprescindible" as const, acepta: i.texto })),
+    ...PREGUNTAS_CONDICION.filter(({ clave }) => condiciones[clave]?.importancia === "preferible").map(({ clave, etiqueta }) => ({
+      id: clave, icon: ICONO_CONDICION[clave], etiqueta, importancia: "preferible" as const, acepta: textoAcepta(clave, condiciones[clave]!.acepta),
+    })),
+  ];
   if (p.tatuajes_pareja && p.tatuajes_pareja !== "Me da igual") pide.push({ id: "tatuajes", icon: Palette, etiqueta: "Tatuajes", importancia: "preferible", acepta: p.tatuajes_pareja === "Sí" ? "con tatuajes" : "sin tatuajes" });
   if (p.importa_vestir && p.estilo_vestir_pareja) pide.push({ id: "vestir", icon: Shirt, etiqueta: "Forma de vestir", importancia: "preferible", acepta: p.estilo_vestir_pareja });
-  pide.sort((a, b) => Number(a.importancia === "preferible") - Number(b.importancia === "preferible"));
 
   return (
     <Bloque titulo="Qué pide a su pareja" icon={HeartHandshake}>
       {pide.length === 0 ? <p className="font-body text-sm text-muted-foreground">No ha marcado ninguna condición: está abierto/a a todo.</p> : (
         <ul className="space-y-3">
           {pide.map(({ id, icon: Icon, etiqueta, importancia, acepta }) => {
-            const estilo = IMPORTANCIA[importancia as Exclude<Importancia, "igual">];
+            const estilo = IMPORTANCIA[importancia];
             return (
               <li key={id} className={`flex items-center gap-3 rounded-xl border p-3 ${estilo.tarjeta}`}>
                 <Icon className="w-5 h-5 shrink-0 text-brand-navy" aria-hidden="true" />

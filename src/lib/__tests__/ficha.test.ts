@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { datosDesdeTest, errorFicha, fichaDesdeTest, sesionesHechas, siguientePaso, type DatosFicha } from "@/lib/ficha";
+import { datosDesdeTest, errorFicha, fichaDesdeTest, sesionesHechas, siguientePaso, situacionPago, type DatosFicha } from "@/lib/ficha";
 
 const persona = {
   estado_cliente: "activo" as const, disc_perfil: "I", plan: "premium" as const, sesiones_realizadas: 1,
@@ -56,5 +56,17 @@ describe("ficha a partir del test DISC", () => {
     expect(fila).toMatchObject({ email: "ana@ejemplo.es", edad: 36, condiciones: { tabaco: { importancia: "imprescindible", acepta: ["No"] } } });
     expect(fila).not.toHaveProperty("plan");
     expect(fila).not.toHaveProperty("sesiones_contratadas");
+  });
+});
+
+describe("situacionPago", () => {
+  it("distingue quien ha pagado de quien solo ha hecho el test", () => {
+    expect(situacionPago({ plan: "premium", disc_perfil: "D" }, true)).toBe("pagado");
+    expect(situacionPago({ plan: null, disc_perfil: "D" }, false)).toBe("solo_disc");
+    expect(situacionPago({ plan: null, disc_perfil: null }, false)).toBe("sin_disc");
+  });
+
+  it("un plan sin pago cobrado no cuenta como pagado", () => {
+    expect(situacionPago({ plan: "esencial", disc_perfil: "D" }, false)).toBe("pendiente");
   });
 });

@@ -21,7 +21,8 @@ async function calcular(perfilId: string, forzar: boolean): Promise<ResultadoCal
   return data;
 }
 
-const PERSONA = "id, nombre_completo, edad, zona, ciudad, plan, foto_url, mostrar_en_propuestas, estado_cliente";
+const PERSONA = "id, nombre_completo, edad, zona, ciudad, plan, foto_url, mostrar_en_propuestas, estado_cliente, " +
+  "condiciones, tabaco, alcohol, hijos, mascotas, religion, ideologia, importa_religion, religion_pareja, importa_politica, politica_pareja";
 
 /**
  * Nadie de baja, en pausa o finalizado se propone. La base de datos ya caduca esas sugerencias al cambiar el estado;

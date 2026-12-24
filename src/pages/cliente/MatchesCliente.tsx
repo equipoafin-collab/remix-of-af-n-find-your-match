@@ -2,6 +2,7 @@ import { useOutletContext } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { CalendarPlus, Check, ChevronDown, Loader2, MapPin } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
+import InformeVisual from "@/components/InformeVisual";
 import AgendarCita from "@/components/cliente/AgendarCita";
 import FeedbackCita from "@/components/cliente/FeedbackCita";
 import { rotuloClaro } from "@/components/cliente/estilos";
@@ -10,8 +11,6 @@ import { cuandoCita, ESTADO_MATCH_CLIENTE, type ContextoArea, type MiMatch } fro
 import { descargarIcs } from "@/lib/ics";
 
 const tarjeta = "bg-card border border-border rounded-2xl";
-// Los niveles del informe van en masculino ("Muy Alto"); aquí acompañan a "compatibilidad".
-const NIVEL: Record<string, string> = { Bajo: "baja", Medio: "media", Alto: "alta", "Muy Alto": "muy alta" };
 
 /** 01 Presentado · 02 Cita · 03 Después, con números grandes y claros como "Cómo funciona" en la portada. */
 const Pasos = ({ match }: { match: MiMatch }) => {
@@ -31,31 +30,15 @@ const Pasos = ({ match }: { match: MiMatch }) => {
   );
 };
 
-const Informe = ({ informe }: { informe: NonNullable<MiMatch["informe"]> }) => {
-  const lista = (titulo: string, items: string[]) =>
-    items.length > 0 && (
-      <div>
-        <p className="font-body text-xs text-muted-foreground">{titulo}</p>
-        <ul className="mt-1 space-y-1">{items.map((x) => <li key={x} className="font-body text-sm text-foreground">· {x}</li>)}</ul>
-      </div>
-    );
-  return (
-    <details className="rounded-xl border border-border group">
+const Informe = ({ informe }: { informe: NonNullable<MiMatch["informe"]> }) => (
+    <details open className="rounded-xl border border-border group">
       <summary className="flex items-center justify-between gap-2 px-4 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <span className="font-body text-sm font-semibold text-foreground">Vuestro informe de compatibilidad</span>
         <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
-      <div className="px-4 pb-4 space-y-3">
-        {NIVEL[informe.nivel] && <p className="font-display italic text-lg text-gold-texto">Compatibilidad {NIVEL[informe.nivel]}</p>}
-        <p className="font-body text-sm text-foreground">{informe.resumen}</p>
-        {lista("Lo que os une", informe.fortalezas ?? [])}
-        {lista("A tener en cuenta", informe.fricciones ?? [])}
-        {lista("Preguntas para vuestra primera cita", informe.preguntas_sugeridas ?? [])}
-        {informe.analisis_detallado && <p className="font-body text-sm text-muted-foreground">{informe.analisis_detallado}</p>}
-      </div>
+      <div className="px-4 pb-4"><InformeVisual informe={informe} /></div>
     </details>
-  );
-};
+);
 
 const TarjetaMatch = ({ match }: { match: MiMatch }) => {
   const { otra } = match;

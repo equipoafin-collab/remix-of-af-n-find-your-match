@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { MapPin, Cake, User, Trophy, CalendarClock, ListChecks } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useSesiones } from "@/hooks/admin/useSesiones";
-import { sesionesHechas } from "@/lib/ficha";
+import { useHanPagado } from "@/hooks/admin/usePagos";
+import { sesionesHechas, situacionPago } from "@/lib/ficha";
 import { useUpdatePerfil } from "@/hooks/admin/usePerfiles";
 import FotoPerfil from "@/components/admin/FotoPerfil";
-import { EstadoBadge, PlanBadge, SinRevisarBadge } from "@/components/admin/Badges";
+import { EstadoBadge, PagoBadge, PlanBadge, SinRevisarBadge } from "@/components/admin/Badges";
 import type { Cliente, Perfil } from "@/types/admin";
 import CambiarEstado from "./CambiarEstado";
 import EditarPlan from "./EditarPlan";
@@ -79,6 +80,7 @@ const Revisado = ({ perfil }: { perfil: Perfil }) => {
 // Sobre las pestañas; no se queda fija porque la ficha es una sola página larga. Las alertas del cliente van en la banda de debajo (AlertasCliente).
 const CabeceraFicha = ({ cliente: p }: { cliente: Cliente }) => {
   const calidad = useMemo(() => calidadPerfil(p), [p]);
+  const { data: pagos } = useHanPagado([p.id]);
   const conPlan = !!p.plan || p.sesiones_contratadas > 0;
   const progreso = p.sesiones_contratadas > 0 ? Math.min(100, (p.sesiones_realizadas / p.sesiones_contratadas) * 100) : 0;
 
@@ -96,7 +98,8 @@ const CabeceraFicha = ({ cliente: p }: { cliente: Cliente }) => {
             <span>Busca: {p.busca_genero || "—"}</span>
           </p>
           <div className="flex items-center gap-2 flex-wrap mt-2">
-            <PlanBadge plan={p.plan} />
+            {pagos && <PagoBadge situacion={situacionPago(p, pagos.length > 0)} />}
+            {p.plan && <PlanBadge plan={p.plan} />}
             <EditarPlan cliente={p} />
             <EnlacePago cliente={p} />
             <AccesoArea cliente={p} />

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Link, Navigate, NavLink, Outlet } from "react-router-dom";
 import { CalendarDays, Heart, Home, Loader2, LogOut, User, Users, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -109,7 +110,10 @@ const ClienteLayout = () => {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 pt-5 pb-28 md:pb-10">
-        <Outlet context={{ area: datos, userId: sesion.user.id } satisfies ContextoArea} />
+        {/* Cada sección se descarga al entrar. Sin este Suspense se ocultaría la página entera y su animación de entrada se quedaría a medias, en blanco. */}
+        <Suspense fallback={<Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto mt-10" aria-label="Cargando" />}>
+          <Outlet context={{ area: datos, userId: sesion.user.id } satisfies ContextoArea} />
+        </Suspense>
       </main>
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card border-t border-border pb-[env(safe-area-inset-bottom)]" aria-label="Secciones">

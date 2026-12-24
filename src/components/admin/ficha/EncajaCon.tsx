@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import { Heart, Sparkles } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { useCalculoAutomatico, useSugerencias } from "@/hooks/admin/useSugerencias";
 import type { Perfil } from "@/types/admin";
+import { CruceInnegociables } from "./Innegociables";
 
 const MAX = 3;
 const texto = "font-body text-sm text-muted-foreground";
@@ -24,21 +25,31 @@ const EncajaCon = ({ perfil }: { perfil: Perfil }) => {
       ) : error ? (
         <p className="font-body text-sm text-rose-700">No se pudieron cargar: {error.message}</p>
       ) : pendientes.length ? (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-border">
           {pendientes.slice(0, MAX).map((s) => (
-            <li key={s.id} className="flex items-start gap-3">
+            <li key={s.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
+              <div className="flex items-center gap-3">
               <FotoPerfil path={s.candidato?.foto_url} nombre={s.candidato?.nombre_completo ?? "?"} className="w-10 h-10 rounded-full text-sm" />
-              <div className="flex-1 min-w-0">
-                <Link to={`/admin/perfiles/${s.candidato_id}`} className="font-body text-sm font-medium text-foreground hover:text-gold-texto">{s.candidato?.nombre_completo}</Link>
-                <p className="font-body text-xs text-muted-foreground">{s.motivos.slice(0, 2).join(" · ") || "Cumple lo imprescindible"}</p>
-              </div>
+              <Link to={`/admin/perfiles/${s.candidato_id}`} className="flex-1 min-w-0 font-body text-sm font-semibold text-foreground hover:text-gold-texto">{s.candidato?.nombre_completo}</Link>
               <strong className="font-display text-lg text-foreground tabular-nums">{s.score}%</strong>
+              </div>
+              {s.candidato && <CruceInnegociables a={perfil} b={s.candidato} />}
+              {s.motivos.length > 0 && (
+                <div>
+                  <p className="font-body text-xs text-muted-foreground mb-1">Con lo que hacen match</p>
+                  <ul className="space-y-0.5">
+                    {s.motivos.map((m) => (
+                      <li key={m} className="font-body text-sm text-foreground flex items-start gap-1.5"><Heart className="w-3.5 h-3.5 mt-1 shrink-0 text-gold" aria-hidden="true" /> {m}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </li>
           ))}
         </ul>
       ) : !data || calculo.isFetching ? <p className={texto}>Buscando…</p>
         : calculo.error ? <p className="font-body text-sm text-rose-700">No se pudo calcular: {calculo.error.message}</p>
-          : <p className={texto}>Ahora mismo no hay nadie pendiente que cumpla lo imprescindible.</p>}
+          : <p className={texto}>Ahora mismo no hay nadie pendiente que cumpla lo innegociable.</p>}
     </section>
   );
 };
