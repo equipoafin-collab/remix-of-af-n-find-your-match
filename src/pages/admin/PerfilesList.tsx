@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, X, ChevronRight, ChevronLeft, MapPin } from "lucide-react";
 import {
   CON_DISC, EDADES, HAN_PAGADO, POR_PAGINA, SIN_DISC, SIN_ESTILO, SIN_PAGAR, SIN_REVISAR, SITUACIONES, SOLO_CLIENTES, SOLO_LEADS, TODOS,
@@ -27,6 +27,10 @@ const respuestas = (clave: ClaveCondicion) => PREGUNTAS_CONDICION.find((p) => p.
 
 const PAGOS = [{ valor: TODOS, texto: "Todos" }, { valor: HAN_PAGADO, texto: "Han pagado" }, { valor: SIN_PAGAR, texto: "No han pagado" }, { valor: CON_DISC, texto: "No han pagado, con DISC" }, { valor: SIN_DISC, texto: "No han pagado, sin DISC" }];
 
+const NOMBRE_PAGO = Object.fromEntries(PAGOS.map((p) => [p.valor, p.texto]));
+// El grupo de pago va en la URL, para que el menú lateral marque el mismo.
+const rutaPago = (valor: string) => (valor === TODOS ? "/admin/perfiles" : `/admin/perfiles?pago=${valor}`);
+
 const FILTROS_INICIALES: FiltrosClientes = {
   busqueda: "", disc: TODOS, edad: TODOS, genero: TODOS, busca_genero: TODOS, ciudad: TODOS, estado: TODOS, plan: TODOS, pago: TODOS, situacion: TODOS, hijos: TODOS, tabaco: TODOS, religion: TODOS,
 };
@@ -44,9 +48,15 @@ const fechaCita = (iso: string) =>
   new Date(iso).toLocaleString("es-ES", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
 const PerfilesList = () => {
-  const [texto, setTexto] = useState("");
   const [params] = useSearchParams();
-  const [filtros, setFiltros] = useState(() => filtrosDeUrl(params));
+  const navigate = useNavigate();
+  // Al cambiar de grupo de pago la página se vuelve a montar: el resto de filtros viaja en el estado de la navegación.
+  const previos = (useLocation().state as { filtros?: FiltrosClientes } | null)?.filtros;
+  const [filtros, setFiltros] = useState<FiltrosClientes>(() => {
+    const deUrl = filtrosDeUrl(params);
+    return previos ? { ...deUrl, ...previos, pago: deUrl.pago } : deUrl;
+  });
+  const [texto, setTexto] = useState(filtros.busqueda);
   const [pagina, setPagina] = useState(0);
   const { data: config } = useConfiguracion();
   const { data, isLoading: loading, isFetching, error } = useClientes(filtros, pagina, config?.umbral_pocas_sesiones);
@@ -64,12 +74,13 @@ const PerfilesList = () => {
   const filtro = (campo: keyof FiltrosClientes, label: string, options: readonly string[], etiquetas?: Record<string, string>) => (
     <FiltroTabla label={label} value={filtros[campo]} onChange={filtrar(campo)} options={options} etiquetas={etiquetas} />
   );
-  // El grupo de pago no cuenta: se elige con sus botones o en el menú.
-  const hayFiltros = !!texto || Object.entries(filtros).some(([campo, v]) => campo !== "pago" && campo !== "busqueda" && v !== TODOS);
+  const estadoFiltros = { filtros: { ...filtros, busqueda: texto } };
+  const hayFiltros = !!texto || Object.entries(filtros).some(([campo, v]) => campo !== "busqueda" && v !== TODOS);
   const quitarFiltros = () => {
     setTexto("");
-    setFiltros((f) => ({ ...FILTROS_INICIALES, pago: f.pago }));
+    setFiltros(FILTROS_INICIALES);
     setPagina(0);
+    navigate("/admin/perfiles");
   };
   const columnas = [
     <label key="persona" className="relative block w-56">
@@ -87,7 +98,14 @@ const PerfilesList = () => {
     filtro("ciudad", "Ciudad", opciones?.ciudades ?? []),
     filtro("genero", "Género", ["Hombre", "Mujer", "Otro"]),
     filtro("busca_genero", "Busca", ["Hombre", "Mujer", "Ambos"]),
-    "Pago",
+    <FiltroTabla
+      key="pago"
+      label="Pago"
+      value={filtros.pago}
+      onChange={(v) => navigate(rutaPago(v), { state: estadoFiltros })}
+      options={PAGOS.map((p) => p.valor).filter((v) => v !== TODOS)}
+      etiquetas={NOMBRE_PAGO}
+    />,
     filtro("plan", "Plan", PLANES, NOMBRE_PLAN),
     "Sesiones", "Próxima cita",
     filtro("estado", "Estado", ESTADOS),
@@ -119,7 +137,8 @@ const PerfilesList = () => {
           // Enlaces, para que el menú lateral marque el mismo grupo que se está viendo.
           <Link
             key={valor}
-            to={valor === TODOS ? "/admin/perfiles" : `/admin/perfiles?pago=${valor}`}
+            to={rutaPago(valor)}
+            state={estadoFiltros}
             aria-current={filtros.pago === valor ? "page" : undefined}
             className={`px-5 py-2.5 rounded-full border font-body text-sm font-semibold transition-colors ${filtros.pago === valor ? "bg-foreground text-background border-foreground" : "bg-card border-border text-foreground hover:bg-muted"}`}
           >
