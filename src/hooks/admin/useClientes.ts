@@ -21,9 +21,18 @@ export const SITUACIONES: Record<string, string> = {
   pocas_sesiones: "Pocas sesiones",
 };
 
+/** Filtro por estilo DISC: una letra o SIN_ESTILO. */
+export const SIN_ESTILO = "ninguno";
+
+/** Tramos de edad del filtro, con los dos extremos incluidos. */
+export const EDADES: Record<string, [number, number]> = { "18-29": [18, 29], "30-39": [30, 39], "40-49": [40, 49], "50-59": [50, 59], "60+": [60, 120] };
+
 export interface FiltrosClientes {
   busqueda: string;
+  disc: string;     // D, I, S, C, SIN_ESTILO o TODOS
+  edad: string;     // clave de EDADES o TODOS
   genero: string;
+  busca_genero: string;
   ciudad: string;
   estado: string;   // estado_cliente, SIN_REVISAR o TODOS
   plan: string;     // plan_tipo, SOLO_CLIENTES, SOLO_LEADS o TODOS
@@ -34,7 +43,7 @@ export interface FiltrosClientes {
   religion: string;
 }
 
-const COLUMNAS_IGUAL = ["genero", "ciudad", "hijos", "tabaco", "religion"] as const;
+const COLUMNAS_IGUAL = ["genero", "busca_genero", "ciudad", "hijos", "tabaco", "religion"] as const;
 
 // Cuelga de ["perfiles"]: guardar una ficha o un pago refresca también el listado.
 export function useClientes(filtros: FiltrosClientes, pagina: number, umbralPocasSesiones = 1) {
@@ -49,6 +58,12 @@ export function useClientes(filtros: FiltrosClientes, pagina: number, umbralPoca
       if (filtros.pago === CON_DISC) q = q.not("disc_perfil", "is", null);
       else if (filtros.pago === SIN_DISC) q = q.is("disc_perfil", null);
       for (const col of COLUMNAS_IGUAL) if (filtros[col] !== TODOS) q = q.eq(col, filtros[col]);
+
+      if (filtros.disc === SIN_ESTILO) q = q.is("disc_perfil", null);
+      else if (filtros.disc !== TODOS) q = q.eq("disc_perfil", filtros.disc);
+
+      const tramo = EDADES[filtros.edad];
+      if (tramo) q = q.gte("edad", tramo[0]).lte("edad", tramo[1]);
 
       if (filtros.estado === SIN_REVISAR) q = q.eq("revisado", false);
       else if (filtros.estado !== TODOS) q = q.eq("estado_cliente", filtros.estado as EstadoCliente);

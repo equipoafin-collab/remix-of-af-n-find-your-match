@@ -6,6 +6,7 @@ import { useSesiones } from "@/hooks/admin/useSesiones";
 import { useHanPagado } from "@/hooks/admin/usePagos";
 import { sesionesHechas, situacionPago } from "@/lib/ficha";
 import { useUpdatePerfil } from "@/hooks/admin/usePerfiles";
+import DiscAdjunto from "@/components/admin/DiscAdjunto";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { EstadoBadge, PagoBadge, PlanBadge, SinRevisarBadge } from "@/components/admin/Badges";
 import type { Cliente, Perfil } from "@/types/admin";
@@ -100,6 +101,7 @@ const CabeceraFicha = ({ cliente: p }: { cliente: Cliente }) => {
           <div className="flex items-center gap-2 flex-wrap mt-2">
             {pagos && <PagoBadge situacion={situacionPago(p, pagos.length > 0)} />}
             {p.plan && <PlanBadge plan={p.plan} />}
+            <DiscAdjunto perfil={p} />
             <EditarPlan cliente={p} />
             <EnlacePago cliente={p} />
             <AccesoArea cliente={p} />

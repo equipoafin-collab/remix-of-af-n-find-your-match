@@ -1048,3 +1048,5 @@ Fases 15-19, área del cliente (añadidas el 20/10/2026): **F15 Acceso** → **T
 - 2026-12-24 · Área del cliente en blanco al abrirla directamente (arreglo): cada sección se descarga con su propio Suspense, y la animación de entrada ya no se queda a medias.
 - 2026-12-24 · Menú lateral: accesos directos «Perfiles que han pagado», «Perfiles que no han pagado» y «Perfiles solo con DISC» (fuera de plan, petición directa).
 - 2026-12-24 · Menú lateral: los grupos pasan a estar dentro de «Perfiles», desplegable (Han pagado; No han pagado, con DISC y sin DISC); `?pago=solo_disc` se sustituye por `con_disc` y `sin_disc` (fuera de plan, petición directa).
+- 2026-12-24 · DISC adjunto en cada perfil (fuera de plan, petición directa): en la lista de Perfiles y en la cabecera de la ficha, su estilo en color; al pulsarlo se abre el PDF para verlo o descargarlo.
+- 2026-12-24 · Filtros de Perfiles en la cabecera de la tabla (fuera de plan, petición directa): cada columna se filtra en su sitio (nuevos: DISC, edad y a quién busca) y lo elegido se ve marcado. Arreglado el filtro de tabaco, que usaba respuestas que no existen, y añadido «No tengo» en hijos.

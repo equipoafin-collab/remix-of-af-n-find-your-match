@@ -1,25 +1,34 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, Filter, ChevronRight, ChevronLeft, MapPin } from "lucide-react";
+import { Search, X, ChevronRight, ChevronLeft, MapPin } from "lucide-react";
 import {
-  CON_DISC, HAN_PAGADO, POR_PAGINA, SIN_DISC, SIN_PAGAR, SIN_REVISAR, SITUACIONES, SOLO_CLIENTES, SOLO_LEADS, TODOS,
+  CON_DISC, EDADES, HAN_PAGADO, POR_PAGINA, SIN_DISC, SIN_ESTILO, SIN_PAGAR, SIN_REVISAR, SITUACIONES, SOLO_CLIENTES, SOLO_LEADS, TODOS,
   useClientes, useOpcionesFiltro, type FiltrosClientes,
 } from "@/hooks/admin/useClientes";
+import DiscAdjunto from "@/components/admin/DiscAdjunto";
+import FiltroTabla from "@/components/admin/FiltroTabla";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { EstadoBadge, PagoBadge, PlanBadge, SinRevisarBadge } from "@/components/admin/Badges";
 import { useHanPagado } from "@/hooks/admin/usePagos";
 import { situacionPago } from "@/lib/ficha";
 import { useConfiguracion } from "@/hooks/admin/useConfiguracion";
 import { Constants } from "@/integrations/supabase/types";
+import { PREGUNTAS_CONDICION, type ClaveCondicion } from "@/lib/condiciones";
+import { DISC_META, type DiscType } from "@/lib/disc";
 import { valorDeUrl } from "@/lib/dashboard";
 
 const ESTADOS = [...Constants.public.Enums.estado_cliente, SIN_REVISAR];
 const PLANES = [SOLO_CLIENTES, ...Constants.public.Enums.plan_tipo, SOLO_LEADS];
 
+const ESTILOS = Object.keys(DISC_META);
+const NOMBRE_ESTILO = { ...Object.fromEntries(ESTILOS.map((l) => [l, DISC_META[l as DiscType].title])), [SIN_ESTILO]: "Sin DISC" };
+const NOMBRE_PLAN = { [SOLO_CLIENTES]: "Con plan", [SOLO_LEADS]: "Sin plan", esencial: "Esencial", premium: "Premium" };
+const respuestas = (clave: ClaveCondicion) => PREGUNTAS_CONDICION.find((p) => p.clave === clave)!.opciones;
+
 const PAGOS = [{ valor: TODOS, texto: "Todos" }, { valor: HAN_PAGADO, texto: "Han pagado" }, { valor: SIN_PAGAR, texto: "No han pagado" }, { valor: CON_DISC, texto: "No han pagado, con DISC" }, { valor: SIN_DISC, texto: "No han pagado, sin DISC" }];
 
 const FILTROS_INICIALES: FiltrosClientes = {
-  busqueda: "", genero: TODOS, ciudad: TODOS, estado: TODOS, plan: TODOS, pago: TODOS, situacion: TODOS, hijos: TODOS, tabaco: TODOS, religion: TODOS,
+  busqueda: "", disc: TODOS, edad: TODOS, genero: TODOS, busca_genero: TODOS, ciudad: TODOS, estado: TODOS, plan: TODOS, pago: TODOS, situacion: TODOS, hijos: TODOS, tabaco: TODOS, religion: TODOS,
 };
 
 // Los enlaces del Dashboard llegan con ?plan=, ?estado= y ?situacion= (App vuelve a montar la página si cambia la URL).
@@ -51,6 +60,40 @@ const PerfilesList = () => {
     setFiltros((f) => ({ ...f, [campo]: valor }));
     setPagina(0);
   };
+
+  const filtro = (campo: keyof FiltrosClientes, label: string, options: readonly string[], etiquetas?: Record<string, string>) => (
+    <FiltroTabla label={label} value={filtros[campo]} onChange={filtrar(campo)} options={options} etiquetas={etiquetas} />
+  );
+  // El grupo de pago no cuenta: se elige con sus botones o en el menú.
+  const hayFiltros = !!texto || Object.entries(filtros).some(([campo, v]) => campo !== "pago" && campo !== "busqueda" && v !== TODOS);
+  const quitarFiltros = () => {
+    setTexto("");
+    setFiltros((f) => ({ ...FILTROS_INICIALES, pago: f.pago }));
+    setPagina(0);
+  };
+  const columnas = [
+    <label key="persona" className="relative block w-56">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
+      <input
+        aria-label="Buscar por nombre, email o ciudad"
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        placeholder="Buscar persona…"
+        className="w-full pl-8 pr-3 py-1.5 rounded-full border border-border bg-background font-body text-xs font-normal text-foreground focus:outline-none focus:ring-2 focus:ring-gold/50"
+      />
+    </label>,
+    filtro("disc", "DISC", [...ESTILOS, SIN_ESTILO], NOMBRE_ESTILO),
+    filtro("edad", "Edad", Object.keys(EDADES)),
+    filtro("ciudad", "Ciudad", opciones?.ciudades ?? []),
+    filtro("genero", "Género", ["Hombre", "Mujer", "Otro"]),
+    filtro("busca_genero", "Busca", ["Hombre", "Mujer", "Ambos"]),
+    "Pago",
+    filtro("plan", "Plan", PLANES, NOMBRE_PLAN),
+    "Sesiones", "Próxima cita",
+    filtro("estado", "Estado", ESTADOS),
+    "Alta", "",
+  ];
+  const aviso = error ? `No se pudieron cargar los perfiles: ${error.message}` : loading ? "Cargando perfiles…" : clientes.length === 0 ? "No hay perfiles que coincidan" : null;
 
   // La búsqueda se lanza 300 ms después de dejar de escribir.
   useEffect(() => {
@@ -91,49 +134,34 @@ const PerfilesList = () => {
       )}
       {pagos.error && <p className="font-body text-sm text-rose-700">No se pudo comprobar quién ha pagado: {pagos.error.message}</p>}
 
-      {/* Buscador + filtros */}
-      <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
-            aria-label="Buscar por nombre, email o ciudad"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="Buscar por nombre, email o ciudad…"
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border bg-background font-body text-sm focus:outline-none focus:ring-2 focus:ring-gold/40"
-          />
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <Filter className="w-4 h-4 text-muted-foreground" />
-          <Select label="Plan" value={filtros.plan} onChange={filtrar("plan")} options={PLANES} />
-          <Select label="Estado" value={filtros.estado} onChange={filtrar("estado")} options={ESTADOS} />
-          <Select label="Situación" value={filtros.situacion} onChange={filtrar("situacion")} options={Object.keys(SITUACIONES)} etiquetas={SITUACIONES} />
-          <Select label="Género" value={filtros.genero} onChange={filtrar("genero")} options={["Hombre", "Mujer", "Otro"]} />
-          <Select label="Ciudad" value={filtros.ciudad} onChange={filtrar("ciudad")} options={opciones?.ciudades ?? []} />
-          <Select label="Hijos" value={filtros.hijos} onChange={filtrar("hijos")} options={["Tengo", "Quiero tener", "No quiero tener"]} />
-          <Select label="Tabaco" value={filtros.tabaco} onChange={filtrar("tabaco")} options={["No fumo", "Ocasional", "Habitual"]} />
-          <Select label="Religión" value={filtros.religion} onChange={filtrar("religion")} options={opciones?.religiones ?? []} />
-        </div>
+      {/* Lo que no tiene columna en la tabla; el resto se filtra en su cabecera. */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="font-body text-sm text-muted-foreground">Más filtros:</span>
+        {filtro("hijos", "Hijos", respuestas("hijos"))}
+        {filtro("tabaco", "Tabaco", respuestas("tabaco"), { No: "No fuma", Ocasional: "Fuma a veces", Sí: "Fuma" })}
+        {filtro("religion", "Religión", opciones?.religiones ?? [])}
+        {filtro("situacion", "Situación", Object.keys(SITUACIONES), SITUACIONES)}
+        {hayFiltros && (
+          <button onClick={quitarFiltros} className="inline-flex items-center gap-1 px-2 py-1.5 font-body text-xs font-semibold text-gold-texto hover:underline">
+            <X className="w-3.5 h-3.5" aria-hidden="true" /> Quitar filtros
+          </button>
+        )}
       </div>
 
       {/* Tabla */}
       <div className={`border border-border rounded-2xl overflow-x-auto bg-card transition-opacity ${isFetching && !loading ? "opacity-60" : ""}`}>
-        {error ? (
-          <p className="p-8 text-center font-body text-sm text-rose-700">No se pudieron cargar los perfiles: {error.message}</p>
-        ) : loading ? (
-          <p className="p-8 text-center font-body text-sm text-muted-foreground">Cargando perfiles…</p>
-        ) : clientes.length === 0 ? (
-          <p className="p-8 text-center font-body text-sm text-muted-foreground">No hay perfiles que coincidan</p>
-        ) : (
           <table className="w-full">
             <thead>
               <tr className="bg-muted">
-                {["Persona", "Edad", "Ciudad", "Género", "Busca", "Pago", "Plan", "Sesiones", "Próxima cita", "Estado", "Alta", ""].map((h) => (
-                  <th key={h} className="text-left px-4 py-3 font-body text-xs font-semibold text-muted-foreground uppercase whitespace-nowrap">{h}</th>
+                {columnas.map((c, i) => (
+                  <th key={i} className="text-left px-3 py-3 font-body text-xs font-semibold text-foreground whitespace-nowrap">{c}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
+              {aviso && (
+                <tr className="border-t border-border"><td colSpan={columnas.length} className={`p-8 font-body text-sm ${error ? "text-rose-700" : "text-muted-foreground"}`}>{aviso}</td></tr>
+              )}
               {clientes.map((p) => (
                 <tr key={p.id} className="border-t border-border hover:bg-muted/40 transition-colors">
                   <td className="px-4 py-3">
@@ -145,6 +173,7 @@ const PerfilesList = () => {
                       </div>
                     </div>
                   </td>
+                  <td className="px-4 py-3"><DiscAdjunto perfil={p} /></td>
                   <td className="px-4 py-3 font-body text-sm text-muted-foreground">{p.edad}</td>
                   <td className="px-4 py-3 font-body text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" />{p.ciudad}</span>
@@ -177,7 +206,6 @@ const PerfilesList = () => {
               ))}
             </tbody>
           </table>
-        )}
       </div>
 
       {/* Paginación */}
@@ -203,19 +231,5 @@ const PerfilesList = () => {
     </div>
   );
 };
-
-const Select = ({ label, value, onChange, options, etiquetas = {} }: {
-  label: string; value: string; onChange: (v: string) => void; options: string[]; etiquetas?: Record<string, string>;
-}) => (
-  <select
-    aria-label={label}
-    value={value}
-    onChange={(e) => onChange(e.target.value)}
-    className="px-3 py-1.5 rounded-lg border border-border bg-background font-body text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-gold/40"
-  >
-    <option value={TODOS}>{label}: Todos</option>
-    {options.map((o) => <option key={o} value={o}>{label}: {etiquetas[o] ?? o}</option>)}
-  </select>
-);
 
 export default PerfilesList;
