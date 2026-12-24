@@ -1,4 +1,5 @@
 // Sin dependencias de Deno: sugerencias-calcular lo usa y Vitest lo prueba en src/lib/__tests__.
+import { parejaColores } from "./coloresDisc.ts";
 import type { MatchSuggestion, PerfilForMatching } from "./profileMatching.ts";
 import { soloReglas, type SugerenciaCalculada } from "./sugerencias.ts";
 
@@ -7,6 +8,8 @@ import { soloReglas, type SugerenciaCalculada } from "./sugerencias.ts";
 export const SYSTEM_RERANKING = `Eres la asistente de una psicóloga de Afín, un servicio de matchmaking profesional. Recibes el contexto de un cliente (preguntas clave, cuestionario, resúmenes de sus sesiones, notas de la psicóloga, preferencias aprendidas, decisiones anteriores sobre candidatos con su motivo y las rondas de propuestas que ha respondido el propio cliente) y una lista de candidatos que ya han pasado los filtros excluyentes, con su puntuación por reglas.
 
 Para cada candidato, puntúa de 0 a 100 cómo de bien encaja con este cliente. Da más peso a lo que la psicóloga ha observado en sesiones y notas y a lo que ha aceptado o rechazado antes (y por qué) que a la puntuación por reglas.
+
+Colores del DISC: el equipo prefiere las parejas Rojo + Amarillo y Verde + Azul; después, los demás colores vecinos. Las opuestas (Rojo + Verde y Amarillo + Azul) valen, pero con menos puntuación. Entre candidatos parecidos, puntúa más alto el color preferido.
 
 REGLAS:
 - Escribe en español, con frases breves y concretas para esta pareja. Nada genérico ("buena compatibilidad", "valores compartidos" sin decir cuáles).
@@ -35,12 +38,13 @@ const lista = (xs: string[] | null | undefined) => (xs ?? []).filter(Boolean).jo
 export function describirCandidato(m: MatchSuggestion, i: number): string {
   const c = m.perfilB as CandidatoIA;
   const b = m.breakdown;
+  const colores = parejaColores(m.perfilA.disc_perfil, c.disc_perfil);
   const texto = (s: string | null | undefined) => s?.trim() && `"${s.trim().slice(0, MAX_TEXTO_LIBRE)}"`;
   return [
     `C${i + 1}: ${c.genero ?? "persona"} de ${c.edad} años, ${c.zona ?? c.ciudad}${c.acepta_otras_zonas ? " (abierto/a a otras zonas)" : ""}.`,
     `Busca: ${c.tipo_relacion}${c.edad_min_busca && c.edad_max_busca ? `, de ${c.edad_min_busca} a ${c.edad_max_busca} años` : ""}. Hijos: ${c.hijos}.${c.desea_casarse ? ` Casarse: ${c.desea_casarse}.` : ""}`,
     `Valores: ${lista(c.valores_importantes) || "—"}. Religión: ${c.religion ?? "—"}. Ideología: ${c.ideologia ?? "—"}. Tabaco: ${c.tabaco}. Alcohol: ${c.alcohol ?? "—"}.`,
-    `Escalas 1-5: familia ${c.deseo_familia}, ambición ${c.ambicion_profesional}, vida social ${c.nivel_social}, vida activa ${c.estilo_vida_activo}, independencia ${c.necesidad_independencia}. DISC: ${c.disc_perfil ?? "—"}.`,
+    `Escalas 1-5: familia ${c.deseo_familia}, ambición ${c.ambicion_profesional}, vida social ${c.nivel_social}, vida activa ${c.estilo_vida_activo}, independencia ${c.necesidad_independencia}. DISC: ${c.disc_perfil ?? "—"}.${colores ? ` Colores con el cliente: ${colores.nombre} (pareja ${colores.tipo}).` : ""}`,
     [
       lista(c.conflicto) && `En un conflicto: ${lista(c.conflicto)}.`,
       lista(c.sentirse_querido) && `Para sentirse querido/a: ${lista(c.sentirse_querido)}.`,

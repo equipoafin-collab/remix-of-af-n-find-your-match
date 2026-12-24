@@ -19,14 +19,15 @@
  *   25% Objetivos de vida   (hijos, desea_casarse, tipo_relacion)
  *   20% Valores             (deseo_familia, religión, ideología, valores_importantes)
  *   20% Estilo de vida      (tabaco, alcohol, deporte, fin_de_semana)
- *   15% Personalidad        (DISC, social, independencia)
+ *   15% Personalidad        (colores del DISC, coloresDisc.ts; social, independencia)
  *   10% Distancia geográfica (ciudad y zona)
  *   10% Preferencias        (vestir, tatuajes)
  */
 
+import { parejaColores, PUNTOS_SIN_DISC } from "./coloresDisc.ts";
 import { chocaPorHijos, etiquetaCondicion, incumplidas, politicaQuePide, religionQuePide } from "./condiciones.ts";
 
-export const VERSION_ALGORITMO = "v3.2";
+export const VERSION_ALGORITMO = "v3.3";
 
 export interface PerfilForMatching {
   id: string;
@@ -255,20 +256,11 @@ function scoreEstiloVida(a: PerfilForMatching, b: PerfilForMatching): number {
   return Math.max(0, Math.round((p / max) * 100));
 }
 
-const DISC_COMPAT: Record<string, Record<string, number>> = {
-  D: { D: 50, I: 75, S: 85, C: 70 },
-  I: { D: 75, I: 60, S: 80, C: 65 },
-  S: { D: 85, I: 80, S: 55, C: 75 },
-  C: { D: 70, I: 65, S: 75, C: 55 },
-};
-
 function scorePersonalidad(a: PerfilForMatching, b: PerfilForMatching): number {
-  const da = a.disc_perfil || "S";
-  const db = b.disc_perfil || "S";
-  const disc = DISC_COMPAT[da]?.[db] ?? 60;
+  const disc = parejaColores(a.disc_perfil, b.disc_perfil)?.puntos ?? PUNTOS_SIN_DISC;
   const social = 100 - Math.abs(a.nivel_social - b.nivel_social) * 25;
   const indep = 100 - Math.abs(a.necesidad_independencia - b.necesidad_independencia) * 25;
-  return Math.round(disc * 0.6 + social * 0.2 + indep * 0.2);
+  return Math.round(disc * 0.8 + social * 0.1 + indep * 0.1);
 }
 
 function scoreGeografia(a: PerfilForMatching, b: PerfilForMatching): number {
@@ -312,7 +304,8 @@ function buildInsights(a: PerfilForMatching, b: PerfilForMatching, bd: MatchSugg
   if (bd.objetivos >= 80) highlights.push("Objetivos de vida muy alineados");
   if (bd.valores >= 80) highlights.push("Valores compartidos");
   if (bd.estiloVida >= 80) highlights.push("Mismo estilo de vida");
-  if (bd.personalidad >= 80) highlights.push("Personalidades complementarias");
+  const colores = parejaColores(a.disc_perfil, b.disc_perfil);
+  if (colores && colores.tipo !== "opuesta") highlights.push(`${colores.nombre}: ${colores.aFavor}`);
   if (bd.geografia === 100) highlights.push("Misma ciudad");
   else if (bd.geografia === 80) highlights.push("Misma provincia");
   const comunes = a.valores_importantes.filter((v) => b.valores_importantes.includes(v));
@@ -320,6 +313,7 @@ function buildInsights(a: PerfilForMatching, b: PerfilForMatching, bd: MatchSugg
   if (a.hijos === b.hijos) highlights.push(`Coinciden en hijos: ${a.hijos}`);
   if (a.desea_casarse && a.desea_casarse === b.desea_casarse) highlights.push(`Ambos sobre casarse: ${a.desea_casarse}`);
 
+  if (colores?.cuidar) warnings.push(`${colores.nombre}: conviene ${colores.cuidar}`);
   if (bd.objetivos < 50) warnings.push("Objetivos de vida poco alineados");
   if (bd.valores < 50) warnings.push("Diferencias relevantes en valores");
   if (a.religion && b.religion && a.religion !== b.religion) warnings.push(`Religión distinta (${a.religion} vs ${b.religion})`);

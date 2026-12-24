@@ -1,4 +1,6 @@
 import { Check, HelpCircle, Lock, X } from "lucide-react";
+import { parejaColores } from "@/lib/coloresDisc";
+import { DISC_META, type DiscType } from "@/lib/disc";
 import { cumpleInnegociables, filtrosBasicos, innegociablesDe, type PersonaInnegociable } from "@/lib/innegociables";
 import type { Perfil } from "@/types/admin";
 import { ICONO_CONDICION } from "./iconosCondicion";
@@ -29,7 +31,28 @@ const Innegociables = ({ perfil }: { perfil: Perfil }) => {
   );
 };
 
-type Persona = PersonaInnegociable & { nombre_completo: string };
+type Persona = PersonaInnegociable & { nombre_completo: string; disc_perfil: string | null };
+
+const TIPO_PAREJA = { preferida: "Pareja preferida", vecina: "Colores vecinos", igual: "Mismo color", opuesta: "Colores opuestos" };
+
+/** Los colores del DISC de los dos: qué aportan juntos y qué cuidar. */
+const Colores = ({ a, b }: { a: Persona; b: Persona }) => {
+  const pareja = parejaColores(a.disc_perfil, b.disc_perfil);
+  if (!pareja) return <p className="font-body text-xs text-muted-foreground">Colores: falta el DISC de alguno de los dos.</p>;
+  return (
+    <div className="flex items-start gap-2.5">
+      <span className="flex -space-x-1.5 mt-0.5 shrink-0" aria-hidden="true">
+        {[a, b].map((p, i) => <span key={i} className={`w-5 h-5 rounded-full border-2 border-card ${DISC_META[p.disc_perfil as DiscType].bg}`} />)}
+      </span>
+      <p className="font-body text-sm text-foreground">
+        <strong>{pareja.nombre}</strong> · {TIPO_PAREJA[pareja.tipo]}
+        <span className="block text-xs text-muted-foreground">
+          <span className="inline-block first-letter:uppercase">{pareja.aFavor}.</span>{pareja.cuidar && ` Conviene ${pareja.cuidar}.`}
+        </span>
+      </p>
+    </div>
+  );
+};
 const nombre = (p: Persona) => p.nombre_completo.split(" ")[0];
 
 const Lado = ({ quien, otro }: { quien: Persona; otro: Persona }) => {
@@ -53,11 +76,12 @@ const Lado = ({ quien, otro }: { quien: Persona; otro: Persona }) => {
   );
 };
 
-/** Lo innegociable de los dos y si el otro lo cumple. */
+/** Lo innegociable de los dos, si el otro lo cumple, y su pareja de colores. */
 export const CruceInnegociables = ({ a, b }: { a: Persona; b: Persona }) => (
   <div className="space-y-2">
     <Lado quien={a} otro={b} />
     <Lado quien={b} otro={a} />
+    <Colores a={a} b={b} />
   </div>
 );
 
