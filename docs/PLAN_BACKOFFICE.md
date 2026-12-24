@@ -1047,3 +1047,4 @@ Fases 15-19, área del cliente (añadidas el 20/10/2026): **F15 Acceso** → **T
 - 2026-12-24 · Quién ha pagado y quién solo ha hecho el DISC (fuera de plan, petición directa): etiqueta de color en el listado y en la ficha, dos grupos en el Dashboard y botones «Han pagado» / «Solo DISC» en Perfiles (`?pago=`). Cuenta un pago cobrado, no el plan asignado. Sin migración.
 - 2026-12-24 · Área del cliente en blanco al abrirla directamente (arreglo): cada sección se descarga con su propio Suspense, y la animación de entrada ya no se queda a medias.
 - 2026-12-24 · Menú lateral: accesos directos «Perfiles que han pagado», «Perfiles que no han pagado» y «Perfiles solo con DISC» (fuera de plan, petición directa).
+- 2026-12-24 · Menú lateral: los grupos pasan a estar dentro de «Perfiles», desplegable (Han pagado; No han pagado, con DISC y sin DISC); `?pago=solo_disc` se sustituye por `con_disc` y `sin_disc` (fuera de plan, petición directa).

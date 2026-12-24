@@ -5,16 +5,18 @@ import { supabase } from "@/integrations/supabase/client";
 import CampanaAlertas from "./alertas/CampanaAlertas";
 import ElegirContrasena from "./ElegirContrasena";
 import {
-  BadgeCheck, CircleDashed, FileQuestion, LayoutDashboard, Users, Heart, CheckCircle2, ClipboardList,
+  BadgeCheck, ChevronDown, CircleDashed, ClipboardCheck, ClipboardX, LayoutDashboard, Users, Heart, CheckCircle2, ClipboardList,
   StickyNote, CreditCard, Settings, LogOut, Sparkles, ListChecks, Menu, MessagesSquare, Gamepad2, Zap,
 } from "lucide-react";
 
 const NAV = [
   { to: "/admin", end: true, icon: LayoutDashboard, label: "Dashboard" },
   { to: "/admin/perfiles", icon: Users, label: "Perfiles" },
-  { to: "/admin/perfiles?pago=pagado", icon: BadgeCheck, label: "Perfiles que han pagado" },
-  { to: "/admin/perfiles?pago=sin_pagar", icon: CircleDashed, label: "Perfiles que no han pagado" },
-  { to: "/admin/perfiles?pago=solo_disc", icon: FileQuestion, label: "Perfiles solo con DISC" },
+  // Dentro de Perfiles, según si han pagado; `nivel` es la sangría.
+  { to: "/admin/perfiles?pago=pagado", icon: BadgeCheck, label: "Han pagado", nivel: 1 },
+  { to: "/admin/perfiles?pago=sin_pagar", icon: CircleDashed, label: "No han pagado", nivel: 1 },
+  { to: "/admin/perfiles?pago=con_disc", icon: ClipboardCheck, label: "Con DISC", nivel: 2 },
+  { to: "/admin/perfiles?pago=sin_disc", icon: ClipboardX, label: "Sin DISC", nivel: 2 },
   { to: "/admin/compatibilidades", icon: Sparkles, label: "Compatibilidades" },
   { to: "/admin/matches", icon: Heart, label: "Matches Aprobados" },
   { to: "/admin/tareas", icon: ListChecks, label: "Tareas" },
@@ -27,6 +29,8 @@ const NAV = [
   { to: "/admin/quiz", icon: Gamepad2, label: "Quiz" },
   { to: "/admin/configuracion", icon: Settings, label: "Configuración" },
 ];
+
+const SANGRIA = ["", "ml-5", "ml-10"];
 
 const Marca = () => (
   <div>
@@ -44,16 +48,21 @@ const Navegacion = ({ alNavegar, salir }: { alNavegar?: () => void; salir: () =>
   const activo = (to: string, end?: boolean) =>
     grupo ? to === grupo : pathname === to || (!end && pathname.startsWith(`${to}/`));
 
+  // «Perfiles» se despliega con su flecha, y solo al entrar en la sección.
+  const enPerfiles = pathname.startsWith("/admin/perfiles");
+  const [abierto, setAbierto] = useState(enPerfiles);
+  useEffect(() => { if (enPerfiles) setAbierto(true); }, [enPerfiles, grupo]);
+
   return (
   <>
     <nav aria-label="Secciones del CRM" className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
-      {NAV.map((n) => (
+      {NAV.filter((n) => !n.nivel || abierto).map((n) => (
+        <div key={n.to} className="flex items-center gap-1">
         <Link
-          key={n.to}
           to={n.to}
           onClick={alNavegar}
           aria-current={activo(n.to, n.end) ? "page" : undefined}
-          className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-body transition-colors ${
+          className={`${SANGRIA[n.nivel ?? 0]} flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-body transition-colors ${
             activo(n.to, n.end)
               ? "bg-gold/15 text-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -61,6 +70,17 @@ const Navegacion = ({ alNavegar, salir }: { alNavegar?: () => void; salir: () =>
         >
           <n.icon className="w-4 h-4 shrink-0" aria-hidden="true" /> {n.label}
         </Link>
+        {n.to === "/admin/perfiles" && (
+          <button
+            onClick={() => setAbierto(!abierto)}
+            aria-expanded={abierto}
+            aria-label={abierto ? "Cerrar los grupos de perfiles" : "Ver los grupos de perfiles"}
+            className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <ChevronDown className={`w-4 h-4 transition-transform ${abierto ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+        )}
+        </div>
       ))}
     </nav>
     <button

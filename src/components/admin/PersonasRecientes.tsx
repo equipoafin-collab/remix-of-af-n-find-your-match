@@ -85,7 +85,7 @@ const PersonasRecientes = () => {
             {fichas.data.pagados.length === 0 && <p className={`${texto} text-muted-foreground`}>Todavía no ha pagado nadie.</p>}
             <ul>{fichas.data.pagados.map((p) => <Persona key={p.id} p={p} pagado />)}</ul>
           </Grupo>
-          <Grupo titulo="Solo han hecho el DISC" nota="aún no han pagado" color="bg-violet-50 text-violet-900" enlace="/admin/perfiles?pago=solo_disc">
+          <Grupo titulo="Solo han hecho el DISC" nota="aún no han pagado" color="bg-violet-50 text-violet-900" enlace="/admin/perfiles?pago=con_disc">
             {soloDisc.length + sinFicha.length === 0 && <p className={`${texto} text-muted-foreground`}>No hay nadie pendiente de pagar.</p>}
           {sinFicha.length > 0 && (
             <ul>
