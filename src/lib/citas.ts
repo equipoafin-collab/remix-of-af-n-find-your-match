@@ -3,6 +3,42 @@ import type { MatchEstado } from "@/types/admin";
 interface MatchConCita {
   perfil_a: string; perfil_b: string; estado: MatchEstado; fecha_cita: string | null;
   valoracion_a: number | null; valoracion_b: number | null;
+  citas_anteriores?: unknown;
+}
+
+/** Una cita archivada al aceptar que repitan (aceptar_repetir_cita). */
+export interface CitaAnterior {
+  fecha_cita: string | null; lugar: string | null; feedback_at: string | null;
+  feedback_a: string | null; valoracion_a: number | null; quiere_repetir_a: boolean | null;
+  feedback_b: string | null; valoracion_b: number | null; quiere_repetir_b: boolean | null;
+}
+
+export const citasAnteriores = (m: { citas_anteriores?: unknown }): CitaAnterior[] =>
+  Array.isArray(m.citas_anteriores) ? (m.citas_anteriores as CitaAnterior[]) : [];
+
+/** Qué cita les toca: la 1.ª, la 2.ª… */
+export const numeroCita = (m: { citas_anteriores?: unknown }) => citasAnteriores(m).length + 1;
+
+/** Los dos quieren volver a verse y falta que la psicóloga lo acepte: las mismas condiciones que aceptar_repetir_cita. */
+export const quierenRepetir = (
+  m: { estado: MatchEstado; fecha_cita: string | null; quiere_repetir_a: boolean | null; quiere_repetir_b: boolean | null }, ahora = new Date(),
+) =>
+  m.quiere_repetir_a === true && m.quiere_repetir_b === true &&
+  (m.estado === "cita_realizada" || m.estado === "feedback_registrado" ||
+    (m.estado === "cita_agendada" && !!m.fecha_cita && new Date(m.fecha_cita) <= ahora));
+
+/** Pendientes de cita: presentados a los dos, o que repiten, y todavía sin fecha. */
+export const pendienteDeCita = (m: { estado: MatchEstado; presentado_at: string | null; citas_anteriores?: unknown }) =>
+  (m.estado === "propuesto" || m.estado === "informe_enviado") && (!!m.presentado_at || citasAnteriores(m).length > 0);
+
+/** El panel de citas pendientes: lo que hay que aceptar, a quién le falta fecha y las próximas ya puestas. */
+export function panelCitas<M extends Parameters<typeof quierenRepetir>[0] & Parameters<typeof pendienteDeCita>[0]>(matches: M[], ahora = new Date()) {
+  return {
+    porAceptar: matches.filter((m) => quierenRepetir(m, ahora)),
+    sinFecha: matches.filter(pendienteDeCita).sort((a, b) => numeroCita(b) - numeroCita(a)),
+    conFecha: matches.filter((m) => m.estado === "cita_agendada" && !!m.fecha_cita && new Date(m.fecha_cita) > ahora)
+      .sort((a, b) => Date.parse(a.fecha_cita!) - Date.parse(b.fecha_cita!)),
+  };
 }
 
 const HECHA: MatchEstado[] = ["cita_realizada", "feedback_registrado", "continuan"];
@@ -17,7 +53,9 @@ const citaHecha = (m: Pick<MatchConCita, "estado" | "fecha_cita">, ahora: Date) 
  */
 export function citasDe<M extends MatchConCita>(matches: M[], perfilId: string, ahora = new Date()) {
   const fecha = (m: M) => (m.fecha_cita ? Date.parse(m.fecha_cita) : 0);
-  const hechas = matches.filter((m) => citaHecha(m, ahora)).sort((a, b) => fecha(a) - fecha(b))
+  // Cada cita archivada de una pareja que repite cuenta como una cita más.
+  const todas = matches.flatMap((m) => [...citasAnteriores(m).map((c): M => ({ ...m, ...c, estado: "feedback_registrado" })), m]);
+  const hechas = todas.filter((m) => citaHecha(m, ahora)).sort((a, b) => fecha(a) - fecha(b))
     .map((match, i) => ({ match, numero: i + 1, lado: match.perfil_a === perfilId ? ("a" as const) : ("b" as const) })).reverse();
   const notas = hechas.map(({ match, lado }) => match[`valoracion_${lado}`]).filter((n): n is number => n !== null && n !== undefined);
   return {

@@ -16,7 +16,8 @@ const datos = {
     { perfil_id: BEA, candidato_id: ANA, score: 70, motivos: ["Bea busca a alguien activo"], riesgos: ["Bea fuma"], estado: "rechazada", motivo_decision: "Físico" },
   ],
   matches: [
-    { perfil_a: BEA, perfil_b: ANA, estado: "cita_realizada", feedback_a: "Bea opina", feedback_b: "Ana opina", valoracion_a: 2, valoracion_b: 5, quiere_repetir_a: false, quiere_repetir_b: true },
+    { perfil_a: BEA, perfil_b: ANA, estado: "cita_realizada", feedback_a: "Bea opina", feedback_b: "Ana opina", valoracion_a: 2, valoracion_b: 5, quiere_repetir_a: false, quiere_repetir_b: true,
+      citas_anteriores: [{ feedback_a: "Bea opina antes", feedback_b: "Ana opina antes", valoracion_a: 1, valoracion_b: 4 }] },
   ],
   archivos: [{ bucket: "fotos-perfil", ruta: "perfiles/x.jpg" }],
 } as unknown as DatosCliente;
@@ -35,6 +36,7 @@ describe("construirExportacion", () => {
 
   it("de cada match deja el lado del cliente", () => {
     expect(exportado.matches[0]).toMatchObject({ estado: "cita_realizada", feedback: "Ana opina", valoracion: 5, quiere_repetir: true });
+    expect(exportado.matches[0].citas_anteriores).toMatchObject([{ feedback: "Ana opina antes", valoracion: 4 }]);
   });
 
   it("marca el rol en las sugerencias y conserva el motivo de las suyas", () => {

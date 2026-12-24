@@ -13,6 +13,7 @@ vi.mock("@/hooks/admin/useDashboard", () => ({
 }));
 vi.mock("@/hooks/admin/useAlertas", () => ({ useAlertas: () => ({ data: [], error: null, isLoading: false }) }));
 vi.mock("@/hooks/admin/useTareas", () => ({ useTareas: () => ({ data: [], error: null, isLoading: false }) }));
+vi.mock("@/components/admin/CitasPendientes", () => ({ default: () => null }));
 vi.mock("@/hooks/admin/usePagos", () => ({ usePagos: () => estado.pagos }));
 vi.mock("@/hooks/admin/useTestsEmbudo", () => ({ useTestsEmbudo: () => estado.tests }));
 vi.mock("@/components/admin/PersonasRecientes", () => ({ default: () => null }));

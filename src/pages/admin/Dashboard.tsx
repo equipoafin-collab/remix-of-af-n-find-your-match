@@ -10,6 +10,7 @@ import { useTareas } from "@/hooks/admin/useTareas";
 import { usePagos } from "@/hooks/admin/usePagos";
 import { useTestsEmbudo } from "@/hooks/admin/useTestsEmbudo";
 import { SIN_REVISAR } from "@/hooks/admin/useClientes";
+import CitasPendientes from "@/components/admin/CitasPendientes";
 import PersonasRecientes from "@/components/admin/PersonasRecientes";
 import { ListaAlertas } from "@/components/admin/alertas/ListaAlertas";
 import { ListaTareas } from "@/components/admin/tareas/ListaTareas";
@@ -237,6 +238,8 @@ const AdminDashboardHome = () => {
           {kpis(resumen).filter((k) => PRINCIPALES.includes(k.label)).map((k) => <TarjetaKpi key={k.label} kpi={k} />)}
         </div>
       )}
+
+      <CitasPendientes />
 
       <div className="grid lg:grid-cols-2 gap-4 items-start">
         <AgendaHoy />

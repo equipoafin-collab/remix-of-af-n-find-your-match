@@ -70,7 +70,7 @@ const Formulario = ({ match, cerrar }: { match: MiMatch; cerrar?: () => void }) 
       <button type="submit" disabled={dejar.isPending} className={`${botonDorado} w-full`}>
         {dejar.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {previo.comentario ? "Guardar cambios" : "Enviar a tu psicóloga"}
       </button>
-      <p className="font-body text-xs text-muted-foreground text-center">Solo lo verá tu psicóloga, nunca {match.otra.nombre}.</p>
+      <p className="font-body text-xs text-muted-foreground text-center">Tu nota y tu comentario solo los verá tu psicóloga, nunca {match.otra.nombre}. Si los dos queréis repetir, os lo diremos.</p>
     </form>
   );
 };

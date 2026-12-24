@@ -728,6 +728,7 @@ export type Database = {
       }
       matches: {
         Row: {
+          citas_anteriores: Json
           created_at: string
           estado: Database["public"]["Enums"]["match_estado"]
           fecha_cita: string | null
@@ -755,6 +756,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          citas_anteriores?: Json
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
           fecha_cita?: string | null
@@ -781,6 +783,7 @@ export type Database = {
           valoracion_b?: number | null
         }
         Update: {
+          citas_anteriores?: Json
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
           fecha_cita?: string | null
@@ -1898,6 +1901,7 @@ export type Database = {
       }
     }
     Functions: {
+      aceptar_repetir_cita: { Args: { _match_id: string }; Returns: undefined }
       aceptar_cita: {
         Args: { _franja: string; _match_id: string }
         Returns: undefined

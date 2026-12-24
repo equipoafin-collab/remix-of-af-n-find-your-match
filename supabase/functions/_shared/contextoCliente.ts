@@ -48,10 +48,9 @@ export async function construirContextoCliente(
       : sinDatos,
     completo
       ? supabase.from("matches")
-        .select(`feedback_at, perfil_a, feedback_a, feedback_b, valoracion_a, valoracion_b, quiere_repetir_a, quiere_repetir_b,
+        .select(`feedback_at, perfil_a, feedback_a, feedback_b, valoracion_a, valoracion_b, quiere_repetir_a, quiere_repetir_b, citas_anteriores,
           a:perfiles!matches_perfil_a_fkey(${COLUMNAS_CANDIDATO}), b:perfiles!matches_perfil_b_fkey(${COLUMNAS_CANDIDATO})`)
-        .or(`perfil_a.eq.${perfilId},perfil_b.eq.${perfilId}`).not("feedback_at", "is", null)
-        .order("feedback_at", { ascending: false }).limit(10)
+        .or(`perfil_a.eq.${perfilId},perfil_b.eq.${perfilId}`).order("created_at", { ascending: false }).limit(20)
       : sinDatos,
     completo
       ? supabase.from("propuestas_rondas").select("respondida_at, candidatos, elegido_id, ninguno, motivo, ejemplos, elegido_ejemplo")
@@ -96,22 +95,26 @@ export async function construirContextoCliente(
 
   // De cada cita, solo el feedback del propio cliente (el lado A o B que le toque).
   const filasCita = (citas.data ?? []) as unknown as {
-    feedback_at: string; perfil_a: string; feedback_a: string | null; feedback_b: string | null; valoracion_a: number | null;
+    feedback_at: string | null; perfil_a: string; citas_anteriores: unknown; feedback_a: string | null; feedback_b: string | null; valoracion_a: number | null;
     valoracion_b: number | null; quiere_repetir_a: boolean | null; quiere_repetir_b: boolean | null;
     a: CandidatoResumido | null; b: CandidatoResumido | null;
   }[];
   const citasDelCliente = filasCita
+    // Las de una pareja que repite están archivadas dentro del match.
+    .flatMap((c) => [c, ...(Array.isArray(c.citas_anteriores) ? c.citas_anteriores : []).map((x) => ({ ...c, ...x }) as typeof c)])
     .map((c) => {
       const soyA = c.perfil_a === perfilId;
       return {
-        fecha: c.feedback_at,
+        fecha: c.feedback_at ?? "",
         con: soyA ? c.b : c.a,
         valoracion: soyA ? c.valoracion_a : c.valoracion_b,
         repetir: soyA ? c.quiere_repetir_a : c.quiere_repetir_b,
         feedback: (soyA ? c.feedback_a : c.feedback_b) ?? "",
       };
     })
-    .filter((c) => c.feedback.trim());
+    .filter((c) => c.feedback.trim())
+    .sort((x, y) => y.fecha.localeCompare(x.fecha))
+    .slice(0, 10);
 
   return formatearContexto({
     perfil: cliente,

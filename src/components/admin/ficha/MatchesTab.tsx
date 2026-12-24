@@ -7,59 +7,20 @@ import FotoPerfil from "@/components/admin/FotoPerfil";
 import { PlanBadge } from "@/components/admin/Badges";
 import { useActualizarMatch, useMatches, type MatchConPersonas } from "@/hooks/admin/useMatches";
 import type { MatchEstado, Perfil } from "@/types/admin";
-import { aLocal, ESTADO_MATCH as ESTADO } from "@/lib/matches";
+import { numeroCita, pendienteDeCita } from "@/lib/citas";
+import { ESTADO_MATCH as ESTADO } from "@/lib/matches";
+import AceptarRepetir from "@/components/admin/AceptarRepetir";
+import FormCita from "./FormCita";
 import PanelInforme from "./PanelInforme";
 import PanelFeedback from "./PanelFeedback";
 import PresentarMatch from "./PresentarMatch";
 import CrearMatch from "./CrearMatch";
 
 const badge = "px-2 py-0.5 rounded-full text-xs font-body font-medium border";
-const campo = "mt-1 w-full px-3 py-2 rounded-lg border border-border bg-background font-body text-sm";
-const etiqueta = "font-body text-xs text-muted-foreground uppercase tracking-wider";
 const onError = (error: Error) => toast({ title: "Error", description: error.message, variant: "destructive" });
 
 const fechaCita = (iso: string) =>
   new Date(iso).toLocaleString("es-ES", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-
-const FormCita = ({ match, cerrar, faltaInforme }: { match: MatchConPersonas; cerrar: () => void; faltaInforme: boolean }) => {
-  const actualizar = useActualizarMatch();
-  const [fecha, setFecha] = useState(match.fecha_cita ? aLocal(match.fecha_cita) : "");
-  const [lugar, setLugar] = useState(match.lugar ?? "");
-
-  const guardar = () =>
-    actualizar.mutate(
-      { id: match.id, cambios: { estado: "cita_agendada", fecha_cita: new Date(fecha).toISOString(), lugar: lugar.trim() || null } },
-      { onSuccess: () => { toast({ title: "Cita guardada" }); cerrar(); }, onError },
-    );
-
-  return (
-    <div className="mt-3 p-4 rounded-xl border border-border bg-background/50 space-y-3">
-      {faltaInforme && (
-        <p className="font-body text-xs text-amber-700">
-          El informe de compatibilidad aún no se ha enviado y hay un cliente Premium. Puedes agendar igualmente.
-        </p>
-      )}
-      <div className="grid sm:grid-cols-2 gap-3">
-        <div>
-          <label className={etiqueta}>Fecha y hora de la cita</label>
-          <input aria-label="Fecha y hora de la cita" type="datetime-local" value={fecha} onChange={(e) => setFecha(e.target.value)} className={campo} />
-        </div>
-        <div>
-          <label className={etiqueta}>Lugar</label>
-          <input aria-label="Lugar" value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200} placeholder="Opcional" className={campo} />
-        </div>
-      </div>
-      <div className="flex justify-end gap-2">
-        <button onClick={cerrar} className="px-3 py-1.5 rounded-lg border border-border font-body text-sm text-muted-foreground hover:text-foreground">
-          Cancelar
-        </button>
-        <button onClick={guardar} disabled={!fecha || actualizar.isPending} className="px-3 py-1.5 rounded-lg bg-foreground text-background font-body text-sm font-semibold disabled:opacity-50">
-          Guardar cita
-        </button>
-      </div>
-    </div>
-  );
-};
 
 const Persona = ({ p, children }: { p: MatchConPersonas["a"]; children?: ReactNode }) => (
   <div className="flex items-center gap-3 min-w-0">
@@ -157,6 +118,10 @@ export const FilaMatch = ({ match, perfilId }: { match: MatchConPersonas; perfil
           {Constants.public.Enums.match_estado.map((e) => <option key={e} value={e}>{ESTADO[e].label}</option>)}
         </select>
       </div>
+      {numeroCita(match) > 1 && pendienteDeCita(match) && (
+        <p className="font-body text-sm font-semibold text-amber-800 mt-2 inline-flex items-center gap-1.5"><CalendarDays className="w-4 h-4" aria-hidden="true" /> Pendientes de su {numeroCita(match)}.ª cita</p>
+      )}
+      <div className="mt-3 empty:hidden"><AceptarRepetir match={match} /></div>
       {match.propuesta_por && (
         <p className="font-body text-xs text-amber-700 mt-2">
           {(match.propuesta_por === match.perfil_a ? match.a : match.b)?.nombre_completo} propone {match.propuesta_franjas.map(fechaCita).join(" · ")}, en {match.propuesta_lugar}. Falta que {(match.propuesta_por === match.perfil_a ? match.b : match.a)?.nombre_completo} elija.

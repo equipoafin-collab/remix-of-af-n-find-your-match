@@ -1,3 +1,4 @@
+import { citasAnteriores } from "./citas";
 import type { Tables } from "@/integrations/supabase/types";
 import { claveSegura } from "@/lib/storage";
 
@@ -65,6 +66,9 @@ export function construirExportacion(d: DatosCliente, ahora = new Date()) {
         feedback: m[`feedback_${lado}`],
         valoracion: m[`valoracion_${lado}`],
         quiere_repetir: m[`quiere_repetir_${lado}`],
+        citas_anteriores: citasAnteriores(m).map((c) => ({
+          fecha_cita: c.fecha_cita, lugar: c.lugar, feedback: c[`feedback_${lado}`], valoracion: c[`valoracion_${lado}`], quiere_repetir: c[`quiere_repetir_${lado}`],
+        })),
       };
     }),
     archivos: d.archivos,

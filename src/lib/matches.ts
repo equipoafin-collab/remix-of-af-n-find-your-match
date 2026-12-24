@@ -1,5 +1,6 @@
 import type { TablesInsert } from "@/integrations/supabase/types";
 import type { Cliente, MatchEstado } from "@/types/admin";
+import { citasAnteriores } from "./citas";
 
 // En el orden del flujo (sección 3.1). El informe es opcional: con plan Esencial se pasa de propuesto a la cita.
 export const ESTADO_MATCH: Record<MatchEstado, { label: string; color: string }> = {
@@ -19,10 +20,10 @@ const CON_CITA: MatchEstado[] = ["cita_agendada", "cita_realizada", "feedback_re
  * T9.1 · Embudo de Matches Aprobados: todos empiezan propuestos; "con cita" los que llegaron a agendarla
  * (también los cerrados después, que conservan la fecha); "continúan" los que siguen viéndose.
  */
-export function embudoMatches(matches: { estado: MatchEstado; fecha_cita: string | null }[]) {
+export function embudoMatches(matches: { estado: MatchEstado; fecha_cita: string | null; citas_anteriores?: unknown }[]) {
   return {
     propuestos: matches.length,
-    conCita: matches.filter((m) => m.fecha_cita || CON_CITA.includes(m.estado)).length,
+    conCita: matches.filter((m) => m.fecha_cita || CON_CITA.includes(m.estado) || citasAnteriores(m).length).length,
     continuan: matches.filter((m) => m.estado === "continuan").length,
   };
 }

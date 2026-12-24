@@ -12,9 +12,13 @@ import { descargarIcs } from "@/lib/ics";
 
 const tarjeta = "bg-card border border-border rounded-2xl";
 
+/** Los dos quieren repetir, la psicóloga lo ha aceptado y falta el día. */
+const esperaRepetir = (m: MiMatch) => (m.citas_anteriores ?? 0) > 0 && (m.estado === "propuesto" || m.estado === "informe_enviado");
+
 /** 01 Presentado · 02 Cita · 03 Después, con números grandes y claros como "Cómo funciona" en la portada. */
 const Pasos = ({ match }: { match: MiMatch }) => {
-  const { texto, paso } = ESTADO_MATCH_CLIENTE[match.estado];
+  const repiten = esperaRepetir(match);
+  const { texto, paso } = repiten ? { texto: "Pendiente de cita", paso: 2 } : ESTADO_MATCH_CLIENTE[match.estado];
   const pasos = ["Presentado", paso === 2 ? texto : "Cita", paso === 3 ? texto : "Después"];
   return (
     <ol className="grid grid-cols-3 gap-2" aria-label={`Estado: ${texto}`}>
@@ -67,6 +71,13 @@ const TarjetaMatch = ({ match }: { match: MiMatch }) => {
       </header>
 
       <Pasos match={match} />
+
+      {esperaRepetir(match) && (
+        <p className="rounded-xl border border-gold/60 bg-gold/10 px-4 py-3 font-body text-sm text-foreground">
+          <strong className="block font-display text-lg">Los dos queréis volver a veros</strong>
+          Solo falta poner día para vuestra {(match.citas_anteriores ?? 0) + 1}.ª cita.
+        </p>
+      )}
 
       {match.motivos.length > 0 && (
         <div className="rounded-xl bg-muted/50 px-4 py-3 space-y-1">

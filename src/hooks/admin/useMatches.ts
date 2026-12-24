@@ -45,6 +45,22 @@ export function useActualizarMatch() {
   });
 }
 
+/** Los dos quieren repetir y la psicóloga lo acepta: archiva la cita y el match vuelve a estar pendiente de cita para los dos. */
+export function useAceptarRepetir() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (matchId: string) => {
+      const { error } = await supabase.rpc("aceptar_repetir_cita", { _match_id: matchId });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Aceptado", description: "Los dos están pendientes de su próxima cita." });
+      return invalidarMatches(queryClient);
+    },
+    onError: (error) => toast({ title: "No se pudo aceptar", description: error.message, variant: "destructive" }),
+  });
+}
+
 /** T6.6 · Match creado a mano desde la ficha. Uno por pareja, como los de las sugerencias (índice único). */
 export function useCrearMatch() {
   const queryClient = useQueryClient();

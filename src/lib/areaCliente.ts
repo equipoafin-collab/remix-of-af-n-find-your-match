@@ -110,6 +110,8 @@ export interface MiMatch {
   /** F3.2 · Propuesta de cita pendiente de respuesta: solo las horas que no han pasado. */
   propuesta: { mia: boolean; franjas: string[]; lugar: string } | null;
   motivos: string[];
+  /** Citas que ya ha tenido esta pareja antes de la actual (0 si es la primera). */
+  citas_anteriores?: number;
   otra: { nombre: string; edad: number; zona: string | null; aficiones: string | null; foto_url: string | null };
   /** Solo si es Premium y la psicóloga ya lo envió. */
   informe: InformeCompatibilidad | null;

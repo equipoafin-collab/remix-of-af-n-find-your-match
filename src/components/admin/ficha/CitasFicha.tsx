@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import { CalendarClock, CalendarHeart, MapPin, Star, ThumbsDown, ThumbsUp } from "lucide-react";
+import { CalendarClock, CalendarHeart, Hourglass, MapPin, Star, ThumbsDown, ThumbsUp } from "lucide-react";
+import AceptarRepetir from "@/components/admin/AceptarRepetir";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { useMatches, type MatchConPersonas } from "@/hooks/admin/useMatches";
-import { citasDe } from "@/lib/citas";
+import { citasDe, numeroCita, pendienteDeCita } from "@/lib/citas";
 import type { Perfil } from "@/types/admin";
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
@@ -68,6 +69,14 @@ const CitasFicha = ({ perfil }: { perfil: Perfil }) => {
               )}
             </div>
 
+            {(data ?? []).filter(pendienteDeCita).map((m) => (
+              <p key={m.id} className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 font-body text-sm text-amber-900">
+                <Hourglass className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span>{numeroCita(m) > 1 ? "Quieren repetir. Pendiente de volver a quedar con" : "Pendiente de cita con"} <strong>{(m.perfil_a === perfil.id ? m.b : m.a)?.nombre_completo}</strong>: falta poner el día</span>
+              </p>
+            ))}
+            {(data ?? []).map((m) => <AceptarRepetir key={m.id} match={m} />)}
+
             {agendadas.map((m) => (
               <p key={m.id} className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 font-body text-sm text-amber-900">
                 <CalendarClock className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -83,7 +92,7 @@ const CitasFicha = ({ perfil }: { perfil: Perfil }) => {
                   const suya = lado === "a" ? "b" : "a";
                   const otra = match[suya];
                   return (
-                    <li key={match.id} className="rounded-xl border border-border p-4 space-y-3">
+                    <li key={`${match.id}-${numero}`} className="rounded-xl border border-border p-4 space-y-3">
                       <div className="flex items-center gap-3">
                         <FotoPerfil path={otra?.foto_url} nombre={otra?.nombre_completo ?? "?"} className="w-11 h-11 rounded-full text-sm shrink-0" />
                         <div className="min-w-0 flex-1">
