@@ -9,6 +9,7 @@ const datos = {
   disc: [],
   pagos: [],
   sesiones: [],
+  resumenGeneral: null,
   notas: [],
   aprendizaje: null,
   sugerencias: [

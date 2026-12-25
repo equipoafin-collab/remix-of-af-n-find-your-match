@@ -14,6 +14,8 @@ export interface DatosCliente {
   disc: Tables<"disc_results">[];
   pagos: Tables<"pagos">[];
   sesiones: Tables<"sesiones">[];
+  /** El resumen de todas sus sesiones juntas, si se ha hecho. */
+  resumenGeneral: Tables<"resumenes_generales"> | null;
   notas: Tables<"notas_privadas">[];
   aprendizaje: Tables<"perfil_aprendizaje"> | null;
   /** Las suyas y en las que es candidata para otros clientes. */
@@ -36,6 +38,7 @@ export function construirExportacion(d: DatosCliente, ahora = new Date()) {
     tests_disc: d.disc,
     pagos: d.pagos,
     sesiones: d.sesiones,
+    resumen_general: d.resumenGeneral?.resumen ?? null,
     notas_privadas: d.notas,
     aprendizaje_ia: d.aprendizaje,
     sugerencias: d.sugerencias.map((s) => {

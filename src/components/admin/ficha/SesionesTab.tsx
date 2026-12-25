@@ -9,6 +9,7 @@ import { aLocal } from "@/lib/matches";
 import type { Perfil, Sesion } from "@/types/admin";
 import { validarResumen } from "../../../../supabase/functions/_shared/resumen";
 import PanelResumen from "./PanelResumen";
+import ResumenGeneral from "./ResumenGeneral";
 
 type Estado = Sesion["estado"];
 
@@ -205,7 +206,10 @@ const SesionesTab = ({ perfil }: { perfil: Perfil }) => {
       ) : sesiones.length === 0 ? (
         <p className="px-5 py-4 border-t border-border font-body text-sm text-muted-foreground">Aún no hay sesiones. Programa la primera con "Nueva sesión".</p>
       ) : (
+        <>
+        <ResumenGeneral perfilId={perfil.id} sesiones={sesiones} />
         <ul>{sesiones.map((s) => <FilaSesion key={s.id} sesion={s} perfil={perfil} numero={hechas.indexOf(s) + 1} />)}</ul>
+        </>
       )}
     </section>
   );

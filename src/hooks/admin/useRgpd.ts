@@ -81,7 +81,7 @@ export function useExportarCliente() {
   return useMutation({
     mutationFn: async (perfil: Perfil) => {
       const id = perfil.id;
-      const [p, pagos, sesiones, notas, aprendizaje, sugerencias, matches] = await Promise.all([
+      const [p, pagos, sesiones, notas, aprendizaje, sugerencias, matches, general] = await Promise.all([
         supabase.from("perfiles").select("*").eq("id", id).single(),
         supabase.from("pagos").select("*").eq("perfil_id", id),
         supabase.rpc("leer_sesiones", { _perfil_id: id }), // T14.3: quedan en auditoría
@@ -89,13 +89,15 @@ export function useExportarCliente() {
         supabase.from("perfil_aprendizaje").select("*").eq("perfil_id", id).maybeSingle(),
         supabase.from("match_sugerencias").select("*").or(`perfil_id.eq.${id},candidato_id.eq.${id}`),
         supabase.from("matches").select("*").or(`perfil_a.eq.${id},perfil_b.eq.${id}`),
+        supabase.rpc("leer_resumen_general", { _perfil_id: id }),
       ]);
-      for (const r of [p, pagos, sesiones, notas, aprendizaje, sugerencias, matches]) if (r.error) throw r.error;
+      for (const r of [p, pagos, sesiones, notas, aprendizaje, sugerencias, matches, general]) if (r.error) throw r.error;
       const exportacion = construirExportacion({
         perfil: p.data!,
         disc: await testsDisc(perfil),
         pagos: pagos.data ?? [],
         sesiones: sesiones.data ?? [],
+        resumenGeneral: general.data?.[0] ?? null,
         notas: notas.data ?? [],
         aprendizaje: aprendizaje.data,
         sugerencias: sugerencias.data ?? [],
