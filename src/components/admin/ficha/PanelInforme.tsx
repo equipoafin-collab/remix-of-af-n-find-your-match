@@ -18,16 +18,17 @@ const boton = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-body
 const onError = (error: Error) => toast({ title: "Error", description: error.message, variant: "destructive" });
 
 // Cada lista se edita como texto, una línea por punto (igual que el resumen de sesión).
-type Borrador = Record<keyof InformeCompatibilidad, string>;
+type Borrador = Record<Exclude<keyof InformeCompatibilidad, "temas">, string> & { temas: { nombre: string; valor: string }[] };
 const aBorrador = (i: InformeCompatibilidad): Borrador => ({
   ...i,
+  temas: (i.temas ?? []).map((t) => ({ nombre: t.nombre, valor: String(t.valor) })),
   score: String(i.score),
   fortalezas: i.fortalezas.join("\n"),
   fricciones: i.fricciones.join("\n"),
   preguntas_sugeridas: i.preguntas_sugeridas.join("\n"),
 });
 const aInforme = (b: Borrador) =>
-  validarInforme({ ...b, ...Object.fromEntries(LISTAS.map(({ clave }) => [clave, b[clave].split("\n")])) });
+  validarInforme({ ...b, temas: b.temas.filter((t) => t.valor.trim()), ...Object.fromEntries(LISTAS.map(({ clave }) => [clave, b[clave].split("\n")])) });
 
 const EditorInforme = ({ match, inicial, nombres }: { match: MatchConPersonas; inicial: InformeCompatibilidad; nombres: [string, string] }) => {
   const [b, setB] = useState(() => aBorrador(inicial));
@@ -35,7 +36,7 @@ const EditorInforme = ({ match, inicial, nombres }: { match: MatchConPersonas; i
   const vista = aInforme(b);
   const actualizar = useActualizarMatch();
   const generar = useGenerarInforme();
-  const set = (clave: keyof Borrador) => (e: { target: { value: string } }) => setB({ ...b, [clave]: e.target.value });
+  const set = (clave: Exclude<keyof Borrador, "temas">) => (e: { target: { value: string } }) => setB({ ...b, [clave]: e.target.value });
 
   const limpio = () => {
     const informe = aInforme(b);
@@ -92,6 +93,17 @@ const EditorInforme = ({ match, inicial, nombres }: { match: MatchConPersonas; i
           <textarea aria-label="Resumen" value={b.resumen} onChange={set("resumen")} rows={2} className={campo} />
         </div>
       </div>
+      {b.temas.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {b.temas.map((t, i) => (
+            <div key={t.nombre}>
+              <label className={etiqueta}>{t.nombre} (%)</label>
+              <input aria-label={`${t.nombre} (%)`} type="number" min={0} max={100} value={t.valor} placeholder="No se enseña" className={campo}
+                onChange={(e) => setB({ ...b, temas: b.temas.map((x, j) => (j === i ? { ...x, valor: e.target.value } : x)) })} />
+            </div>
+          ))}
+        </div>
+      )}
       <div className="grid md:grid-cols-3 gap-3">
         {LISTAS.map(({ clave, label }) => (
           <div key={clave}>

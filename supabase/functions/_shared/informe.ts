@@ -9,7 +9,15 @@ export type InformeCompatibilidad = {
   fricciones: string[];
   preguntas_sugeridas: string[];
   analisis_detallado: string;
+  /** Afinidad por temas, del mismo cálculo que propone los matches. Falta en los informes antiguos. */
+  temas?: { nombre: string; valor: number }[];
 };
+
+const TEMAS = { objetivos: "Proyecto de vida", valores: "Valores", estiloVida: "Estilo de vida", personalidad: "Forma de ser" } as const;
+
+/** Los cuatro temas que se enseñan a los clientes; ninguno si la pareja no pasa los filtros (no hay cifras). */
+export const temasDe = (b: { filtros: boolean } & Record<keyof typeof TEMAS, number>) =>
+  b.filtros ? (Object.keys(TEMAS) as (keyof typeof TEMAS)[]).map((k) => ({ nombre: TEMAS[k], valor: b[k] })) : [];
 
 export const NIVELES = ["Bajo", "Medio", "Alto", "Muy Alto"];
 
@@ -27,6 +35,7 @@ QUÉ ANALIZAR:
 5. DISC: D+S e I+C suelen complementarse; D+D puede generar luchas de poder y S+S estancarse.
 
 REGLAS: español, tono cercano y profesional, frases concretas sobre estas dos personas (nada genérico). Usa solo los datos recibidos.
+El informe es muy visual, con un dibujo por frase: cada fortaleza y cada fricción en una sola idea de 12 palabras como mucho; entre 3 y 4 fortalezas, 2 fricciones y 3 preguntas cortas.
 
 Responde EXCLUSIVAMENTE con un JSON válido (sin markdown, sin backticks) con esta estructura:
 {
@@ -36,7 +45,7 @@ Responde EXCLUSIVAMENTE con un JSON válido (sin markdown, sin backticks) con es
   "fortalezas": ["<fortaleza>", ...],
   "fricciones": ["<posible fricción>", ...],
   "preguntas_sugeridas": ["<pregunta para la primera cita>", "<...>", "<...>"],
-  "analisis_detallado": "<párrafo de 3-5 frases, incluida la dinámica DISC>"
+  "analisis_detallado": "<2-3 frases cortas, incluida la dinámica DISC>"
 }`;
 
 const lista = (v: unknown) =>
@@ -58,5 +67,8 @@ export function validarInforme(raw: unknown): InformeCompatibilidad | null {
   if (!Number.isFinite(score) || !resumen || !fortalezas || !fricciones || !preguntas) return null;
   const s = Math.min(100, Math.max(0, Math.round(score)));
   const nivel = NIVELES.includes(texto(r.nivel)) ? texto(r.nivel) : s >= 80 ? "Muy Alto" : s >= 60 ? "Alto" : s >= 40 ? "Medio" : "Bajo";
-  return { score: s, nivel, resumen, fortalezas, fricciones, preguntas_sugeridas: preguntas, analisis_detallado: texto(r.analisis_detallado) };
+  const temas = (Array.isArray(r.temas) ? r.temas as { nombre?: unknown; valor?: unknown }[] : [])
+    .map((t) => ({ nombre: texto(t?.nombre), valor: Math.min(100, Math.max(0, Math.round(Number(t?.valor)))) }))
+    .filter((t) => t.nombre && Number.isFinite(t.valor)).slice(0, 4);
+  return { ...(temas.length && { temas }), score: s, nivel, resumen, fortalezas, fricciones, preguntas_sugeridas: preguntas, analisis_detallado: texto(r.analisis_detallado) };
 }

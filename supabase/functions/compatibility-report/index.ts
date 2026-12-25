@@ -3,7 +3,8 @@ import { corsHeaders, json } from "../_shared/http.ts";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { construirContextoCliente } from "../_shared/contextoCliente.ts";
 import { ErrorIA, pedirJSON } from "../_shared/ia.ts";
-import { SYSTEM_INFORME, validarInforme } from "../_shared/informe.ts";
+import { SYSTEM_INFORME, temasDe, validarInforme } from "../_shared/informe.ts";
+import { COLUMNAS_MATCHING, matchProfiles, type PerfilForMatching } from "../_shared/profileMatching.ts";
 
 // T6.3 · Informe de compatibilidad de un match. Lo guarda en matches.informe; la psicóloga lo revisa,
 // lo edita si hace falta, lo exporta a PDF y lo marca como enviado desde la pestaña Matches.
@@ -33,17 +34,22 @@ serve(async (req) => {
 
     // Solo lo que cada uno rellenó (preguntas clave, cuestionario y DISC): el informe lo leen los clientes, y con
     // sesiones o notas en el prompt la IA las acababa citando aunque se le prohibiera (visto en producción).
-    const [contextoA, contextoB] = await Promise.all([
+    const [contextoA, contextoB, perfiles] = await Promise.all([
       construirContextoCliente(supabase, m.perfil_a, { maxTokens: TOKENS_POR_PERSONA, alcance: "cuestionario" }),
       construirContextoCliente(supabase, m.perfil_b, { maxTokens: TOKENS_POR_PERSONA, alcance: "cuestionario" }),
+      supabase.from("perfiles").select(COLUMNAS_MATCHING.join(", ")).in("id", [m.perfil_a, m.perfil_b]),
     ]);
+    if (perfiles.error) throw perfiles.error;
+    const [pa, pb] = [m.perfil_a, m.perfil_b].map((id) => (perfiles.data as unknown as PerfilForMatching[]).find((p) => p.id === id));
     const userPrompt =
       `PERSONA A · ${m.a?.nombre_completo}\n${contextoA}\n\nPERSONA B · ${m.b?.nombre_completo}\n${contextoB}\n\nGenera el informe de compatibilidad.`;
 
     // Datos personales del cuestionario camino del proveedor de IA: queda constancia (RGPD).
     await supabase.from("auditoria").insert({ user_id: userId, accion: "generar_informe_ia", entidad: "matches", entidad_id: m.id });
-    const informe = validarInforme(await pedirJSON(SYSTEM_INFORME, userPrompt));
-    if (!informe) return json({ error: "La IA devolvió un informe incompleto. Prueba a regenerarlo." }, 502);
+    const redactado = validarInforme(await pedirJSON(SYSTEM_INFORME, userPrompt));
+    if (!redactado) return json({ error: "La IA devolvió un informe incompleto. Prueba a regenerarlo." }, 502);
+    // Las cifras por tema las pone el cálculo, no la IA.
+    const informe = { ...redactado, temas: pa && pb ? temasDe(matchProfiles(pa, pb).breakdown) : [] };
 
     const { error: guardarError } = await supabase.from("matches").update({ informe }).eq("id", m.id);
     if (guardarError) throw guardarError;

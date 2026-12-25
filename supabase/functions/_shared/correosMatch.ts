@@ -2,6 +2,7 @@
 // Sin dependencias de Deno: el panel usa los mismos textos para mandarlos a mano, y Vitest los prueba.
 import { WEB } from "./correosEncuesta.ts";
 import { cuandoEs } from "./correosSesion.ts";
+import { nivelInforme } from "./informePdf.ts";
 
 export type TipoCorreoMatch = "aviso" | "informe" | "informe_cita";
 export const ASUNTOS: Record<TipoCorreoMatch, string> = { aviso: "Tenemos una persona que encaja contigo", informe: "Vuestro informe de afinidad", informe_cita: "Vuestra cita: así quedamos" };
@@ -53,7 +54,7 @@ const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const LETRA = "font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#0E1424;";
 
 /** El mismo texto con la marca: cada párrafo, y el enlace como botón. */
-export function htmlCorreo(asunto: string, texto: string) {
+export function htmlCorreo(asunto: string, texto: string, dibujo = "") {
   const parrafos = texto.split("\n\n").map((p) => {
     const lineas = p.split("\n");
     const enlace = lineas.find((l) => l.startsWith("https://"));
@@ -67,7 +68,17 @@ export function htmlCorreo(asunto: string, texto: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:20px;overflow:hidden;">
 <tr><td style="background:#0E1424;padding:24px 28px;"><img src="${WEB}/afin-logo-correo.png" width="118" height="54" alt="Afín" style="display:block;border:0;"></td></tr>
 <tr><td style="padding:28px;"><h1 style="margin:0 0 20px;font-family:Georgia,serif;font-weight:normal;font-size:26px;line-height:1.25;color:#0E1424;">${esc(asunto)}</h1>
-${parrafos}</td></tr></table></td></tr></table></body></html>`;
+${dibujo}${parrafos}</td></tr></table></td></tr></table></body></html>`;
+}
+
+/** La afinidad dibujada dentro del correo: los dos nombres, el porcentaje y los corazones. Todo con tablas, sin imágenes que se bloqueen. */
+export function dibujoAfinidad(informe: { score: number; nivel: string }, nombreA: string, nombreB: string) {
+  const nivel = nivelInforme(informe.nivel);
+  const circulo = (nombre: string, fondo: string) => `<td align="center" width="33%" style="padding:0 4px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" width="72" height="72" bgcolor="${fondo}" style="width:72px;height:72px;border-radius:36px;background:${fondo};font-family:Arial,Helvetica,sans-serif;font-size:32px;font-weight:bold;color:#0E1424;">${esc(pila(nombre).charAt(0).toUpperCase())}</td></tr></table><p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#ffffff;">${esc(pila(nombre))}</p></td>`;
+  const corazones = nivel ? [1, 2, 3, 4].map((n) => `<span style="color:${n <= nivel.pasos ? "#FE4042" : "#3E4860"};">&#9829;</span>`).join(" ") : "";
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0E1424" style="background:#0E1424;border-radius:16px;margin:0 0 24px;"><tr><td style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${circulo(nombreA, "#FE4042")}<td align="center" width="34%" style="font-family:Arial,Helvetica,sans-serif;font-size:40px;font-weight:bold;color:#ffffff;">${informe.score}%</td>${circulo(nombreB, "#FFC83D")}</tr></table>
+${nivel ? `<p style="margin:16px 0 0;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#ffffff;">${nivel.texto}</p><p style="margin:4px 0 0;text-align:center;font-size:28px;line-height:1.2;">${corazones}</p>` : ""}</td></tr></table>\n`;
 }
 
 /** Resultado por persona, en el orden de la pareja. */

@@ -4,7 +4,7 @@ import { z } from "https://esm.sh/zod@3.23.8";
 import { jsPDF } from "npm:jspdf@4.2.0";
 import { exigirAdmin } from "../_shared/auth.ts";
 import { corsHeaders, json } from "../_shared/http.ts";
-import { AREA_MATCHES, ASUNTOS, avisoCita, avisoInforme, avisoNuevoMatch, htmlCorreo, impedimento, veInformeEnArea, type CitaInforme, type EnvioMatch } from "../_shared/correosMatch.ts";
+import { AREA_MATCHES, ASUNTOS, avisoCita, avisoInforme, avisoNuevoMatch, dibujoAfinidad, htmlCorreo, impedimento, veInformeEnArea, type CitaInforme, type EnvioMatch } from "../_shared/correosMatch.ts";
 import { ajustesCorreo, enviarCorreo } from "../_shared/email.ts";
 import { validarInforme } from "../_shared/informe.ts";
 import { construirInformePdf, nombreInformePdf, type ConstructorInforme } from "../_shared/informePdf.ts";
@@ -88,7 +88,7 @@ serve(async (req) => {
           nombre: nombreInformePdf(a.nombre_completo, b.nombre_completo),
           base64: encode(construirInformePdf(jsPDF as unknown as ConstructorInforme, informe, a.nombre_completo, b.nombre_completo).output("arraybuffer")),
         } : undefined;
-        await enviarCorreo(ajustes, { para: p.email.trim(), asunto: ASUNTOS[tipo], texto, html: htmlCorreo(ASUNTOS[tipo], texto), clave: `match-${tipo}${cita || ""}/${match.id}/${p.id}`, adjunto });
+        await enviarCorreo(ajustes, { para: p.email.trim(), asunto: ASUNTOS[tipo], texto, html: htmlCorreo(ASUNTOS[tipo], texto, informe ? dibujoAfinidad(informe, a.nombre_completo, b.nombre_completo) : ""), clave: `match-${tipo}${cita || ""}/${match.id}/${p.id}`, adjunto });
       } catch (e) {
         const porque = e instanceof Error ? e.message : "error";
         await supabase.from("emails_enviados").update({ estado: "error", error: porque }).eq("id", reserva.id);

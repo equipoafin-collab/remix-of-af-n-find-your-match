@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AREA_MATCHES, avisoInforme, avisoNuevoMatch, htmlCorreo, impedimento, veInformeEnArea } from "../../../supabase/functions/_shared/correosMatch";
+import { AREA_MATCHES, avisoInforme, avisoNuevoMatch, dibujoAfinidad, htmlCorreo, impedimento, veInformeEnArea } from "../../../supabase/functions/_shared/correosMatch";
 import { nombreInformePdf } from "../../../supabase/functions/_shared/informePdf";
 
 const persona = { email: "ana@x.es", estado_cliente: "activo", con_area: true, plan: "esencial" };
@@ -31,3 +31,10 @@ it("htmlCorreo escapa el nombre y pone el enlace como botón", () => {
 });
 
 it("nombreInformePdf no lleva apellidos", () => expect(nombreInformePdf("Ana Ruiz", " Luis Gil")).toBe("informe-afinidad-ana-luis.pdf"));
+
+it("dibujoAfinidad: porcentaje, corazones y nombres de pila escapados", () => {
+  const html = dibujoAfinidad({ score: 78, nivel: "Alto" }, "<i>Ana Ruiz", "Luis Gil");
+  expect(html).toContain("78%");
+  expect(html.match(/#FE4042;">&#9829;/g)).toHaveLength(3);
+  expect(html).not.toMatch(/<i>|Ruiz|Gil/);
+});
