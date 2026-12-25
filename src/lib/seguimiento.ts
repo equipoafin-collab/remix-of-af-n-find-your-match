@@ -100,3 +100,7 @@ export function seguimiento(matches: MatchConPersonas[], enviados: Enviado[], ah
     terminadas: filas.filter((f) => !f.ahora).sort((x, y) => cuando(y) - cuando(x)),
   };
 }
+
+export type ColumnaTablero = PasoSeguimiento;
+/** En qué columna va: con el día puesto sigue en «Cita agendada» hasta que llega; las terminadas, en la última. */
+export const columnaDe = (f: FilaSeguimiento): ColumnaTablero => (f.espera ? "agendada" : f.ahora ?? "final");

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MatchConPersonas } from "@/hooks/admin/useMatches";
 import { citasHechas } from "@/lib/citas";
-import { seguimiento } from "@/lib/seguimiento";
+import { columnaDe, seguimiento } from "@/lib/seguimiento";
 
 const HOY = new Date("2026-12-25T12:00:00Z");
 const dias = (n: number) => new Date(HOY.getTime() + n * 864e5).toISOString();
@@ -62,7 +62,8 @@ describe("seguimiento", () => {
 
   it("deja al final a quienes solo esperan al día de su cita", () => {
     const x = seguimiento([match({ ...LISTO, id: "espera", estado: "cita_agendada", fecha_cita: dias(1), created_at: dias(-30) }), match({ id: "nuevo" })], [], HOY);
-    expect(x.pendientes.map((f) => [f.match.id, f.espera])).toEqual([["nuevo", false], ["espera", true]]);
+    expect(x.pendientes.map((f) => [f.match.id, f.espera, columnaDe(f)])).toEqual([["nuevo", false, "propuesto"], ["espera", true, "agendada"]]);
+    expect(columnaDe(seguimiento([match({ estado: "cerrado" })], [], HOY).terminadas[0])).toBe("final");
   });
 });
 
