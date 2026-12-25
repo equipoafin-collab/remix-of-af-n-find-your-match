@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Search, StickyNote } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { usePacientes } from "@/hooks/admin/usePacientes";
 import { coincide } from "@/lib/texto";
@@ -8,22 +8,30 @@ import ColorDisc from "./ColorDisc";
 
 const TOPE = 8;
 
-/** Localizar a una persona por su nombre y abrir sus sesiones. */
-const BuscadorPacientes = () => {
-  const { data, error } = usePacientes();
+/**
+ * Localizar a una persona por su nombre y abrir sus sesiones en `pagina`.
+ * Con `buscarTexto` salen todas las personas con ficha y también se puede buscar lo escrito dentro de las notas.
+ */
+const BuscadorPacientes = ({ pagina = "/admin/pacientes", placeholder = "Buscar clienta o cliente", buscarTexto }: {
+  pagina?: string; placeholder?: string; buscarTexto?: (texto: string) => void;
+}) => {
+  const { data, error } = usePacientes(!!buscarTexto);
   const navigate = useNavigate();
   const [texto, setTexto] = useState("");
   const buscando = !!texto.trim();
   const encontradas = buscando ? (data ?? []).filter((p) => coincide(p.nombre_completo, texto)) : [];
-  const ruta = (id: string) => `/admin/pacientes?persona=${id}`;
+  const ruta = (id: string) => `${pagina}?persona=${id}`;
+  const enNotas = () => { buscarTexto?.(texto.trim()); setTexto(""); };
 
   return (
     <div role="search" className="relative w-full sm:w-96">
       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" aria-hidden="true" />
-      <input type="search" aria-label="Buscar a una clienta o cliente" placeholder="Buscar clienta o cliente" value={texto} onChange={(e) => setTexto(e.target.value)}
+      <input type="search" aria-label={placeholder} placeholder={placeholder} value={texto} onChange={(e) => setTexto(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Escape") setTexto("");
           if (e.key === "Enter" && encontradas.length === 1) { navigate(ruta(encontradas[0].id)); setTexto(""); }
+          // Si no es el nombre de nadie, se busca dentro de las notas.
+          else if (e.key === "Enter" && buscarTexto && buscando && data && !encontradas.length) enNotas();
         }}
         className="w-full pl-10 pr-3 py-3 rounded-xl border border-border bg-card font-body text-base" />
       {buscando && (
@@ -32,7 +40,7 @@ const BuscadorPacientes = () => {
             : !data ? <p className="p-4 font-body text-sm text-muted-foreground">Buscando…</p>
               : !encontradas.length ? (
                 <p className="p-4 font-body text-sm text-muted-foreground">
-                  No hay nadie con ese nombre entre las personas con plan o con sesiones. <Link to="/admin/clientes" className="font-semibold text-gold-texto hover:underline">Buscar en Clientes</Link>
+                  {buscarTexto ? "No hay nadie con ese nombre." : <>No hay nadie con ese nombre entre las personas con plan o con sesiones. <Link to="/admin/clientes" className="font-semibold text-gold-texto hover:underline">Buscar en Clientes</Link></>}
                 </p>
               ) : (
                 <ul className="divide-y divide-border">
@@ -51,6 +59,11 @@ const BuscadorPacientes = () => {
                   {encontradas.length > TOPE && <li className="p-3 font-body text-sm text-muted-foreground">Hay {encontradas.length - TOPE} más. Escribe también el apellido.</li>}
                 </ul>
               )}
+          {buscarTexto && (
+            <button type="button" onClick={enNotas} className="w-full flex items-center gap-2 p-3 border-t border-border text-left font-body text-sm font-semibold text-gold-texto hover:bg-muted">
+              <StickyNote className="w-4 h-4 shrink-0" aria-hidden="true" /> Buscar «{texto.trim()}» dentro de las notas
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -15,14 +15,14 @@ export function useSesionesTodas() {
   });
 }
 
-/** Personas que trata la psicóloga: con plan, con alguna sesión hecha o con algo próximo en la agenda. */
-export function usePacientes() {
+/** Personas que trata la psicóloga: con plan, con alguna sesión hecha o con algo próximo en la agenda. Con `todas`, cualquiera con ficha. */
+export function usePacientes(todas = false) {
   return useQuery({
-    queryKey: ["perfiles", "pacientes"],
+    queryKey: ["perfiles", "pacientes", todas],
     queryFn: async () => {
-      const { data, error } = await supabase.from("v_clientes")
-        .select("id, nombre_completo, foto_url, disc_perfil, estado_cliente, plan, sesiones_contratadas, sesiones_realizadas, proxima_cita")
-        .or("plan.not.is.null,sesiones_realizadas.gt.0,proxima_cita.not.is.null").order("nombre_completo");
+      const consulta = supabase.from("v_clientes")
+        .select("id, nombre_completo, foto_url, disc_perfil, estado_cliente, plan, sesiones_contratadas, sesiones_realizadas, proxima_cita");
+      const { data, error } = await (todas ? consulta : consulta.or("plan.not.is.null,sesiones_realizadas.gt.0,proxima_cita.not.is.null")).order("nombre_completo");
       if (error) throw error;
       return data as Pick<Cliente, "id" | "nombre_completo" | "foto_url" | "disc_perfil" | "estado_cliente" | "plan" | "sesiones_contratadas" | "sesiones_realizadas" | "proxima_cita">[];
     },

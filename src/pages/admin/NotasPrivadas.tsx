@@ -1,44 +1,49 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { Bot, Search, StickyNote } from "lucide-react";
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Bot, StickyNote } from "lucide-react";
+import { EstadoBadge } from "@/components/admin/Badges";
+import FotoPerfil from "@/components/admin/FotoPerfil";
+import NotasTab from "@/components/admin/ficha/NotasTab";
+import SesionesTab from "@/components/admin/ficha/SesionesTab";
+import BuscadorPacientes from "@/components/admin/pacientes/BuscadorPacientes";
+import ColorDisc from "@/components/admin/pacientes/ColorDisc";
 import { useBuscarNotas } from "@/hooks/admin/useNotas";
+import { usePerfil } from "@/hooks/admin/usePerfiles";
 import { SECCIONES_RESUMEN, validarResumen } from "../../../supabase/functions/_shared/resumen";
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
 const enlace = "font-semibold text-foreground hover:text-gold-texto";
 
-// T9.1 · Buscador global de notas privadas y resúmenes de sesión. Busca al enviar, no en cada tecla.
-const NotasPrivadas = () => {
-  const [texto, setTexto] = useState("");
-  const [busqueda, setBusqueda] = useState("");
-  const { data, isLoading, error } = useBuscarNotas(busqueda);
-  const buscar = (e: FormEvent) => {
-    e.preventDefault();
-    setBusqueda(texto.trim());
-  };
-
+/** Una persona: sus sesiones con la psicóloga, con las notas de cada una, y su bloc. */
+const DePersona = ({ id }: { id: string }) => {
+  const { data: p, isLoading, error } = usePerfil(id);
+  if (error) return <p className="font-body text-sm text-rose-700">No se pudo cargar: {error.message}</p>;
+  if (isLoading) return <p className="font-body text-sm text-muted-foreground">Cargando…</p>;
+  if (!p) return <p className="font-body text-sm text-muted-foreground">No se encuentra a esa persona.</p>;
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-6xl">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-foreground flex items-center gap-2"><StickyNote className="w-7 h-7 text-gold" /> Notas Privadas</h1>
-        <p className="font-body text-sm text-muted-foreground mt-1">
-          {busqueda ? `Resultados para «${busqueda}» (hasta 50 de cada tipo)` : "Últimas notas y resúmenes de sesión de todos los clientes"}
-        </p>
+    <div className="space-y-4">
+      <Link to="/admin/notas" className="inline-flex items-center gap-1 font-body text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="w-4 h-4" aria-hidden="true" /> Notas de todos</Link>
+      <header className="flex items-center gap-4 flex-wrap rounded-2xl border border-border bg-card p-4">
+        <FotoPerfil path={p.foto_url} nombre={p.nombre_completo} className="w-14 h-14 rounded-full text-lg shrink-0" />
+        <div className="flex-1 min-w-[180px]">
+          <h2 className="font-display text-xl font-bold text-foreground flex items-center gap-2 flex-wrap">{p.nombre_completo} <ColorDisc disc={p.disc_perfil} /> {p.estado_cliente !== "activo" && <EstadoBadge estado={p.estado_cliente} />}</h2>
+          <p className="font-body text-sm text-muted-foreground">Sesiones hechas: {p.sesiones_realizadas}{p.sesiones_contratadas ? ` de ${p.sesiones_contratadas}` : ""}</p>
+        </div>
+        <Link to={`/admin/perfiles/${p.id}`} className="px-4 py-2.5 rounded-xl bg-foreground text-background font-body text-sm font-semibold hover:opacity-90">Ver perfil</Link>
+      </header>
+      <div className="grid xl:grid-cols-2 gap-4 items-start">
+        <SesionesTab key={`s-${p.id}`} perfil={p} />
+        <NotasTab key={`n-${p.id}`} perfil={p} />
       </div>
+    </div>
+  );
+};
 
-      <form onSubmit={buscar} className="flex gap-2">
-        <input
-          aria-label="Buscar en notas, notas de sesión y resúmenes"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          placeholder="Buscar en notas, notas de sesión y resúmenes…"
-          className="flex-1 px-3 py-2 rounded-lg border border-border bg-card font-body text-sm"
-        />
-        <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gold text-accent-foreground font-body text-sm font-semibold shadow-sm">
-          <Search className="w-4 h-4" /> Buscar
-        </button>
-      </form>
-
+/** Las notas y resúmenes de todos; con `busqueda`, los que contienen ese texto. */
+const DeTodos = ({ busqueda }: { busqueda: string }) => {
+  const { data, isLoading, error } = useBuscarNotas(busqueda);
+  return (
+    <>
       {error ? (
         <p className="font-body text-sm text-rose-700">No se pudo buscar: {error.message}</p>
       ) : isLoading || !data ? (
@@ -100,6 +105,34 @@ const NotasPrivadas = () => {
           </section>
         </div>
       )}
+    </>
+  );
+};
+
+// T9.1 · Buscador de personas (sus sesiones y notas) y, en el mismo campo, de texto dentro de las notas de todos.
+const NotasPrivadas = () => {
+  const [params, setParams] = useSearchParams();
+  const persona = params.get("persona");
+  const [busqueda, setBusqueda] = useState("");
+  const buscarTexto = (texto: string) => {
+    setBusqueda(texto);
+    setParams({});
+  };
+
+  return (
+    <div className="p-4 md:p-8 space-y-6 max-w-6xl">
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="font-display text-3xl font-bold text-foreground flex items-center gap-2"><StickyNote className="w-7 h-7 text-gold" aria-hidden="true" /> Notas Privadas</h1>
+          <p className="font-body text-sm text-muted-foreground mt-1">
+            {persona ? "Sus sesiones con la psicóloga y sus notas"
+              : busqueda ? <>Notas que contienen «{busqueda}» (hasta 50 de cada tipo) · <button onClick={() => setBusqueda("")} className="font-semibold text-gold-texto hover:underline">Ver todas</button></>
+                : "Últimas notas y resúmenes de sesión de todos los clientes"}
+          </p>
+        </div>
+        <BuscadorPacientes pagina="/admin/notas" placeholder="Buscar a una persona" buscarTexto={buscarTexto} />
+      </div>
+      {persona ? <DePersona key={persona} id={persona} /> : <DeTodos busqueda={busqueda} />}
     </div>
   );
 };
