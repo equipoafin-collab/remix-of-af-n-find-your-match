@@ -352,34 +352,46 @@ export type Database = {
       }
       emails_enviados: {
         Row: {
+          a_mano: boolean
+          cita: number
           created_at: string
           enviado_at: string | null
           error: string | null
           estado: string
+          fecha_sesion: string | null
           id: string
-          match_id: string
+          match_id: string | null
           perfil_id: string
+          sesion_id: string | null
           tipo: string
         }
         ComputedFields: never
         Insert: {
+          a_mano?: boolean
+          cita?: number
           created_at?: string
           enviado_at?: string | null
           error?: string | null
           estado?: string
           id?: string
-          match_id: string
+          fecha_sesion?: string | null
+          match_id?: string | null
           perfil_id: string
+          sesion_id?: string | null
           tipo: string
         }
         Update: {
+          a_mano?: boolean
+          cita?: number
           created_at?: string
           enviado_at?: string | null
           error?: string | null
           estado?: string
           id?: string
-          match_id?: string
+          fecha_sesion?: string | null
+          match_id?: string | null
           perfil_id?: string
+          sesion_id?: string | null
           tipo?: string
         }
         Relationships: [
@@ -395,6 +407,13 @@ export type Database = {
             columns: ["perfil_id"]
             isOneToOne: false
             referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emails_enviados_sesion_id_fkey"
+            columns: ["sesion_id"]
+            isOneToOne: false
+            referencedRelation: "sesiones"
             referencedColumns: ["id"]
           },
         ]

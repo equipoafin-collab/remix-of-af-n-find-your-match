@@ -11,6 +11,7 @@ export interface CitaAnterior {
   fecha_cita: string | null; lugar: string | null; feedback_at: string | null;
   feedback_a: string | null; valoracion_a: number | null; quiere_repetir_a: boolean | null;
   feedback_b: string | null; valoracion_b: number | null; quiere_repetir_b: boolean | null;
+  llamado_a_at?: string | null; llamado_b_at?: string | null;
 }
 
 export const citasAnteriores = (m: { citas_anteriores?: unknown }): CitaAnterior[] =>
@@ -53,12 +54,13 @@ const citaHecha = (m: Pick<MatchConCita, "estado" | "fecha_cita">, ahora: Date) 
 
 /**
  * Todas las citas que ya han tenido lugar, la última primero. Cada cita archivada de una pareja que repite cuenta
- * como una más; `archivada` avisa de que su valoración ya no se edita (el match guarda la de la cita actual).
+ * como una más; `cita` es su número dentro de la pareja y `archivada` avisa de que su valoración ya no se edita (el match guarda la de la cita actual).
  */
 export function citasHechas<M extends MatchConCita>(matches: M[], ahora = new Date()) {
   const fecha = (m: M) => (m.fecha_cita ? Date.parse(m.fecha_cita) : 0);
   return matches
-    .flatMap((m) => [...citasAnteriores(m).map((c) => ({ match: { ...m, ...c, estado: "feedback_registrado" } as M, archivada: true })), { match: m, archivada: false }])
+    .flatMap((m) => [...citasAnteriores(m).map((c, i) => ({ match: { ...m, llamado_a_at: null, llamado_b_at: null, ...c, estado: "feedback_registrado" } as M, archivada: true, cita: i + 1 })),
+      { match: m, archivada: false, cita: numeroCita(m) }])
     .filter(({ match }) => citaHecha(match, ahora))
     .sort((a, b) => fecha(b.match) - fecha(a.match));
 }
@@ -87,7 +89,7 @@ export const porLlamar = <M extends MatchConCita & { quiere_repetir_a: boolean |
 export function citasDe<M extends MatchConCita>(matches: M[], perfilId: string, ahora = new Date()) {
   const fecha = (m: M) => (m.fecha_cita ? Date.parse(m.fecha_cita) : 0);
   const hechas = citasHechas(matches, ahora).reverse()
-    .map(({ match, archivada }, i) => ({ match, archivada, numero: i + 1, lado: match.perfil_a === perfilId ? ("a" as const) : ("b" as const) })).reverse();
+    .map(({ match, archivada, cita }, i) => ({ match, archivada, cita, numero: i + 1, lado: match.perfil_a === perfilId ? ("a" as const) : ("b" as const) })).reverse();
   const notas = hechas.map(({ match, lado }) => match[`valoracion_${lado}`]).filter((n): n is number => n !== null && n !== undefined);
   return {
     hechas,
@@ -110,4 +112,21 @@ export function opinionesRecibidas<M extends ConOpiniones>(hechas: { match: M; n
   }).filter((o) => o.nota !== null || o.comentario || o.repetiria !== null);
   const notas = opiniones.map((o) => o.nota).filter((n): n is number => n !== null);
   return { opiniones, media: notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null };
+}
+
+const DIAS_INFORME_CITA = 30;
+
+/**
+ * Citas en las que los dos ya han dicho si repiten y a alguno le falta su informe de la cita. También las archivadas
+ * (ya aceptada la siguiente) y las cerradas; pasados 30 días del feedback dejan de reclamarse.
+ */
+export function citasPorInformar<M extends MatchConCita & { id: string; feedback_at: string | null; quiere_repetir_a: boolean | null; quiere_repetir_b: boolean | null }>(
+  matches: M[], enviados: { match_id: string | null; perfil_id: string; cita: number }[], ahora = new Date(),
+) {
+  const hecho = new Set(enviados.map((e) => `${e.match_id}:${e.cita}:${e.perfil_id}`));
+  return citasHechas(matches, ahora)
+    .filter(({ match: m }) => typeof m.quiere_repetir_a === "boolean" && typeof m.quiere_repetir_b === "boolean"
+      && ahora.getTime() - Date.parse(m.feedback_at ?? m.fecha_cita ?? "") < DIAS_INFORME_CITA * 86_400_000)
+    .map(({ match, cita }) => ({ match, cita, faltan: (["a", "b"] as const).filter((l) => !hecho.has(`${match.id}:${cita}:${match[`perfil_${l}`]}`)) }))
+    .filter((x) => x.faltan.length > 0);
 }

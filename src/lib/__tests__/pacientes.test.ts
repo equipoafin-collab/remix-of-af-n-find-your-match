@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agendaSesiones, enElAire, movimientosDe, type DatosMovimientos } from "@/lib/pacientes";
+import { agendaSesiones, enElAire, movimientosDe, recorridoMatch, type DatosMovimientos } from "@/lib/pacientes";
 
 const ahora = new Date("2026-12-25T12:00:00Z");
 const s = (id: string, perfil_id: string, dia: string, estado: "realizada" | "programada" | "cancelada" | "no_asistio") => ({ id, perfil_id, fecha_hora: `2026-12-${dia}T10:00:00Z`, estado });
@@ -17,7 +17,7 @@ const match = (extra: object) => ({
 }) as unknown as DatosMovimientos["matches"][number];
 const datos = (matches: DatosMovimientos["matches"]): DatosMovimientos => ({
   perfil: { id: "a", created_at: "2026-12-01T10:00:00Z", estado_cliente: "activo", estado_cambiado_at: "2026-12-01T10:00:00Z" },
-  tests: [{ created_at: "2026-11-30T10:00:00Z", primary_style: "I" }], pagos: [], sesiones: [s("1", "a", "12", "realizada"), s("2", "a", "30", "programada")], rondas: [], matches,
+  tests: [{ created_at: "2026-11-30T10:00:00Z", primary_style: "I" }], pagos: [], sesiones: [s("1", "a", "12", "realizada"), s("2", "a", "30", "programada")], rondas: [], correos: [], matches,
 });
 
 describe("movimientosDe", () => {
@@ -44,4 +44,17 @@ it("enElAire dice qué falta en cada match abierto", () => {
   expect(de({ quiere_repetir_a: false })).toEqual([]);
   expect(de({ fecha_cita: null, propuesta_por: "b" })).toEqual(["Luis Gil le ha propuesto días y falta que elija"]);
   expect(de({ estado: "cerrado", quiere_repetir_a: null })).toEqual([]);
+});
+
+it("recorridoMatch: hecho con fecha, lo que falta sin ella, y cada cita suma sus pasos", () => {
+  const correo = { match_id: "m", perfil_id: "a", tipo: "informe_cita", cita: 1, fecha_sesion: null, enviado_at: "2026-12-22T10:00:00Z" };
+  const pasos = recorridoMatch(match({}), "a", [correo], ahora);
+  expect(pasos.map((p) => [p.texto, !!p.fecha])).toEqual([["Match aprobado", true], ["Avisado", false], ["Informe de afinidad", false], ["Cita", true], ["Feedback", true], ["Informe de la cita", true]]);
+  const repite = match({ estado: "propuesto", fecha_cita: null, quiere_repetir_a: null, citas_anteriores: [{ fecha_cita: "2026-12-11T10:00:00Z", quiere_repetir_a: true, quiere_repetir_b: true, feedback_at: null }] });
+  expect(recorridoMatch(repite, "a", [], ahora).slice(3).map((p) => [p.texto, !!p.fecha])).toEqual([["Cita", true], ["Feedback", true], ["Informe de la cita", false], ["Cita 2", false]]);
+});
+
+it("los correos de sesión y el informe de la cita salen en los movimientos", () => {
+  const correos = [{ match_id: null, perfil_id: "a", tipo: "sesion", cita: 0, fecha_sesion: "2026-12-30T10:00:00Z", enviado_at: "2026-12-24T10:00:00Z" }, { match_id: "m", perfil_id: "a", tipo: "informe_cita", cita: 1, fecha_sesion: null, enviado_at: "2026-12-23T10:00:00Z" }];
+  expect(movimientosDe({ ...datos([match({})]), correos }, ahora).slice(0, 2).map((m) => m.texto)).toEqual(["Correo: su sesión del 30 de diciembre", "Se le envió el informe de la cita con Luis Gil"]);
 });

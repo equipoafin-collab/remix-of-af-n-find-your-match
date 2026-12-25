@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citasDe, gruposMatches, numeroCita, noRepiten, opinionesRecibidas, panelCitas, porLlamar, quierenRepetir } from "@/lib/citas";
+import { citasDe, gruposMatches, numeroCita, citasPorInformar, noRepiten, opinionesRecibidas, panelCitas, porLlamar, quierenRepetir } from "@/lib/citas";
 import type { MatchEstado } from "@/types/admin";
 
 const ahora = new Date("2026-12-24T12:00:00Z");
@@ -100,4 +100,15 @@ it("noRepiten: solo cuando han respondido los dos y alguno dice que no", () => {
   const de = (quiere_repetir_a: boolean | null, quiere_repetir_b: boolean | null) => noRepiten({ quiere_repetir_a, quiere_repetir_b });
   expect([de(true, false), de(false, true), de(false, false)]).toEqual([true, true, true]);
   expect([de(true, true), de(false, null), de(null, null)]).toEqual([false, false, false]);
+});
+
+it("citasPorInformar: con las dos respuestas y sin informe; también archivadas y cerradas", () => {
+  const de = (extra: object, enviados: { match_id: string; perfil_id: string; cita: number }[] = []) =>
+    citasPorInformar([{ ...pareja({ estado: "cerrado", fecha_cita: "2026-12-05T18:00:00Z", quiere_repetir_a: true, quiere_repetir_b: false, ...extra }), id: "m", perfil_a: "x", perfil_b: "y", feedback_at: null }], enviados, new Date("2026-12-10T12:00:00Z")).map((p) => [p.cita, p.faltan]);
+  expect(de({})).toEqual([[1, ["a", "b"]]]);
+  expect(de({}, [{ match_id: "m", perfil_id: "x", cita: 1 }])).toEqual([[1, ["b"]]]);
+  expect(de({}, [{ match_id: "m", perfil_id: "x", cita: 1 }, { match_id: "m", perfil_id: "y", cita: 1 }])).toEqual([]);
+  expect(de({ quiere_repetir_b: null })).toEqual([]);
+  expect(de({ fecha_cita: "2026-10-05T18:00:00Z" })).toEqual([]);
+  expect(de({ estado: "propuesto", fecha_cita: null, quiere_repetir_a: null, quiere_repetir_b: null, citas_anteriores: [archivada] })).toEqual([[1, ["a", "b"]]]);
 });

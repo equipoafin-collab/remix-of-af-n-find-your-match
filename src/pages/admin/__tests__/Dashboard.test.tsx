@@ -17,6 +17,8 @@ vi.mock("@/components/admin/dashboard/AprobarMatches", () => ({ default: () => n
 vi.mock("@/components/admin/dashboard/MatchesEnMarcha", () => ({ default: () => null }));
 vi.mock("@/components/admin/dashboard/CitasPorAgendar", () => ({ default: () => null }));
 vi.mock("@/components/admin/dashboard/LlamadasPendientes", () => ({ default: () => null }));
+vi.mock("@/components/admin/dashboard/EnCita", () => ({ default: () => null }));
+vi.mock("@/components/admin/dashboard/InformesCita", () => ({ default: () => null }));
 vi.mock("@/components/admin/dashboard/ResumenDia", () => ({ default: () => null }));
 vi.mock("@/hooks/admin/usePagos", () => ({ usePagos: () => estado.pagos }));
 vi.mock("@/hooks/admin/useTestsEmbudo", () => ({ useTestsEmbudo: () => estado.tests }));

@@ -36,8 +36,8 @@ export function useInformesPorCorreo(matchId: string, abierto: boolean) {
 export function useEnviarCorreosMatch() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ matchId, tipo }: { matchId: string; tipo: TipoCorreoMatch }) => {
-      const { data, error } = await supabase.functions.invoke("enviar-correos-match", { body: { accion: "enviar", match_id: matchId, tipo } });
+    mutationFn: async ({ matchId, tipo, cita }: { matchId: string; tipo: TipoCorreoMatch; cita?: number }) => {
+      const { data, error } = await supabase.functions.invoke("enviar-correos-match", { body: { accion: "enviar", match_id: matchId, tipo, cita } });
       if (error) throw new Error(await mensajeDeFuncion(error, "No se pudieron enviar"));
       return data.envios as EnvioMatch[];
     },

@@ -9,6 +9,7 @@ import type { Perfil } from "@/types/admin";
 import CabeceraFicha from "@/components/admin/ficha/CabeceraFicha";
 import AlertasCliente from "@/components/admin/ficha/AlertasCliente";
 import ResumenTab from "@/components/admin/ficha/ResumenTab";
+import HistorialTab from "@/components/admin/ficha/HistorialTab";
 import SugerenciasTab from "@/components/admin/ficha/SugerenciasTab";
 import MatchesTab from "@/components/admin/ficha/MatchesTab";
 import TareasTab from "@/components/admin/ficha/TareasTab";
@@ -21,6 +22,7 @@ const BLOQUES_FICHA = ["sesiones", "notas", "grabacion", "citas", "repetir", "op
 // Una pestaña sin componente sale deshabilitada ("Próximamente").
 const PESTANAS: { id: string; label: string; Contenido?: ComponentType<{ perfil: Perfil }> }[] = [
   { id: "resumen", label: "Ficha", Contenido: ResumenTab },
+  { id: "historial", label: "Historial", Contenido: HistorialTab },
   { id: "sugerencias", label: "Compatibilidad", Contenido: SugerenciasTab },
   { id: "matches", label: "Matches", Contenido: MatchesTab },
   { id: "tareas", label: "Tareas", Contenido: TareasTab },

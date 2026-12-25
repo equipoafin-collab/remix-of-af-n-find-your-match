@@ -1,9 +1,10 @@
 // Los dos correos de un match: «tenemos una persona que encaja contigo» y el informe de afinidad.
 // Sin dependencias de Deno: el panel usa los mismos textos para mandarlos a mano, y Vitest los prueba.
 import { WEB } from "./correosEncuesta.ts";
+import { cuandoEs } from "./correosSesion.ts";
 
-export type TipoCorreoMatch = "aviso" | "informe";
-export const ASUNTOS: Record<TipoCorreoMatch, string> = { aviso: "Tenemos una persona que encaja contigo", informe: "Vuestro informe de afinidad" };
+export type TipoCorreoMatch = "aviso" | "informe" | "informe_cita";
+export const ASUNTOS: Record<TipoCorreoMatch, string> = { aviso: "Tenemos una persona que encaja contigo", informe: "Vuestro informe de afinidad", informe_cita: "Vuestra cita: así quedamos" };
 export const AREA_MATCHES = `${WEB}/mi-area/matches`;
 
 const pila = (nombreCompleto: string) => nombreCompleto.trim().split(/\s+/)[0];
@@ -16,6 +17,23 @@ export function avisoNuevoMatch(nombreCompleto: string, enlace: string, conCita:
 /** Mensaje para mandar el informe de afinidad: con el enlace si lo ve en su área; sin él, va el PDF adjunto. */
 export function avisoInforme(nombreCompleto: string, enlace?: string) {
   return `Hola, ${pila(nombreCompleto)}:\n\nYa tenéis vuestro informe de afinidad: lo que os une, lo que conviene tener en cuenta y preguntas para vuestra cita. ${enlace ? `Lo tienes en tu área:\n${enlace}` : "Te lo adjunto en PDF."}\n\nUn saludo,\nAfín`;
+}
+
+export interface CitaInforme {
+  cita: number; fecha_cita: string | null; lugar: string | null; valoracion_a: number | null; valoracion_b: number | null;
+  quiere_repetir_a: boolean | null; quiere_repetir_b: boolean | null;
+}
+
+/** El informe de la cita, tras el feedback: lo suyo y cómo queda. Nunca qué dijo la otra persona ni quién no quiso repetir. */
+export function avisoCita(nombreCompleto: string, otra: string, c: CitaInforme, lado: "a" | "b") {
+  const nota = c[`valoracion_${lado}`];
+  const lineas = [
+    `Gracias por contarnos cómo fue tu ${c.cita === 1 ? "" : `${c.cita}.ª `}cita con ${pila(otra)}.`,
+    [c.fecha_cita && `Cuándo: ${cuandoEs(c.fecha_cita)}`, c.lugar && `Dónde: ${c.lugar}`, nota && `Tu valoración: ${nota} de 5`].filter(Boolean).join("\n"),
+    c.quiere_repetir_a && c.quiere_repetir_b ? "Los dos queréis volver a veros. Te escribiremos para poner el día de vuestra próxima cita."
+      : "Esta vez no habrá otra cita. Tendremos en cuenta lo que nos has contado para tu próximo match.",
+  ];
+  return `Hola, ${pila(nombreCompleto)}:\n\n${lineas.filter(Boolean).join("\n\n")}\n\nUn saludo,\nAfín`;
 }
 
 export interface PersonaCorreo { email: string | null; estado_cliente: string; con_area: boolean; plan: string | null }

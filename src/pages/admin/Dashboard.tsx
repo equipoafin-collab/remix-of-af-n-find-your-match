@@ -13,6 +13,8 @@ import { SIN_REVISAR } from "@/hooks/admin/useClientes";
 import AgendaSemana from "@/components/admin/dashboard/AgendaSemana";
 import AprobarMatches from "@/components/admin/dashboard/AprobarMatches";
 import CitasPorAgendar from "@/components/admin/dashboard/CitasPorAgendar";
+import EnCita from "@/components/admin/dashboard/EnCita";
+import InformesCita from "@/components/admin/dashboard/InformesCita";
 import LlamadasPendientes from "@/components/admin/dashboard/LlamadasPendientes";
 import MatchesEnMarcha from "@/components/admin/dashboard/MatchesEnMarcha";
 import ResumenDia from "@/components/admin/dashboard/ResumenDia";
@@ -212,7 +214,9 @@ const AdminDashboardHome = () => (
       <AprobarMatches />
     </div>
     <MatchesEnMarcha />
+    <EnCita />
     <LlamadasPendientes />
+    <InformesCita />
     <CitasPorAgendar />
     <MasDatos />
   </div>

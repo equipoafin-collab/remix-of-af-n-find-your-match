@@ -4,14 +4,10 @@ import { EstadoBadge } from "@/components/admin/Badges";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import NotasTab from "@/components/admin/ficha/NotasTab";
 import SesionesTab from "@/components/admin/ficha/SesionesTab";
-import { useTestsDisc } from "@/hooks/admin/useHistorialDisc";
-import { useMatches } from "@/hooks/admin/useMatches";
-import { useSesionesTodas } from "@/hooks/admin/usePacientes";
-import { usePagosPerfil } from "@/hooks/admin/usePagos";
-import { useRondas } from "@/hooks/admin/usePropuestas";
+import { useHistorial } from "@/hooks/admin/useHistorial";
 import { NOMBRE_COLOR, type Color } from "@/lib/coloresDisc";
 import { DISC_META } from "@/lib/disc";
-import { COMO_HABLARLE, enElAire, movimientosDe } from "@/lib/pacientes";
+import { COMO_HABLARLE } from "@/lib/pacientes";
 import type { Cliente } from "@/types/admin";
 import { colorDe } from "./ColorDisc";
 import Movimientos from "./Movimientos";
@@ -20,15 +16,10 @@ const COLORES: Color[] = ["D", "I", "S", "C"];
 
 /** La guía de una persona: su DISC siempre arriba, sus sesiones con notas, el bloc y sus movimientos. */
 const GuiaPersona = ({ perfil }: { perfil: Cliente }) => {
-  const tests = useTestsDisc(perfil), pagos = usePagosPerfil(perfil.id), matches = useMatches(perfil.id), rondas = useRondas(perfil.id), todas = useSesionesTodas();
-  const consultas = [tests, pagos, matches, rondas, todas];
-  const datos = {
-    perfil, tests: tests.data ?? [], pagos: pagos.data ?? [], matches: matches.data ?? [], rondas: rondas.data ?? [],
-    sesiones: (todas.data ?? []).filter((s) => s.perfil_id === perfil.id),
-  };
+  const { datos, movimientos, avisos, cargando, error } = useHistorial(perfil);
   const color = colorDe(perfil.disc_perfil);
   // El test que cuenta para su ficha; si no está enlazado, el último con el mismo color.
-  const test = tests.data?.find((t) => t.id === perfil.disc_result_id) ?? tests.data?.find((t) => t.primary_style === color);
+  const test = datos.tests.find((t) => t.id === perfil.disc_result_id) ?? datos.tests.find((t) => t.primary_style === color);
   const proxima = datos.sesiones.filter((s) => s.estado === "programada" && new Date(s.fecha_hora) > new Date()).map((s) => s.fecha_hora).sort()[0];
   return (
     <div className="space-y-4">
@@ -64,7 +55,7 @@ const GuiaPersona = ({ perfil }: { perfil: Cliente }) => {
           <SesionesTab perfil={perfil} />
           <NotasTab perfil={perfil} />
         </div>
-        <Movimientos movimientos={movimientosDe(datos)} avisos={enElAire(datos)} cargando={consultas.some((c) => c.isPending && !c.error)} error={consultas.some((c) => c.error)} />
+        <Movimientos movimientos={movimientos} avisos={avisos} cargando={cargando} error={error} />
       </div>
       <Link to={`/admin/perfiles/${perfil.id}`} className="inline-block font-body text-sm font-semibold text-gold-texto hover:underline">Ver su ficha completa</Link>
     </div>

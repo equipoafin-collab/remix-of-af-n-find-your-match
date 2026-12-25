@@ -46,7 +46,7 @@ const Fila = ({ match }: { match: MatchConPersonas }) => {
 /** Los matches aprobados que aún no han quedado, con lo que falta en cada uno. */
 const MatchesEnMarcha = () => {
   const { data, error } = useMatches();
-  const porQuedar = gruposMatches(data ?? []).porQuedar.filter((m) => numeroCita(m) === 1);
+  const porQuedar = gruposMatches(data ?? []).porQuedar.filter((m) => numeroCita(m) === 1 && !(m.fecha_cita && pasosMatch(m).informe));
   return (
     <Tarjeta id="aprobados" titulo="Matches aprobados" icon={HeartHandshake} color="bg-rose-100 text-rose-700"
       extra={<Link to="/admin/matches?ver=cita" className="font-body text-sm font-semibold text-gold-texto hover:underline">Ver todos</Link>}>

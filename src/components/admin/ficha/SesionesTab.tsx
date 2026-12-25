@@ -5,6 +5,7 @@ import { toast } from "@/hooks/use-toast";
 import { Constants } from "@/integrations/supabase/types";
 import { useActualizarSesion, useCrearSesion, useSesiones } from "@/hooks/admin/useSesiones";
 import { sesionesHechas } from "@/lib/ficha";
+import { aLocal } from "@/lib/matches";
 import type { Perfil, Sesion } from "@/types/admin";
 import { validarResumen } from "../../../../supabase/functions/_shared/resumen";
 import PanelResumen from "./PanelResumen";
@@ -101,6 +102,7 @@ const NuevaSesion = ({ perfil, hayPrimera, cerrar }: { perfil: Perfil; hayPrimer
 const FilaSesion = ({ sesion, perfil, numero }: { sesion: Sesion; perfil: Perfil; numero: number }) => {
   const actualizar = useActualizarSesion();
   const [abierta, setAbierta] = useState(false);
+  const [nuevoDia, setNuevoDia] = useState<string | null>(null);
   const estado = actualizar.isPending && actualizar.variables?.cambios.estado ? actualizar.variables.cambios.estado : sesion.estado;
 
   const resumen = sesion.resumen_ia ? validarResumen(sesion.resumen_ia) : null;
@@ -143,6 +145,9 @@ const FilaSesion = ({ sesion, perfil, numero }: { sesion: Sesion; perfil: Perfil
             <ChevronDown className={`w-3 h-3 transition-transform ${abierta ? "rotate-180" : ""}`} />
           </button>
         )}
+        {estado === "programada" && nuevoDia === null && (
+          <button onClick={() => setNuevoDia(aLocal(sesion.fecha_hora))} className={`${badge} py-1 border-border bg-background text-foreground hover:bg-muted`}>Cambiar día</button>
+        )}
         <select
           value={estado}
           disabled={actualizar.isPending}
@@ -153,6 +158,14 @@ const FilaSesion = ({ sesion, perfil, numero }: { sesion: Sesion; perfil: Perfil
           {Constants.public.Enums.sesion_estado.map((e) => <option key={e} value={e}>{ESTADO[e].label}</option>)}
         </select>
       </div>
+      {nuevoDia !== null && (
+        <div className="mt-3 flex items-center gap-2 flex-wrap">
+          <input type="datetime-local" aria-label="Nuevo día y hora" value={nuevoDia} onChange={(e) => setNuevoDia(e.target.value)} className="px-3 py-2 rounded-lg border border-border bg-background font-body text-sm" />
+          <button disabled={!nuevoDia || actualizar.isPending} onClick={() => actualizar.mutate({ id: sesion.id, cambios: { fecha_hora: new Date(nuevoDia).toISOString() } }, { onSuccess: () => setNuevoDia(null), onError })}
+            className="px-3 py-2 rounded-lg bg-foreground text-background font-body text-sm font-semibold disabled:opacity-50">Guardar día</button>
+          <button onClick={() => setNuevoDia(null)} className="px-3 py-2 font-body text-sm text-muted-foreground hover:text-foreground">Cancelar</button>
+        </div>
+      )}
       {!abierta && sesion.notas_brutas && (
         <p className="mt-2 font-body text-sm text-muted-foreground whitespace-pre-wrap line-clamp-3">{sesion.notas_brutas}</p>
       )}

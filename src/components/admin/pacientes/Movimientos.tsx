@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, Brain, CalendarHeart, CreditCard, HeartHandshake, Hourglass, Palette, Star, ThumbsDown, ThumbsUp, UserCog, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { Activity, Brain, CalendarHeart, CreditCard, HeartHandshake, Hourglass, Mail, Palette, PhoneCall, Star, ThumbsDown, ThumbsUp, UserCog, UserPlus, Users, type LucideIcon } from "lucide-react";
 import Tarjeta from "@/components/admin/ficha/Tarjeta";
 import type { Movimiento, TipoMovimiento } from "@/lib/pacientes";
 
@@ -7,6 +7,7 @@ const DIBUJO: Record<TipoMovimiento, [LucideIcon, string]> = {
   alta: [UserPlus, "bg-muted text-foreground"], disc: [Palette, "bg-violet-100 text-violet-800"], pago: [CreditCard, "bg-emerald-100 text-emerald-800"],
   sesion: [Brain, "bg-teal-100 text-teal-800"], match: [HeartHandshake, "bg-rose-100 text-rose-700"], cita: [CalendarHeart, "bg-rose-100 text-rose-700"],
   repite: [ThumbsUp, "bg-emerald-700 text-white"], no_repite: [ThumbsDown, "bg-rose-700 text-white"], opinion: [Star, "bg-amber-100 text-amber-800"],
+  correo: [Mail, "bg-violet-100 text-violet-800"], llamada: [PhoneCall, "bg-sky-100 text-sky-800"],
   propuesta: [Users, "bg-sky-100 text-sky-800"], estado: [UserCog, "bg-amber-100 text-amber-800"],
 };
 const TOPE = 12;
