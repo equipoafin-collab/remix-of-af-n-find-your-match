@@ -42,21 +42,13 @@ const Persona = ({ p: { match, cita, faltan }, lado }: { p: Pendiente; lado: "a"
   );
 };
 
-const Fila = ({ p }: { p: Pendiente }) => {
+/** Botón y ventana para mandar a cada uno el informe de su cita. */
+export const EnviarInformeCita = ({ p }: { p: Pendiente }) => {
   const [abierto, setAbierto] = useState(false);
   const activo = useCorreoActivo(abierto).data === true;
   const envio = useEnviarCorreosMatch();
-  const repiten = p.match.quiere_repetir_a && p.match.quiere_repetir_b;
   return (
-    <li className="rounded-2xl border border-border bg-background p-4 flex items-center justify-between gap-4 flex-wrap">
-      <div className="space-y-2">
-        <ParejaFotos a={p.match.a} b={p.match.b} />
-        <p className="font-body text-sm text-muted-foreground flex items-center gap-2 flex-wrap">
-          {p.cita}.ª cita{p.match.fecha_cita && `, ${new Date(p.match.fecha_cita).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}`}
-          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${repiten ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-900"}`}>{repiten ? "Los dos repiten" : "No repiten"}</span>
-          {p.faltan.length === 1 && <span className="text-amber-800">Falta uno</span>}
-        </p>
-      </div>
+    <>
       <button onClick={() => setAbierto(true)} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-foreground text-background font-body text-sm font-semibold hover:opacity-90">
         <Send className="w-4 h-4" aria-hidden="true" /> Enviar informe de la cita
       </button>
@@ -70,6 +62,23 @@ const Fila = ({ p }: { p: Pendiente }) => {
           {activo && <EnvioAutomatico match={p.match} tipo="informe_cita" cita={p.cita} texto="Enviar a los dos" envio={envio} />}
         </DialogContent>
       </Dialog>
+    </>
+  );
+};
+
+const Fila = ({ p }: { p: Pendiente }) => {
+  const repiten = p.match.quiere_repetir_a && p.match.quiere_repetir_b;
+  return (
+    <li className="rounded-2xl border border-border bg-background p-4 flex items-center justify-between gap-4 flex-wrap">
+      <div className="space-y-2">
+        <ParejaFotos a={p.match.a} b={p.match.b} />
+        <p className="font-body text-sm text-muted-foreground flex items-center gap-2 flex-wrap">
+          {p.cita}.ª cita{p.match.fecha_cita && `, ${new Date(p.match.fecha_cita).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}`}
+          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${repiten ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-900"}`}>{repiten ? "Los dos repiten" : "No repiten"}</span>
+          {p.faltan.length === 1 && <span className="text-amber-800">Falta uno</span>}
+        </p>
+      </div>
+      <EnviarInformeCita p={p} />
     </li>
   );
 };

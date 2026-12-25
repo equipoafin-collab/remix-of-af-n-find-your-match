@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, ChevronDown, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronDown, Loader2, Sparkles } from "lucide-react";
 import { EstadoBadge } from "@/components/admin/Badges";
 import FotoPerfil from "@/components/admin/FotoPerfil";
+import { Pasos } from "@/components/admin/Pasos";
 import ColorDisc from "@/components/admin/pacientes/ColorDisc";
 import { useGenerarResumenGeneral, useResumenGeneral } from "@/hooks/admin/useResumenGeneral";
 import type { FilaCamino } from "@/lib/caminoCliente";
@@ -54,23 +55,7 @@ const TarjetaCamino = ({ fila: { cliente: p, camino, ultimaSesion, parejas } }: 
         </div>
       </div>
 
-      <ol className="grid grid-cols-4 lg:grid-cols-8 gap-y-4" aria-label={`Pasos de ${p.nombre_completo}`}>
-        {camino.pasos.map((x, i) => {
-          const Icon = ICONO_PASO[x.id];
-          const color = x.ahora ? "bg-[#FE4042] text-brand-navy ring-4 ring-[#FE4042]/25" : x.hecho ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground";
-          return (
-            <li key={x.id} aria-current={x.ahora ? "step" : undefined} className="relative text-center px-1">
-              {i > 0 && <span className={`absolute top-7 right-1/2 w-full h-1 -translate-y-1/2 ${i === 4 ? "hidden lg:block" : ""} ${x.hecho || x.ahora ? "bg-emerald-600" : "bg-muted"}`} aria-hidden="true" />}
-              <span className={`relative z-10 w-14 h-14 mx-auto rounded-full flex items-center justify-center ${color}`}>
-                <Icon className="w-7 h-7" aria-hidden="true" />
-                {x.hecho && <span className="absolute -right-1 -bottom-1 w-5 h-5 rounded-full bg-white text-emerald-700 border border-emerald-600 flex items-center justify-center"><Check className="w-3.5 h-3.5" aria-label="Hecho" /></span>}
-              </span>
-              <strong className="block mt-2 font-body text-sm text-foreground">{x.titulo}</strong>
-              <span className={`block font-body text-xs break-words ${x.ahora && !x.detalle ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{x.detalle ?? (x.ahora ? "Ahora" : "Pendiente")}</span>
-            </li>
-          );
-        })}
-      </ol>
+      <Pasos pasos={camino.pasos} iconos={ICONO_PASO} etiqueta={`Pasos de ${p.nombre_completo}`} />
 
       {parejas.parejas.length > 0 && <ParejasCliente nombre={p.nombre_completo.split(" ")[0]} resumen={parejas} />}
       {!abierta && ultimaSesion && <ResumenCorto id={p.id} ultimaSesion={ultimaSesion} />}

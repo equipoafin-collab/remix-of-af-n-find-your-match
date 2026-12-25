@@ -49,8 +49,9 @@ export function panelCitas<M extends Parameters<typeof quierenRepetir>[0] & Para
 const HECHA: MatchEstado[] = ["cita_realizada", "feedback_registrado", "continuan"];
 
 /** ¿La cita ha tenido lugar? Un match cerrado cuenta si su fecha ya pasó; con fecha futura es una cita cancelada. */
-const citaHecha = (m: Pick<MatchConCita, "estado" | "fecha_cita">, ahora: Date) =>
-  HECHA.includes(m.estado) || (m.estado === "cerrado" && !!m.fecha_cita && new Date(m.fecha_cita) <= ahora);
+const citaHecha = (m: Pick<MatchConCita, "estado" | "fecha_cita" | "citas_anteriores">, ahora: Date) =>
+  // Si continúan por su cuenta sin ponerles otra cita, las que cuentan son las anteriores.
+  (HECHA.includes(m.estado) && !(m.estado === "continuan" && !m.fecha_cita && citasAnteriores(m).length > 0)) || (m.estado === "cerrado" && !!m.fecha_cita && new Date(m.fecha_cita) <= ahora);
 
 /**
  * Todas las citas que ya han tenido lugar, la última primero. Cada cita archivada de una pareja que repite cuenta

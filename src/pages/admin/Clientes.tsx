@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Route as Camino, Search } from "lucide-react";
 import { ICONO_PASO } from "@/components/admin/clientes/iconosPaso";
 import TarjetaCamino from "@/components/admin/clientes/TarjetaCamino";
+import { ContadorPasos } from "@/components/admin/Pasos";
 import { useCaminos } from "@/hooks/admin/useCaminos";
 import { PASOS_CAMINO, type PasoId } from "@/lib/caminoCliente";
 
@@ -35,19 +36,7 @@ const Clientes = () => {
           <>
             <section>
               <h2 className="font-display text-lg font-semibold text-foreground mb-3">En qué paso está cada uno</h2>
-              <div className="grid grid-cols-4 lg:grid-cols-8 gap-2">
-                {PASOS_CAMINO.map(({ id, titulo }) => {
-                  const Icon = ICONO_PASO[id], n = data.filter((f) => f.camino.ahora === id).length;
-                  return (
-                    <button key={id} type="button" aria-pressed={paso === id} onClick={() => { setPaso(paso === id ? null : id); setTope(TANDA); }}
-                      className={`rounded-2xl border p-3 text-center transition-colors ${paso === id ? "border-foreground ring-1 ring-foreground bg-card" : "border-border bg-card hover:border-foreground/40"}`}>
-                      <Icon className={`w-6 h-6 mx-auto ${n ? "text-gold-texto" : "text-muted-foreground"}`} aria-hidden="true" />
-                      <strong className="block font-display text-2xl text-foreground tabular-nums">{n}</strong>
-                      <span className="block font-body text-xs text-foreground">{titulo}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <ContadorPasos pasos={PASOS_CAMINO} iconos={ICONO_PASO} contar={(id) => data.filter((f) => f.camino.ahora === id).length} elegido={paso} elegir={(id) => { setPaso(id); setTope(TANDA); }} />
             </section>
             {visibles.length ? (
               <ul className="space-y-4">{visibles.slice(0, tope).map((f) => <li key={f.cliente.id}><TarjetaCamino fila={f} /></li>)}</ul>

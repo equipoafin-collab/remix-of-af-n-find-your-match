@@ -1,73 +1,62 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, CheckCircle2 } from "lucide-react";
-import { Constants } from "@/integrations/supabase/types";
-import { PlanBadge } from "@/components/admin/Badges";
+import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import ParejaFotos from "@/components/admin/dashboard/ParejaFotos";
+import { ContadorPasos } from "@/components/admin/Pasos";
+import FilaPareja from "@/components/admin/seguimiento/FilaPareja";
+import { ICONO_SEGUIMIENTO } from "@/components/admin/seguimiento/iconosSeguimiento";
+import { useInformesCita } from "@/hooks/admin/useHistorial";
 import { useMatches } from "@/hooks/admin/useMatches";
-import { ESTADO_MATCH } from "@/lib/matches";
+import { usePorAprobar } from "@/hooks/admin/usePorAprobar";
+import { PASOS_SEGUIMIENTO, seguimiento, type PasoSeguimiento } from "@/lib/seguimiento";
 
-// Los cerrados no tienen columna: se consultan en Matches.
-const COLUMNAS = Constants.public.Enums.match_estado.filter((e) => e !== "cerrado");
-
-const fecha = (iso: string, conHora = false) =>
-  new Date(iso).toLocaleString("es-ES", { day: "numeric", month: "short", ...(conHora && { hour: "2-digit", minute: "2-digit" }) });
-
-// T9.1 · Tablero de los matches abiertos por estado. Solo lectura: el estado se cambia en Matches o en la ficha.
+/** Cada pareja con sus pasos, del match propuesto a si continúan, y el botón de lo que falta por hacer. */
 const Seguimiento = () => {
-  const { data: matches = [], isLoading, error } = useMatches();
-  const cerrados = matches.filter((m) => m.estado === "cerrado").length;
-  const abiertos = matches.length - cerrados;
+  const matches = useMatches(), enviados = useInformesCita(), aprobar = usePorAprobar();
+  const [paso, setPaso] = useState<PasoSeguimiento | null>(null);
+  const [fija, setFija] = useState<string | null>(null);
+  const error = matches.error ?? enviados.error;
+  const data = matches.data && enviados.data && seguimiento(matches.data, enviados.data);
+  const visibles = data?.pendientes.filter((f) => !paso || f.ahora === paso || f.clave === fija) ?? [];
+  const n = aprobar.data?.length ?? 0;
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
+    <div className="p-4 md:p-8 space-y-6 max-w-6xl">
       <div>
-        <h1 className="font-display text-3xl font-bold text-foreground flex items-center gap-2"><CheckCircle2 className="w-7 h-7 text-gold" /> Seguimiento</h1>
-        <p className="font-body text-sm text-muted-foreground mt-1">
-          {abiertos} match{abiertos === 1 ? "" : "es"} abierto{abiertos === 1 ? "" : "s"} · {cerrados} cerrado{cerrados === 1 ? "" : "s"} en{" "}
-          <Link to="/admin/matches?ver=todos" className="text-gold-texto underline">Matches</Link>
-        </p>
+        <h1 className="font-display text-3xl font-bold text-foreground flex items-center gap-2"><CheckCircle2 className="w-7 h-7 text-gold" aria-hidden="true" /> Seguimiento</h1>
+        <p className="font-body text-sm text-muted-foreground mt-1">En qué paso está cada pareja y qué falta por hacer</p>
       </div>
 
-      {error ? (
-        <p className="font-body text-sm text-rose-700">No se pudieron cargar los matches: {error.message}</p>
-      ) : isLoading ? (
-        <p className="font-body text-sm text-muted-foreground">Cargando matches…</p>
-      ) : (
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {COLUMNAS.map((estado) => {
-            const enColumna = matches.filter((m) => m.estado === estado);
-            return (
-              <section key={estado} className="w-64 shrink-0 bg-card border border-border rounded-2xl flex flex-col max-h-[calc(100vh-11rem)]">
-                <h2 className="px-4 py-3 border-b border-border flex items-center justify-between gap-2">
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-body font-medium border ${ESTADO_MATCH[estado].color}`}>{ESTADO_MATCH[estado].label}</span>
-                  <span className="font-body text-xs text-muted-foreground tabular-nums">{enColumna.length}</span>
-                </h2>
-                <ul className="p-2 space-y-2 overflow-y-auto">
-                  {enColumna.length === 0 && <li className="px-2 py-3 font-body text-xs text-muted-foreground">Sin matches</li>}
-                  {enColumna.map((m) => (
-                    <li key={m.id}>
-                      <Link to={`/admin/perfiles/${m.perfil_a}?tab=matches`} className="block bg-background border border-border rounded-xl p-3 hover:border-gold/50 transition-colors">
-                        {[m.a, m.b].map((p, i) => (
-                          <p key={p?.id ?? i} className="font-body text-sm font-semibold text-foreground flex items-center justify-between gap-2">
-                            <span className="truncate">{p?.nombre_completo}</span>
-                            <PlanBadge plan={p?.plan ?? null} />
-                          </p>
-                        ))}
-                        <p className="font-body text-xs text-muted-foreground mt-1.5">
-                          {m.fecha_cita ? (
-                            <span className="inline-flex items-center gap-1"><CalendarDays className="w-3.5 h-3.5 text-gold" /> {fecha(m.fecha_cita, true)}</span>
-                          ) : (
-                            `Propuesto el ${fecha(m.created_at)}`
-                          )}
-                        </p>
-                      </Link>
+      {n > 0 && (
+        <Link to="/admin/compatibilidades" className="flex items-center gap-3 rounded-2xl bg-amber-100 text-amber-950 p-4 font-body text-sm font-semibold hover:shadow-md transition-shadow">
+          <ShieldCheck className="w-6 h-6 shrink-0" aria-hidden="true" /> <span className="flex-1">{n} {n === 1 ? "match por aprobar" : "matches por aprobar"} antes de empezar</span> <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
+        </Link>
+      )}
+
+      {error ? <p className="font-body text-sm text-rose-700">No se pudo cargar el seguimiento: {error.message}</p>
+        : !data ? <p className="font-body text-sm text-muted-foreground">Cargando…</p> : (
+          <>
+            <section>
+              <h2 className="font-display text-lg font-semibold text-foreground mb-3">Pendiente en cada paso <span className="block font-body text-sm font-normal text-muted-foreground">Pulsa un paso para ver solo esas parejas</span></h2>
+              <ContadorPasos pasos={PASOS_SEGUIMIENTO} iconos={ICONO_SEGUIMIENTO} contar={(id) => data.pendientes.filter((f) => f.ahora === id).length} elegido={paso} elegir={setPaso} />
+            </section>
+            {visibles.length ? <ul className="space-y-4">{visibles.map((f) => <li key={f.clave}><FilaPareja fila={f} fijar={setFija} /></li>)}</ul>
+              : <p className="font-body text-sm text-muted-foreground">{paso ? "No hay ninguna pareja en este paso." : "No hay nada pendiente ahora mismo."}</p>}
+            {data.terminadas.length > 0 && (
+              <details className="bg-card border border-border rounded-2xl p-5">
+                <summary className="cursor-pointer font-display text-lg font-semibold text-foreground">Terminadas ({data.terminadas.length})</summary>
+                <ul className="mt-4 space-y-3">
+                  {data.terminadas.map((f) => (
+                    <li key={f.clave} className="flex items-center justify-between gap-3 flex-wrap rounded-2xl border border-border bg-background p-4">
+                      <ParejaFotos a={f.match.a} b={f.match.b} />
+                      <span className={`rounded-full px-3 py-1 font-body text-sm font-semibold ${f.match.estado === "continuan" ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-900"}`}>{f.siguiente}</span>
                     </li>
                   ))}
                 </ul>
-              </section>
-            );
-          })}
-        </div>
-      )}
+              </details>
+            )}
+          </>
+        )}
     </div>
   );
 };
