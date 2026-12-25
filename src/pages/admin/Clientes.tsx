@@ -8,9 +8,9 @@ import ColorDisc from "@/components/admin/pacientes/ColorDisc";
 import { ContadorPasos } from "@/components/admin/Pasos";
 import { useCaminos } from "@/hooks/admin/useCaminos";
 import { PASOS_CAMINO, type FilaCamino, type PasoId } from "@/lib/caminoCliente";
+import { coincide } from "@/lib/texto";
 
 const TANDA = 10;
-const plano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Lo que sale al buscar: si solo hay una persona, su perfil entero; si hay varias, cuál de ellas es. */
 const Encontradas = ({ filas }: { filas: FilaCamino[] }) => {
@@ -45,8 +45,8 @@ const Clientes = () => {
   const [texto, setTexto] = useState("");
   const [tope, setTope] = useState(TANDA);
   const navigate = useNavigate();
-  const palabras = plano(texto).split(/\s+/).filter(Boolean);
-  const encontradas = (data ?? []).filter((f) => palabras.every((x) => plano(f.cliente.nombre_completo).includes(x)));
+  const buscando = !!texto.trim();
+  const encontradas = (data ?? []).filter((f) => coincide(f.cliente.nombre_completo, texto));
   const visibles = (data ?? []).filter((f) => !paso || f.camino.ahora === paso);
 
   return (
@@ -59,13 +59,13 @@ const Clientes = () => {
         <label className="relative block w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
           <input type="search" aria-label="Buscar a una persona" placeholder="Buscar a una persona" value={texto} onChange={(e) => setTexto(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && palabras.length && encontradas.length === 1) navigate(`/admin/perfiles/${encontradas[0].cliente.id}`); }}
+            onKeyDown={(e) => { if (e.key === "Enter" && buscando && encontradas.length === 1) navigate(`/admin/perfiles/${encontradas[0].cliente.id}`); }}
             className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-border bg-card font-body text-sm" />
         </label>
       </div>
 
       {error ? <p className="font-body text-sm text-rose-700">No se pudieron cargar los clientes: {error.message}</p>
-        : !data ? <p className="font-body text-sm text-muted-foreground">Cargando…</p> : palabras.length ? <Encontradas filas={encontradas} /> : (
+        : !data ? <p className="font-body text-sm text-muted-foreground">Cargando…</p> : buscando ? <Encontradas filas={encontradas} /> : (
           <>
             <section>
               <h2 className="font-display text-lg font-semibold text-foreground mb-3">En qué paso está cada uno</h2>

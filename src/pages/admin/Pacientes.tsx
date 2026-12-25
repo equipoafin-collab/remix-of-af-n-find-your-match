@@ -1,16 +1,14 @@
-import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CalendarClock, CheckCircle2, Search, Users } from "lucide-react";
+import { CalendarClock, CheckCircle2, Users } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import Tarjeta from "@/components/admin/ficha/Tarjeta";
+import BuscadorPacientes from "@/components/admin/pacientes/BuscadorPacientes";
 import ColorDisc from "@/components/admin/pacientes/ColorDisc";
 import GuiaPersona from "@/components/admin/pacientes/GuiaPersona";
 import ListaSesiones from "@/components/admin/pacientes/ListaSesiones";
 import { usePacientes, useSesionesTodas } from "@/hooks/admin/usePacientes";
 import { usePerfil } from "@/hooks/admin/usePerfiles";
 import { agendaSesiones } from "@/lib/pacientes";
-
-const plano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 const Guia = ({ id }: { id: string }) => {
   const { data, isLoading, error } = usePerfil(id);
@@ -21,7 +19,6 @@ const Guia = ({ id }: { id: string }) => {
 
 const Resumen = () => {
   const sesiones = useSesionesTodas(), pacientes = usePacientes();
-  const [texto, setTexto] = useState("");
   const error = sesiones.error ?? pacientes.error;
   if (error) return <p className="font-body text-sm text-rose-700">No se pudieron cargar las sesiones: {error.message}</p>;
   if (!sesiones.data || !pacientes.data) return <p className="font-body text-sm text-muted-foreground">Cargando…</p>;
@@ -34,12 +31,8 @@ const Resumen = () => {
         <ListaSesiones id="hechas" titulo="Sesiones hechas" icon={CheckCircle2} color="bg-teal-100 text-teal-800" vacio="Aún no hay sesiones hechas." sesiones={hechas} personas={personas} />
       </div>
       <Tarjeta id="personas" titulo="Cuántas llevas con cada persona" icon={Users} color="bg-violet-100 text-violet-800">
-        <label className="relative block mb-4 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-          <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar por nombre" className="w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-background font-body text-sm" />
-        </label>
         <ul className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
-          {pacientes.data.filter((p) => plano(p.nombre_completo).includes(plano(texto.trim()))).map((p) => (
+          {pacientes.data.map((p) => (
             <li key={p.id}>
               <Link to={`/admin/pacientes?persona=${p.id}`} className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 hover:border-foreground/40 transition-colors">
                 <FotoPerfil path={p.foto_url} nombre={p.nombre_completo} className="w-11 h-11 rounded-full text-sm shrink-0" />
@@ -59,7 +52,10 @@ const Pacientes = () => {
   const persona = useSearchParams()[0].get("persona");
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-7xl">
-      {!persona && <h1 className="font-display text-3xl font-bold text-foreground">Mis sesiones</h1>}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <h1 className="font-display text-3xl font-bold text-foreground">Mis sesiones</h1>
+        <BuscadorPacientes />
+      </div>
       {persona ? <Guia id={persona} /> : <Resumen />}
     </div>
   );

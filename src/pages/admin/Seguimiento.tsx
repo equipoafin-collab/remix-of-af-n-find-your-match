@@ -7,8 +7,8 @@ import { useInformesCita } from "@/hooks/admin/useHistorial";
 import { useMatches } from "@/hooks/admin/useMatches";
 import { usePorAprobar } from "@/hooks/admin/usePorAprobar";
 import { columnaDe, PASOS_SEGUIMIENTO, seguimiento, type ColumnaTablero, type FilaSeguimiento } from "@/lib/seguimiento";
+import { coincide } from "@/lib/texto";
 
-const plano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 /** Las terminadas se acumulan: en el tablero, solo las últimas. */
 const TOPE_TERMINADAS = 10;
 
@@ -22,7 +22,7 @@ const Seguimiento = () => {
   const data = matches.data && enviados.data && seguimiento(matches.data, enviados.data);
   const n = aprobar.data?.length ?? 0;
   const todas = data ? [...data.pendientes, ...data.terminadas] : [];
-  const busca = (f: FilaSeguimiento) => plano(`${f.match.a?.nombre_completo} ${f.match.b?.nombre_completo}`).includes(plano(texto.trim()));
+  const busca = (f: FilaSeguimiento) => coincide(`${f.match.a?.nombre_completo} ${f.match.b?.nombre_completo}`, texto);
   const visibles = [...(data?.pendientes ?? []).filter(busca), ...(data?.terminadas ?? []).filter(busca).slice(0, TOPE_TERMINADAS)];
   const detalle = todas.find((f) => f.clave === abierta);
 
