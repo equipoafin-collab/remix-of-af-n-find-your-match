@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { MapPin, Star, ThumbsDown, ThumbsUp } from "lucide-react";
 import type { MatchConPersonas } from "@/hooks/admin/useMatches";
+import { noRepiten } from "@/lib/citas";
 import Estrellas from "./Estrellas";
 import PanelFeedback from "./PanelFeedback";
 
@@ -55,6 +56,7 @@ const TarjetaCita = ({ match, archivada, lado = "a", cabecera, children }: {
           <Opinion match={match} lado={lado === "a" ? "b" : "a"} />
         </div>
       )}
+      {!archivada && noRepiten(match) && <p className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 font-body text-sm font-semibold text-rose-900">Pareja cerrada: no se les vuelve a proponer.</p>}
       {children}
     </li>
   );

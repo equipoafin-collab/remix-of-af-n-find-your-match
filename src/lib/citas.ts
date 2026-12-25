@@ -27,6 +27,10 @@ export const quierenRepetir = (
   (m.estado === "cita_realizada" || m.estado === "feedback_registrado" ||
     (m.estado === "cita_agendada" && !!m.fecha_cita && new Date(m.fecha_cita) <= ahora));
 
+/** Los dos han respondido y alguno no quiere volver a verse: la base de datos cierra el match y no se les vuelve a proponer. */
+export const noRepiten = (m: { quiere_repetir_a: boolean | null; quiere_repetir_b: boolean | null }) =>
+  typeof m.quiere_repetir_a === "boolean" && typeof m.quiere_repetir_b === "boolean" && !(m.quiere_repetir_a && m.quiere_repetir_b);
+
 /** Pendientes de cita: presentados a los dos, o que repiten, y todavía sin fecha. */
 export const pendienteDeCita = (m: { estado: MatchEstado; presentado_at: string | null; citas_anteriores?: unknown }) =>
   (m.estado === "propuesto" || m.estado === "informe_enviado") && (!!m.presentado_at || citasAnteriores(m).length > 0);

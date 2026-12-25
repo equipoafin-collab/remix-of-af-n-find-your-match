@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citasDe, gruposMatches, numeroCita, opinionesRecibidas, panelCitas, porLlamar, quierenRepetir } from "@/lib/citas";
+import { citasDe, gruposMatches, numeroCita, noRepiten, opinionesRecibidas, panelCitas, porLlamar, quierenRepetir } from "@/lib/citas";
 import type { MatchEstado } from "@/types/admin";
 
 const ahora = new Date("2026-12-24T12:00:00Z");
@@ -94,4 +94,10 @@ it("porLlamar: con la cita pasada y hasta que los dos dicen si repiten", () => {
   const futura = pareja({ estado: "cita_agendada", fecha_cita: "2026-12-30T18:00:00Z", quiere_repetir_a: null, quiere_repetir_b: null });
   const cerrado = pareja({ estado: "cerrado", quiere_repetir_a: null });
   expect(porLlamar([falta, futura, cerrado, pareja(), pareja({ quiere_repetir_a: false })], ahora)).toEqual([falta]);
+});
+
+it("noRepiten: solo cuando han respondido los dos y alguno dice que no", () => {
+  const de = (quiere_repetir_a: boolean | null, quiere_repetir_b: boolean | null) => noRepiten({ quiere_repetir_a, quiere_repetir_b });
+  expect([de(true, false), de(false, true), de(false, false)]).toEqual([true, true, true]);
+  expect([de(true, true), de(false, null), de(null, null)]).toEqual([false, false, false]);
 });

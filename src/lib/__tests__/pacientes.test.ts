@@ -32,6 +32,7 @@ describe("movimientosDe", () => {
     const textos = movimientosDe(datos([match({ quiere_repetir_a: false, quiere_repetir_b: true })]), ahora).map((m) => m.texto);
     expect(textos).toContain("No quiere repetir con Luis Gil");
     expect(textos).toContain("Luis Gil acepta repetir");
+    expect(textos).toContain("Pareja cerrada con Luis Gil: no se les vuelve a proponer");
   });
 });
 

@@ -2,7 +2,7 @@ import { Phone, PhoneCall, Star, ThumbsDown, ThumbsUp } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { toast } from "@/hooks/use-toast";
 import { useAceptarRepetir, useActualizarMatch, type MatchConPersonas } from "@/hooks/admin/useMatches";
-import { quierenRepetir } from "@/lib/citas";
+import { noRepiten, quierenRepetir } from "@/lib/citas";
 import AceptarRepetir from "./AceptarRepetir";
 
 type Lado = "a" | "b";
@@ -17,6 +17,7 @@ const LlamarTrasCita = ({ match }: { match: MatchConPersonas }) => {
     actualizar.mutate({ id: match.id, cambios }, {
       onSuccess: () => {
         const nuevo = { ...match, ...cambios };
+        if (noRepiten(nuevo)) toast({ title: "No repiten: pareja cerrada", description: "No se les vuelve a proponer. Si es un error, cámbialo en Matches, en la valoración de su cita." });
         // Con las dos notas puestas pasan solos a citas pendientes. Sin ellas no: al archivar la cita ya no se podrían poner.
         if (quierenRepetir(nuevo) && nuevo.valoracion_a && nuevo.valoracion_b) aceptar.mutate(match.id);
       },

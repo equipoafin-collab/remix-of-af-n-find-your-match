@@ -2,7 +2,7 @@
 import type { Tables } from "@/integrations/supabase/types";
 import type { MatchConPersonas } from "@/hooks/admin/useMatches";
 import type { Perfil, Sesion } from "@/types/admin";
-import { citasDe } from "./citas";
+import { citasDe, noRepiten } from "./citas";
 import { NOMBRE_COLOR, type Color } from "./coloresDisc";
 import { sesionesHechas } from "./ficha";
 
@@ -75,6 +75,7 @@ export function movimientosDe({ perfil, tests, pagos, sesiones, matches, rondas 
   for (const { match: m, archivada, numero, lado } of citasDe(matches, perfil.id, ahora).hechas) {
     const otra = otraDe(m, perfil.id), suya = lado === "a" ? "b" : "a";
     lista.push({ fecha: m.fecha_cita, tipo: "cita", texto: `Cita ${numero}, con ${otra}` });
+    if (!archivada && noRepiten(m)) lista.push({ fecha: m.feedback_at ?? m.fecha_cita, tipo: "no_repite", texto: `Pareja cerrada con ${otra}: no se les vuelve a proponer` });
     const [nota, repite, repiteOtra] = [m[`valoracion_${lado}`], m[`quiere_repetir_${lado}`], m[`quiere_repetir_${suya}`]];
     const cuando = m.feedback_at ?? m.fecha_cita;
     const detalle = [

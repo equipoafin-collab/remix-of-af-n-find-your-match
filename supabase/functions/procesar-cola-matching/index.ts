@@ -28,14 +28,15 @@ serve(async (req) => {
     if (!cola.length) return json({ procesados: 0, detecciones: [] });
     const ids = cola.map((c) => c.perfil_id as string);
 
-    const [nuevosRes, clientesRes, aprendizajeRes, existentesRes, config] = await Promise.all([
+    const [nuevosRes, clientesRes, aprendizajeRes, existentesRes, matchesRes, config] = await Promise.all([
       supabase.from("perfiles").select(COLUMNAS).in("id", ids).eq("estado_cliente", "activo"),
       supabase.from("perfiles").select(COLUMNAS).eq("estado_cliente", "activo").not("plan", "is", null),
       supabase.from("perfil_aprendizaje").select("perfil_id, ajustes_pesos"),
       supabase.from("match_sugerencias").select("perfil_id, candidato_id, estado").in("candidato_id", ids),
+      supabase.from("matches").select("perfil_a, perfil_b").or(`perfil_a.in.(${ids.join(",")}),perfil_b.in.(${ids.join(",")})`),
       leerConfiguracion<{ umbral_alta_compatibilidad?: number; pesos_algoritmo?: Pesos }>(supabase),
     ]);
-    for (const r of [nuevosRes, clientesRes, aprendizajeRes, existentesRes]) if (r.error) throw r.error;
+    for (const r of [nuevosRes, clientesRes, aprendizajeRes, existentesRes, matchesRes]) if (r.error) throw r.error;
 
     // Si dejó de estar activo antes de procesarlo, no se busca nada: solo sale de la cola.
     const nuevos = (nuevosRes.data ?? []) as unknown as PerfilForMatching[];
@@ -50,8 +51,11 @@ serve(async (req) => {
     const fila = (m: MatchSuggestion) => filaSugerencia(m.perfilA.id, soloReglas(m), VERSION_ALGORITMO, ahora);
     const detectadas: { cliente_id: string; candidato_id: string; score: number }[] = [];
 
+    // Con quien ya hubo un match (también cerrado) no se vuelve a proponer: pasa al reactivar a alguien.
+    const conMatch = new Set(((matchesRes.data ?? []) as { perfil_a: string; perfil_b: string }[]).flatMap((m) => [`${m.perfil_a}:${m.perfil_b}`, `${m.perfil_b}:${m.perfil_a}`]));
+
     for (const nuevo of nuevos) {
-      const detecciones = detectarCompatibles(nuevo, clientes, umbral, opcionesDe);
+      const detecciones = detectarCompatibles(nuevo, clientes.filter((c) => !conMatch.has(`${nuevo.id}:${c.id}`)), umbral, opcionesDe);
       if (!detecciones.length) continue;
       const estados = new Map(existentes.filter((e) => e.candidato_id === nuevo.id).map((e) => [e.perfil_id, e.estado]));
       const plan = planificarDeteccion(estados, detecciones);

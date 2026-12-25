@@ -7,7 +7,7 @@ import FotoPerfil from "@/components/admin/FotoPerfil";
 import { PlanBadge } from "@/components/admin/Badges";
 import { useActualizarMatch, useMatches, type MatchConPersonas } from "@/hooks/admin/useMatches";
 import type { MatchEstado, Perfil } from "@/types/admin";
-import { numeroCita, pendienteDeCita } from "@/lib/citas";
+import { noRepiten, numeroCita, pendienteDeCita } from "@/lib/citas";
 import { ESTADO_MATCH as ESTADO } from "@/lib/matches";
 import AceptarRepetir from "@/components/admin/AceptarRepetir";
 import FormCita from "./FormCita";
@@ -115,7 +115,7 @@ export const FilaMatch = ({ match, perfilId }: { match: MatchConPersonas; perfil
         )}
         <select
           value={match.estado}
-          disabled={actualizar.isPending}
+          disabled={actualizar.isPending || (match.estado === "cerrado" && noRepiten(match))}
           onChange={(e) => cambiarEstado(e.target.value as MatchEstado)}
           className={`${badge} py-1 ${ESTADO[match.estado].color}`}
           title="Cambiar estado"
@@ -123,6 +123,7 @@ export const FilaMatch = ({ match, perfilId }: { match: MatchConPersonas; perfil
           {Constants.public.Enums.match_estado.map((e) => <option key={e} value={e}>{ESTADO[e].label}</option>)}
         </select>
       </div>
+      {match.estado === "cerrado" && noRepiten(match) && <p className="font-body text-sm text-rose-800 mt-2">No repiten: no se les vuelve a proponer.</p>}
       {numeroCita(match) > 1 && pendienteDeCita(match) && (
         <p className="font-body text-sm font-semibold text-amber-800 mt-2 inline-flex items-center gap-1.5"><CalendarDays className="w-4 h-4" aria-hidden="true" /> Pendientes de su {numeroCita(match)}.ª cita</p>
       )}
