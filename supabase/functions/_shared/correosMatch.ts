@@ -1,0 +1,56 @@
+// Los dos correos de un match: «tenemos una persona que encaja contigo» y el informe de afinidad.
+// Sin dependencias de Deno: el panel usa los mismos textos para mandarlos a mano, y Vitest los prueba.
+import { WEB } from "./correosEncuesta.ts";
+
+export type TipoCorreoMatch = "aviso" | "informe";
+export const ASUNTOS: Record<TipoCorreoMatch, string> = { aviso: "Tenemos una persona que encaja contigo", informe: "Vuestro informe de afinidad" };
+export const AREA_MATCHES = `${WEB}/mi-area/matches`;
+
+const pila = (nombreCompleto: string) => nombreCompleto.trim().split(/\s+/)[0];
+
+/** Mensaje para que un cliente con área entre a ver su match: sin el nombre del otro, que ya verá en su área. */
+export function avisoNuevoMatch(nombreCompleto: string, enlace: string, conCita: boolean) {
+  return `Hola, ${pila(nombreCompleto)}:\n\nTenemos una persona que encaja contigo${conCita ? " y ya tenéis una cita" : ""}. Entra en tu área para ver quién es y por qué creemos que encajáis:\n${enlace}\n\nUn saludo,\nAfín`;
+}
+
+/** Mensaje para mandar el informe de afinidad: con el enlace si lo ve en su área; sin él, va el PDF adjunto. */
+export function avisoInforme(nombreCompleto: string, enlace?: string) {
+  return `Hola, ${pila(nombreCompleto)}:\n\nYa tenéis vuestro informe de afinidad: lo que os une, lo que conviene tener en cuenta y preguntas para vuestra cita. ${enlace ? `Lo tienes en tu área:\n${enlace}` : "Te lo adjunto en PDF."}\n\nUn saludo,\nAfín`;
+}
+
+export interface PersonaCorreo { email: string | null; estado_cliente: string; con_area: boolean; plan: string | null }
+
+/** mis_matches() solo enseña el informe en el área a quien tiene plan Premium; a los demás les llega en PDF. */
+export const veInformeEnArea = (p: { con_area: boolean | null; plan: string | null }) => !!p.con_area && p.plan === "premium";
+
+/** Por qué no se le puede mandar solo; null si se puede. */
+export function impedimento(tipo: TipoCorreoMatch, p: PersonaCorreo): string | null {
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(p.email?.trim() ?? "")) return "no tiene un correo válido en su ficha";
+  if (p.estado_cliente !== "activo") return "no está activo (pausa, baja o finalizado)";
+  if (tipo === "aviso" && !p.con_area) return "aún no tiene área: no podría ver su match";
+  return null;
+}
+
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const LETRA = "font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#0E1424;";
+
+/** El mismo texto con la marca: cada párrafo, y el enlace como botón. */
+export function htmlCorreo(asunto: string, texto: string) {
+  const parrafos = texto.split("\n\n").map((p) => {
+    const lineas = p.split("\n");
+    const enlace = lineas.find((l) => l.startsWith("https://"));
+    const resto = lineas.filter((l) => l !== enlace).map(esc).join("<br>");
+    return `<p style="margin:0 0 16px;${LETRA}">${resto}</p>` + (enlace
+      ? `<p style="margin:0 0 24px;"><a href="${esc(enlace)}" style="display:inline-block;padding:14px 32px;border-radius:999px;background:#FE4042;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;">Entrar en mi área</a></p>` : "");
+  }).join("\n");
+  return `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(asunto)}</title></head>
+<body style="margin:0;padding:0;background:#F1F4F8;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:20px;overflow:hidden;">
+<tr><td style="background:#0E1424;padding:24px 28px;"><img src="${WEB}/afin-logo-correo.png" width="118" height="54" alt="Afín" style="display:block;border:0;"></td></tr>
+<tr><td style="padding:28px;"><h1 style="margin:0 0 20px;font-family:Georgia,serif;font-weight:normal;font-size:26px;line-height:1.25;color:#0E1424;">${esc(asunto)}</h1>
+${parrafos}</td></tr></table></td></tr></table></body></html>`;
+}
+
+/** Resultado por persona, en el orden de la pareja. */
+export interface EnvioMatch { lado: "a" | "b"; ok: boolean; motivo?: string }

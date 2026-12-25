@@ -4,8 +4,10 @@ import { FormPresentar } from "@/components/admin/ficha/PresentarMatch";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
 import { useActualizarMatch, useMotivosSugerencia, type MatchConPersonas } from "@/hooks/admin/useMatches";
+import { useCorreoActivo, useEnviarCorreosMatch } from "@/hooks/admin/useCorreosMatch";
 import { usePerfil } from "@/hooks/admin/usePerfiles";
 import { avisoNuevoMatch, avisoPersona } from "@/lib/matches";
+import EnvioAutomatico from "./EnvioAutomatico";
 
 const Persona = ({ match, lado }: { match: MatchConPersonas; lado: "a" | "b" }) => {
   const { data: p } = usePerfil(match[`perfil_${lado}`]); // de v_clientes: trae el email y si tiene área
@@ -41,18 +43,31 @@ const Persona = ({ match, lado }: { match: MatchConPersonas; lado: "a" | "b" }) 
 /** Avisar a los dos de que hay una persona que encaja con ellos: primero se presenta en su área y luego se manda el mensaje a cada uno. */
 const AvisarMatch = ({ match, abierto, cambiar }: { match: MatchConPersonas; abierto: boolean; cambiar: (abierto: boolean) => void }) => {
   const sugerencia = useMotivosSugerencia(match.sugerencia_id, abierto);
+  const activo = useCorreoActivo(abierto).data === true;
+  const envio = useEnviarCorreosMatch();
+  const avisados = !!match.avisado_a_at && !!match.avisado_b_at;
+  const personas = <ul className="space-y-3"><Persona match={match} lado="a" /><Persona match={match} lado="b" /></ul>;
   return (
     <Dialog open={abierto} onOpenChange={cambiar}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display">Avisar a los dos</DialogTitle>
           <DialogDescription className="font-body">
-            {match.presentado_at ? "El mensaje ya está escrito: ábrelo en tu correo o en WhatsApp, envíalo y márcalo aquí."
+            {match.presentado_at && activo ? "Les llega un correo a cada uno por separado, sin el nombre de la otra persona."
+              : match.presentado_at ? "El mensaje ya está escrito: ábrelo en tu correo o en WhatsApp, envíalo y márcalo aquí."
               : "Primero escribe por qué encajan. Lo verán en su área al abrir el mensaje."}
           </DialogDescription>
         </DialogHeader>
         {abierto && (match.presentado_at
-          ? <ul className="space-y-3"><Persona match={match} lado="a" /><Persona match={match} lado="b" /></ul>
+          ? !activo || avisados ? personas : (
+            <div className="space-y-4">
+              <EnvioAutomatico match={match} tipo="aviso" texto="Enviar correo a los dos" envio={envio} />
+              <details open={envio.data?.some((e) => !e.ok)}>
+                <summary className="cursor-pointer font-body text-sm text-muted-foreground">Prefiero mandarlo yo (correo o WhatsApp)</summary>
+                <div className="mt-3">{personas}</div>
+              </details>
+            </div>
+          )
           : <FormPresentar match={match} motivosSugerencia={sugerencia.data ?? []} cerrar={() => undefined} />)}
       </DialogContent>
     </Dialog>

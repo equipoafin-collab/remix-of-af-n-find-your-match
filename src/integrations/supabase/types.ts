@@ -350,6 +350,55 @@ export type Database = {
         }
         Relationships: []
       }
+      emails_enviados: {
+        Row: {
+          created_at: string
+          enviado_at: string | null
+          error: string | null
+          estado: string
+          id: string
+          match_id: string
+          perfil_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enviado_at?: string | null
+          error?: string | null
+          estado?: string
+          id?: string
+          match_id: string
+          perfil_id: string
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          enviado_at?: string | null
+          error?: string | null
+          estado?: string
+          id?: string
+          match_id?: string
+          perfil_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emails_enviados_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emails_enviados_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       encuesta_envios: {
         Row: {
           created_at: string

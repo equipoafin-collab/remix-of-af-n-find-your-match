@@ -1,6 +1,7 @@
 import type { TablesInsert } from "@/integrations/supabase/types";
 import type { Cliente, MatchEstado } from "@/types/admin";
 import { citasAnteriores } from "./citas";
+export { avisoInforme, avisoNuevoMatch } from "../../supabase/functions/_shared/correosMatch";
 
 // En el orden del flujo (sección 3.1). El informe es opcional: con plan Esencial se pasa de propuesto a la cita.
 export const ESTADO_MATCH: Record<MatchEstado, { label: string; color: string }> = {
@@ -68,12 +69,6 @@ export const aLocal = (iso: string) => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
 
-/** T6.6 · Aviso al cliente de su match nuevo. Sin el nombre del otro ni nada sensible: un correo lo puede leer cualquiera. */
-export function avisoNuevoMatch(nombreCompleto: string, enlace: string, conCita: boolean) {
-  const nombre = nombreCompleto.trim().split(/\s+/)[0];
-  return `Hola, ${nombre}:\n\nTenemos una persona que encaja contigo${conCita ? " y ya tenéis una cita" : ""}. Entra en tu área para ver quién es y por qué creemos que encajáis:\n${enlace}\n\nUn saludo,\nAfín`;
-}
-
 /**
  * Sugerencias por aprobar, una por pareja (la de más puntuación si se sugieren el uno al otro) y sin las parejas ya
  * decididas: las que tienen match o las rechazadas desde el otro lado. Vienen ordenadas de mejor a peor.
@@ -85,12 +80,6 @@ export function parejasPorAprobar<S extends { perfil_id: string; candidato_id: s
     const k = clave(s.perfil_id, s.candidato_id);
     return !vistas.has(k) && !!vistas.add(k);
   });
-}
-
-/** Mensaje para mandar el informe de afinidad: con el enlace si lo ve en su área; sin él, va el PDF adjunto. */
-export function avisoInforme(nombreCompleto: string, enlace?: string) {
-  const nombre = nombreCompleto.trim().split(/\s+/)[0];
-  return `Hola, ${nombre}:\n\nYa tenéis vuestro informe de afinidad: lo que os une, lo que conviene tener en cuenta y preguntas para vuestra cita. ${enlace ? `Lo tienes en tu área:\n${enlace}` : "Te lo adjunto en PDF."}\n\nUn saludo,\nAfín`;
 }
 
 /** Qué se ha hecho ya con un match aprobado. Con cita puesta, o si repiten, los dos ya saben el uno del otro. */
