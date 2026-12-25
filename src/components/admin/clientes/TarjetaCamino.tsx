@@ -40,8 +40,8 @@ const ResumenCorto = ({ id, ultimaSesion }: { id: string; ultimaSesion: string }
 };
 
 /** Una persona con su camino: verde lo que ya ha hecho, rojo donde está ahora y gris lo que falta. */
-const TarjetaCamino = ({ fila: { cliente: p, camino, ultimaSesion, parejas } }: { fila: FilaCamino }) => {
-  const [abierta, setAbierta] = useState(false);
+const TarjetaCamino = ({ fila: { cliente: p, camino, ultimaSesion, parejas }, desplegada = false }: { fila: FilaCamino; desplegada?: boolean }) => {
+  const [abierta, setAbierta] = useState(desplegada);
   return (
     <article className="bg-card border border-border rounded-3xl p-5 space-y-5">
       <div className="flex items-center gap-4 flex-wrap">
@@ -53,6 +53,7 @@ const TarjetaCamino = ({ fila: { cliente: p, camino, ultimaSesion, parejas } }: 
           </h2>
           <p className="font-body text-base text-foreground flex items-center gap-1.5"><ArrowRight className="w-4 h-4 shrink-0 text-gold" aria-hidden="true" /> {camino.siguiente}</p>
         </div>
+        <Link to={`/admin/perfiles/${p.id}`} className="px-4 py-2.5 rounded-xl bg-foreground text-background font-body text-sm font-semibold hover:opacity-90">Ver perfil</Link>
       </div>
 
       <Pasos pasos={camino.pasos} iconos={ICONO_PASO} etiqueta={`Pasos de ${p.nombre_completo}`} />
