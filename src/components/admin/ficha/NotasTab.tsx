@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Loader2, Pencil, Trash2, Bot } from "lucide-react";
+import { Bot, Loader2, NotebookPen, Pencil, Save, Trash2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useActualizarNota, useBorrarNota, useCrearNota, useNotas } from "@/hooks/admin/useNotas";
 import { useSesiones } from "@/hooks/admin/useSesiones";
@@ -90,12 +90,17 @@ const NotaItem = ({ nota, sesiones }: { nota: Nota; sesiones: Sesion[] }) => {
   );
 };
 
+/** Las más recientes; el resto, al pedirlas. */
+const VISIBLES = 3;
+
+/** El bloc de la psicóloga sobre una persona: escribir una nota y ver las anteriores. */
 const NotasTab = ({ perfil }: { perfil: Perfil }) => {
   const { data: notas = [], isLoading, error } = useNotas(perfil.id);
   const { data: sesiones = [] } = useSesiones(perfil.id);
   const crear = useCrearNota();
   const [texto, setTexto] = useState("");
   const [sesionId, setSesionId] = useState<string | null>(null);
+  const [todas, setTodas] = useState(false);
 
   const anadir = () => {
     if (!texto.trim()) return;
@@ -103,6 +108,7 @@ const NotasTab = ({ perfil }: { perfil: Perfil }) => {
       { perfil_id: perfil.id, contenido: texto.trim(), sesion_id: sesionId },
       {
         onSuccess: () => {
+          toast({ title: "Nota guardada" });
           setTexto("");
           setSesionId(null);
         },
@@ -115,7 +121,10 @@ const NotasTab = ({ perfil }: { perfil: Perfil }) => {
     <section className="bg-card border border-border rounded-2xl overflow-hidden">
       <div className="p-5 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h3 className="font-display text-sm font-semibold text-foreground">Bloc de notas (privado, solo el equipo)</h3>
+          <h3 className="font-display text-lg font-semibold text-foreground flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-yellow-100 text-yellow-800 flex items-center justify-center shrink-0"><NotebookPen className="w-5 h-5" aria-hidden="true" /></span>
+            <span>Notas de la psicóloga <span className="block font-body text-xs font-normal text-muted-foreground">Privadas: solo las ve el equipo, nunca la persona</span></span>
+          </h3>
           <p className="font-body text-xs text-muted-foreground">
             Último seguimiento: {perfil.ultimo_seguimiento_at ? fecha(perfil.ultimo_seguimiento_at) : "—"}
           </p>
@@ -124,9 +133,9 @@ const NotasTab = ({ perfil }: { perfil: Perfil }) => {
           aria-label="Nueva nota"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          rows={3}
-          placeholder="Nueva nota: impresiones, acuerdos, cosas a tener en cuenta…"
-          className={`${campo} resize-y`}
+          rows={4}
+          placeholder="Escribe aquí una nota: impresiones, acuerdos, cosas a tener en cuenta…"
+          className={`${campo} resize-y text-base`}
         />
         <div className="flex items-center gap-2 flex-wrap">
           <SelectorSesion sesiones={sesiones} value={sesionId} onChange={setSesionId} />
@@ -135,7 +144,7 @@ const NotasTab = ({ perfil }: { perfil: Perfil }) => {
             disabled={crear.isPending || !texto.trim()}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-foreground text-background font-body text-sm font-semibold hover:opacity-90 disabled:opacity-50"
           >
-            {crear.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Añadir nota
+            {crear.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Guardar nota
           </button>
         </div>
       </div>
@@ -147,7 +156,14 @@ const NotasTab = ({ perfil }: { perfil: Perfil }) => {
       ) : notas.length === 0 ? (
         <p className="px-5 py-4 border-t border-border font-body text-sm text-muted-foreground">Aún no hay notas.</p>
       ) : (
-        <ul>{notas.map((n) => <NotaItem key={n.id} nota={n} sesiones={sesiones} />)}</ul>
+        <>
+          <ul>{(todas ? notas : notas.slice(0, VISIBLES)).map((n) => <NotaItem key={n.id} nota={n} sesiones={sesiones} />)}</ul>
+          {notas.length > VISIBLES && (
+            <button onClick={() => setTodas(!todas)} aria-expanded={todas} className="w-full px-5 py-3 border-t border-border font-body text-sm font-semibold text-gold-texto hover:underline">
+              {todas ? "Ver solo las últimas" : `Ver las ${notas.length} notas`}
+            </button>
+          )}
+        </>
       )}
     </section>
   );
