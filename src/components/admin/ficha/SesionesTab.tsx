@@ -127,7 +127,7 @@ const FilaSesion = ({ sesion, perfil, numero }: { sesion: Sesion; perfil: Perfil
             {sesion.duracion_min} min
             {sesion.tipo === "primera" && <span className={`${badge} bg-gold/15 text-foreground border-gold/40`}>Primera sesión</span>}
             {sesion.tipo === "primera" && perfil.video_presentacion_path && (
-              <Link to="?tab=grabacion" className="inline-flex items-center gap-1 text-gold-texto hover:underline">
+              <Link to={`/admin/perfiles/${perfil.id}?tab=grabacion`} className="inline-flex items-center gap-1 text-gold-texto hover:underline">
                 <Video className="w-3 h-3" /> Grabación
               </Link>
             )}
