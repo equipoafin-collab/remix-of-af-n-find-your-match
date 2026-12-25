@@ -1,12 +1,10 @@
 import { Check, type LucideIcon } from "lucide-react";
 
 type Paso<Id extends string> = { id: Id; titulo: string; hecho: boolean; ahora: boolean; detalle: string | null };
-const COLUMNAS: Record<number, string> = { 7: "lg:grid-cols-7", 8: "lg:grid-cols-8" };
-
 /** Un camino paso a paso: verde lo hecho, rojo lo que toca ahora y gris lo que falta. En móvil, en filas de cuatro. */
 export function Pasos<Id extends string>({ pasos, iconos, etiqueta }: { pasos: Paso<Id>[]; iconos: Record<Id, LucideIcon>; etiqueta: string }) {
   return (
-    <ol className={`grid grid-cols-4 gap-y-4 ${COLUMNAS[pasos.length]}`} aria-label={etiqueta}>
+    <ol className="grid grid-cols-4 gap-y-4 lg:grid-cols-8" aria-label={etiqueta}>
       {pasos.map((x, i) => {
         const Icon: LucideIcon = iconos[x.id];
         const color = x.ahora ? "bg-[#FE4042] text-brand-navy ring-4 ring-[#FE4042]/25" : x.hecho ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground";
@@ -31,7 +29,7 @@ export function ContadorPasos<Id extends string>({ pasos, iconos, contar, elegid
   pasos: readonly { id: Id; titulo: string }[]; iconos: Record<Id, LucideIcon>; contar: (id: Id) => number; elegido: Id | null; elegir: (id: Id | null) => void;
 }) {
   return (
-    <div className={`grid grid-cols-4 gap-2 ${COLUMNAS[pasos.length]}`}>
+    <div className="grid grid-cols-4 gap-2 lg:grid-cols-8">
       {pasos.map(({ id, titulo }) => {
         const Icon: LucideIcon = iconos[id], n = contar(id);
         return (

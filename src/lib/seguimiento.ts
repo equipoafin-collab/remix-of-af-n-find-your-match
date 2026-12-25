@@ -82,7 +82,7 @@ function filaDe(m: MatchConPersonas, cita: number, archivada: boolean, informe: 
 
 /**
  * Una fila por pareja con su cita actual, y otra por cada cita anterior a la que aún le falte el informe.
- * Primero lo que hay que hacer, lo más antiguo antes; al final, quienes solo esperan al día de su cita.
+ * Lo pendiente, junto por paso y lo más antiguo antes; al final, quienes solo esperan al día de su cita.
  */
 export function seguimiento(matches: MatchConPersonas[], enviados: Enviado[], ahora = new Date()) {
   const porInformar = citasPorInformar(matches, enviados, ahora);
@@ -93,9 +93,10 @@ export function seguimiento(matches: MatchConPersonas[], enviados: Enviado[], ah
       filaDe(m, actual, false, suyos.find((p) => p.cita === actual) ?? null, enviados, ahora.getTime()),
     ];
   });
+  const orden = (f: FilaSeguimiento) => (f.espera ? PASOS_SEGUIMIENTO.length : PASOS_SEGUIMIENTO.findIndex((p) => p.id === f.ahora));
   const cuando = (f: FilaSeguimiento) => Date.parse(f.match.fecha_cita ?? f.match.created_at);
   return {
-    pendientes: filas.filter((f) => f.ahora).sort((x, y) => Number(x.espera) - Number(y.espera) || cuando(x) - cuando(y)),
+    pendientes: filas.filter((f) => f.ahora).sort((x, y) => orden(x) - orden(y) || cuando(x) - cuando(y)),
     terminadas: filas.filter((f) => !f.ahora).sort((x, y) => cuando(y) - cuando(x)),
   };
 }
