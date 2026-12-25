@@ -6,11 +6,12 @@ import CampanaAlertas from "./alertas/CampanaAlertas";
 import ElegirContrasena from "./ElegirContrasena";
 import {
   BadgeCheck, Brain, ChevronDown, CircleDashed, ClipboardCheck, ClipboardX, LayoutDashboard, Users, Heart, CheckCircle2, ClipboardList,
-  StickyNote, CreditCard, Settings, LogOut, Sparkles, ListChecks, Menu, MessagesSquare, Gamepad2, Zap,
+  StickyNote, CreditCard, Settings, LogOut, Sparkles, ListChecks, Menu, MessagesSquare, Gamepad2, Route, Zap,
 } from "lucide-react";
 
 const NAV = [
   { to: "/admin", end: true, icon: LayoutDashboard, label: "Dashboard" },
+  { to: "/admin/clientes", icon: Route, label: "Clientes" },
   { to: "/admin/pacientes", icon: Brain, label: "Mis sesiones" },
   { to: "/admin/perfiles", icon: Users, label: "Perfiles" },
   // Dentro de Perfiles, según si han pagado; `nivel` es la sangría.

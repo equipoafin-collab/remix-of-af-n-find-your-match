@@ -207,7 +207,7 @@ const SesionesTab = ({ perfil }: { perfil: Perfil }) => {
         <p className="px-5 py-4 border-t border-border font-body text-sm text-muted-foreground">Aún no hay sesiones. Programa la primera con "Nueva sesión".</p>
       ) : (
         <>
-        <ResumenGeneral perfilId={perfil.id} sesiones={sesiones} />
+        <div className="px-5 pb-5 empty:hidden"><ResumenGeneral perfilId={perfil.id} sesiones={sesiones} /></div>
         <ul>{sesiones.map((s) => <FilaSesion key={s.id} sesion={s} perfil={perfil} numero={hechas.indexOf(s) + 1} />)}</ul>
         </>
       )}

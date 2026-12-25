@@ -21,6 +21,7 @@ const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AccesoAdmin = lazy(() => import("./pages/AccesoAdmin"));
 const AdminLayout = lazy(() => import("./components/admin/AdminLayout"));
 const AdminDashboardHome = lazy(() => import("./pages/admin/Dashboard"));
+const Clientes = lazy(() => import("./pages/admin/Clientes"));
 const Pacientes = lazy(() => import("./pages/admin/Pacientes"));
 const PerfilesList = lazy(() => import("./pages/admin/PerfilesList"));
 const PerfilDetalle = lazy(() => import("./pages/admin/PerfilDetalle"));
@@ -95,6 +96,7 @@ const RouteViews = () => {
             <Route path="/admin/acceso" element={<AccesoAdmin />} />
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboardHome />} />
+              <Route path="clientes" element={<Clientes />} />
               <Route path="pacientes" element={<Pacientes />} />
               <Route path="perfiles" element={<FiltrosDeUrl><PerfilesList /></FiltrosDeUrl>} />
               <Route path="perfiles/:id" element={<PerfilDetalle />} />

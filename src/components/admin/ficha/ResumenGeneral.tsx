@@ -103,7 +103,7 @@ const ResumenGeneral = ({ perfilId, sesiones }: { perfilId: string; sesiones: Se
   };
 
   return (
-    <div className="mx-5 mb-5 rounded-2xl border-2 border-teal-200 bg-background p-5 space-y-4">
+    <div className="rounded-2xl border-2 border-teal-200 bg-background p-5 space-y-4">
       <div className="flex items-center gap-3 flex-wrap">
         <span className="w-11 h-11 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0"><Sparkles className="w-6 h-6" aria-hidden="true" /></span>
         <div className="flex-1 min-w-[180px]">
