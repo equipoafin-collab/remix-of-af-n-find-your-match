@@ -9,6 +9,7 @@ import type { FilaCamino } from "@/lib/caminoCliente";
 import { validarResumenGeneral } from "../../../../supabase/functions/_shared/resumenGeneral";
 import DetalleCliente from "./DetalleCliente";
 import { ICONO_PASO } from "./iconosPaso";
+import ParejasCliente from "./ParejasCliente";
 
 /** El resumen de todas sus sesiones, a la vista; si no está hecho, se hace desde aquí. */
 const ResumenCorto = ({ id, ultimaSesion }: { id: string; ultimaSesion: string }) => {
@@ -38,7 +39,7 @@ const ResumenCorto = ({ id, ultimaSesion }: { id: string; ultimaSesion: string }
 };
 
 /** Una persona con su camino: verde lo que ya ha hecho, rojo donde está ahora y gris lo que falta. */
-const TarjetaCamino = ({ fila: { cliente: p, camino, ultimaSesion } }: { fila: FilaCamino }) => {
+const TarjetaCamino = ({ fila: { cliente: p, camino, ultimaSesion, parejas } }: { fila: FilaCamino }) => {
   const [abierta, setAbierta] = useState(false);
   return (
     <article className="bg-card border border-border rounded-3xl p-5 space-y-5">
@@ -71,6 +72,7 @@ const TarjetaCamino = ({ fila: { cliente: p, camino, ultimaSesion } }: { fila: F
         })}
       </ol>
 
+      {parejas.parejas.length > 0 && <ParejasCliente nombre={p.nombre_completo.split(" ")[0]} resumen={parejas} />}
       {!abierta && ultimaSesion && <ResumenCorto id={p.id} ultimaSesion={ultimaSesion} />}
       {abierta && <DetalleCliente id={p.id} />}
       <button onClick={() => setAbierta(!abierta)} aria-expanded={abierta} className="inline-flex items-center gap-1 font-body text-sm font-semibold text-gold-texto hover:underline">

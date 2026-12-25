@@ -21,7 +21,7 @@ const Clientes = () => {
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-display text-3xl font-bold text-foreground flex items-center gap-2"><Camino className="w-7 h-7 text-gold" aria-hidden="true" /> Clientes</h1>
-          <p className="font-body text-sm text-muted-foreground mt-1">Los pasos que ha dado cada persona y el resumen de sus sesiones</p>
+          <p className="font-body text-sm text-muted-foreground mt-1">Los pasos que ha dado cada persona, sus matches, cómo han ido sus citas y el resumen de sus sesiones</p>
         </div>
         <label className="relative block w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />

@@ -1,7 +1,7 @@
 // El camino de cada cliente en Afín, paso a paso: qué ha hecho ya y qué le toca ahora.
 import type { MatchConPersonas } from "@/hooks/admin/useMatches";
 import type { Cliente, Sesion } from "@/types/admin";
-import { citasDe, quierenRepetir } from "./citas";
+import { citasDe, noRepiten, numeroCita, opinionesRecibidas, quierenRepetir } from "./citas";
 import { NOMBRE_COLOR, type Color } from "./coloresDisc";
 import { sesionesHechas } from "./ficha";
 
@@ -79,15 +79,48 @@ export function caminoDe(p: ClienteCamino, sesiones: SesionCamino[], matches: Ma
   return { ahora, siguiente, pasos: PASOS_CAMINO.map(({ id, titulo }) => ({ id, titulo, hecho: detalle[id] !== null, ahora: id === ahora, detalle: detalle[id] })) };
 }
 
+type Tono = "bien" | "mal" | "espera";
+
+/** Cómo está ahora la pareja, en pocas palabras. */
+function situacionPareja(m: MatchConPersonas, citas: number, t: number): [string, Tono] {
+  if (m.estado === "continuan") return ["Siguen juntos", "bien"];
+  if (noRepiten(m)) return ["No repiten", "mal"];
+  if (m.estado === "cerrado") return [citas ? "Cerrado" : "Cerrado sin cita", "mal"];
+  if (quierenRepetir(m, new Date(t))) return ["Los dos quieren repetir", "bien"];
+  if (m.estado === "cita_realizada" || m.estado === "feedback_registrado") return ["Falta saber si repiten", "espera"];
+  if (m.fecha_cita) return Date.parse(m.fecha_cita) > t ? [`Cita el ${dia(m.fecha_cita)}`, "espera"] : ["Falta confirmar si quedaron", "espera"];
+  return [numeroCita(m) > 1 ? `Pendiente de su ${numeroCita(m)}.ª cita` : "Pendiente de cita", "espera"];
+}
+
+/** Los matches que se le han propuesto y cómo ha ido cada cita: lo que dijo ella y lo que dijo la otra persona. */
+export function resumenParejas(matches: MatchConPersonas[], perfilId: string, fecha = new Date()) {
+  const { hechas, media } = citasDe(matches, perfilId, fecha);
+  const opinion = (m: MatchConPersonas, l: "a" | "b") => ({ nota: m[`valoracion_${l}`], comentario: m[`feedback_${l}`]?.trim() || null, repite: m[`quiere_repetir_${l}`] });
+  return {
+    citas: hechas.length, media, mediaRecibida: opinionesRecibidas(hechas).media,
+    parejas: matches.map((m) => {
+      const suyas = hechas.filter((c) => c.match.id === m.id);
+      const [situacion, tono] = situacionPareja(m, suyas.length, fecha.getTime());
+      return {
+        id: m.id, propuesto: m.created_at, otra: m.perfil_a === perfilId ? m.b : m.a, situacion, tono,
+        citas: suyas.map(({ match, cita, lado: l }) => ({ cita, fecha: match.fecha_cita, lugar: match.lugar, suya: opinion(match, l), otra: opinion(match, l === "a" ? "b" : "a") })),
+      };
+    }),
+  };
+}
+export type ResumenParejas = ReturnType<typeof resumenParejas>;
+
 const dados = (c: Camino) => c.pasos.filter((x) => x.hecho).length;
 
 /** Los caminos de todos, los activos y los que van más avanzados primero, con la fecha de su última sesión hecha. */
 export function caminosDe(clientes: ClienteCamino[], sesiones: SesionCamino[], matches: MatchConPersonas[], fecha = new Date()) {
   return clientes.map((cliente) => {
     const suyas = sesiones.filter((s) => s.perfil_id === cliente.id);
+    const susMatches = matches.filter((m) => m.perfil_a === cliente.id || m.perfil_b === cliente.id);
     return {
       cliente, ultimaSesion: sesionesHechas(suyas).at(-1)?.fecha_hora ?? null,
-      camino: caminoDe(cliente, suyas, matches.filter((m) => m.perfil_a === cliente.id || m.perfil_b === cliente.id), fecha),
+      camino: caminoDe(cliente, suyas, susMatches, fecha),
+      parejas: resumenParejas(susMatches, cliente.id, fecha),
     };
   }).sort((a, b) => Number(b.cliente.estado_cliente === "activo") - Number(a.cliente.estado_cliente === "activo") || dados(b.camino) - dados(a.camino) || Date.parse(b.cliente.created_at) - Date.parse(a.cliente.created_at));
 }

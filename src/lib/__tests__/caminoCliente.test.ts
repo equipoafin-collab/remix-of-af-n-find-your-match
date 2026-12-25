@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caminoDe, caminosDe, type ClienteCamino } from "@/lib/caminoCliente";
+import { caminoDe, caminosDe, resumenParejas, type ClienteCamino } from "@/lib/caminoCliente";
 import type { MatchConPersonas } from "@/hooks/admin/useMatches";
 
 const HOY = new Date("2026-12-25T12:00:00Z");
@@ -53,4 +53,26 @@ describe("caminoDe", () => {
 it("caminosDe pone primero a los activos y más avanzados y reparte a cada uno lo suyo", () => {
   const filas = caminosDe([cliente({ id: "x", estado_cliente: "baja", created_at: dias(0) }), cliente({ id: "nuevo", pagos: [], created_at: dias(0) }), cliente()], [sesion(-5), sesion(-2)], [], HOY);
   expect(filas.map((f) => [f.cliente.id, f.ultimaSesion])).toEqual([["yo", dias(-2)], ["nuevo", null], ["x", null]]);
+});
+
+describe("resumenParejas", () => {
+  it("cuenta cada cita con lo que dijo cada lado, también las anteriores de la misma pareja", () => {
+    const anterior = { fecha_cita: dias(-20), lugar: "Café", feedback_at: dias(-19), feedback_a: "Bien", valoracion_a: 3, quiere_repetir_a: true, feedback_b: " Genial ", valoracion_b: 5, quiere_repetir_b: true };
+    const r = resumenParejas([match({ id: "m1", estado: "cerrado", fecha_cita: dias(-2), citas_anteriores: [anterior], valoracion_a: 4, valoracion_b: 2, quiere_repetir_a: true, quiere_repetir_b: false })], "yo", HOY);
+    expect(r).toMatchObject({ citas: 2, media: 3.5, mediaRecibida: 3.5 });
+    expect(r.parejas[0]).toMatchObject({ situacion: "No repiten", tono: "mal", otra: { nombre_completo: "Andrés Invento" } });
+    expect(r.parejas[0].citas.map((c) => [c.cita, c.suya.nota, c.suya.comentario, c.otra.nota])).toEqual([[2, 2, null, 4], [1, 5, "Genial", 3]]);
+  });
+
+  it("dice cómo está cada pareja", () => {
+    const situacion = (c: Partial<MatchConPersonas>) => resumenParejas([match(c)], "yo", HOY).parejas[0].situacion;
+    expect(situacion({})).toBe("Pendiente de cita");
+    expect(situacion({ citas_anteriores: [{ fecha_cita: dias(-9) }] })).toBe("Pendiente de su 2.ª cita");
+    expect(situacion({ estado: "cita_agendada", fecha_cita: dias(2) })).toBe("Cita el 27 dic");
+    expect(situacion({ estado: "cita_agendada", fecha_cita: dias(-1) })).toBe("Falta confirmar si quedaron");
+    expect(situacion({ estado: "cita_realizada", fecha_cita: dias(-1), quiere_repetir_a: true })).toBe("Falta saber si repiten");
+    expect(situacion({ estado: "feedback_registrado", fecha_cita: dias(-1), quiere_repetir_a: true, quiere_repetir_b: true })).toBe("Los dos quieren repetir");
+    expect(situacion({ estado: "continuan", fecha_cita: dias(-1) })).toBe("Siguen juntos");
+    expect(situacion({ estado: "cerrado" })).toBe("Cerrado sin cita");
+  });
 });
