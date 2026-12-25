@@ -34,7 +34,7 @@ const Innegociables = ({ perfil }: { perfil: Perfil }) => {
 
 type Persona = PersonaInnegociable & { nombre_completo: string; disc_perfil: string | null };
 
-const TIPO_PAREJA = { preferida: "Pareja preferida", vecina: "Colores vecinos", igual: "Mismo color", opuesta: "Colores opuestos" };
+export const TIPO_PAREJA = { preferida: "Pareja preferida", vecina: "Colores vecinos", igual: "Mismo color", opuesta: "Colores opuestos" };
 
 /** Los colores del DISC de los dos: qué aportan juntos y qué cuidar. */
 const Colores = ({ a, b }: { a: Persona; b: Persona }) => {

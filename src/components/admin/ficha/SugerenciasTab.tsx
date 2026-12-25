@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Sparkles, Loader2, AlertTriangle, RefreshCw, Check, X, Heart } from "lucide-react";
+import { Sparkles, Loader2, AlertTriangle, RefreshCw, Heart } from "lucide-react";
 import FotoPerfil from "@/components/admin/FotoPerfil";
 import { PlanBadge } from "@/components/admin/Badges";
 import type { Perfil } from "@/types/admin";
 import { NOMBRES_DIMENSION } from "@/lib/profileMatching";
-import { MOTIVOS_RECHAZO as MOTIVOS } from "../../../../supabase/functions/_shared/aprendizaje";
+import { conNombres } from "@/lib/matches";
 import { CruceInnegociables } from "./Innegociables";
+import DecidirSugerencia from "./DecidirSugerencia";
 import AprendizajeCliente from "./AprendizajeCliente";
 import RondaPropuestas from "./RondaPropuestas";
 import { useRondas } from "@/hooks/admin/usePropuestas";
 import {
   useCalculoAutomatico,
-  useDecidirSugerencia,
   useRecalcularSugerencias,
   useSugerencias,
   type Sugerencia,
@@ -24,9 +24,6 @@ const FILTROS = [
   { estado: "rechazada", label: "Rechazadas", vacio: "Aún no has rechazado ninguna sugerencia." },
 ] as const;
 
-// Chips de la sección 3.2; se guardan en motivo_decision ("Distancia, Edad — texto") y el aprendizaje los lee (T5.3).
-const MOTIVOS_RECHAZO = Object.keys(MOTIVOS);
-
 const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }) : "");
 
 const colorScore = (score: number) =>
@@ -36,21 +33,13 @@ const colorScore = (score: number) =>
 export const TarjetaSugerencia = ({ s, perfilId, cliente, elegidaEl, destacada = false }: {
   s: Sugerencia; perfilId: string; cliente: ComponentProps<typeof CruceInnegociables>["a"] | null; elegidaEl?: string; destacada?: boolean;
 }) => {
-  const decidir = useDecidirSugerencia();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Abajo y no al centro: arriba la tapa la cabecera fija de la ficha.
     if (destacada) ref.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [destacada]);
-  const [rechazando, setRechazando] = useState(false);
-  const [motivos, setMotivos] = useState<string[]>([]);
-  const [texto, setTexto] = useState("");
   const c = s.candidato;
   const desglose = (s.desglose ?? {}) as Record<string, number>;
-
-  const alternarMotivo = (m: string) => setMotivos((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]));
-  const rechazar = () =>
-    decidir.mutate({ id: s.id, perfilId, estado: "rechazada", motivo: [motivos.join(", "), texto.trim()].filter(Boolean).join(" — ") || null });
 
   return (
     <div ref={ref} className={`bg-background border border-border rounded-xl p-4 space-y-3 ${destacada ? "ring-2 ring-gold" : ""}`}>
@@ -83,11 +72,11 @@ export const TarjetaSugerencia = ({ s, perfilId, cliente, elegidaEl, destacada =
       {(s.motivos.length > 0 || s.riesgos.length > 0) && (
         <div className="flex flex-wrap gap-1.5">
           {s.motivos.map((m) => (
-            <span key={m} className="px-2 py-0.5 rounded-full text-[11px] font-body bg-emerald-50 text-emerald-700 border border-emerald-200">✓ {m}</span>
+            <span key={m} className="px-2 py-0.5 rounded-full text-[11px] font-body bg-emerald-50 text-emerald-700 border border-emerald-200">✓ {conNombres(m, cliente, c)}</span>
           ))}
           {s.riesgos.map((r) => (
             <span key={r} className="px-2 py-0.5 rounded-full text-[11px] font-body bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1">
-              <AlertTriangle className="w-2.5 h-2.5" /> {r}
+              <AlertTriangle className="w-2.5 h-2.5" /> {conNombres(r, cliente, c)}
             </span>
           ))}
         </div>
@@ -112,55 +101,8 @@ export const TarjetaSugerencia = ({ s, perfilId, cliente, elegidaEl, destacada =
           {s.estado === "aceptada" ? "Aceptada" : "Rechazada"} el {fecha(s.decidido_at)}
           {s.motivo_decision && ` · ${s.motivo_decision}`}
         </p>
-      ) : rechazando ? (
-        <div className="space-y-2 border-t border-border pt-3">
-          <p className="font-body text-xs font-medium text-foreground">¿Por qué no encaja? (opcional)</p>
-          <div className="flex flex-wrap gap-1.5">
-            {MOTIVOS_RECHAZO.map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => alternarMotivo(m)}
-                className={`px-2.5 py-1 rounded-full text-xs font-body border transition-colors ${motivos.includes(m) ? "bg-rose-600 text-white border-rose-600" : "bg-card text-foreground border-border hover:border-rose-300"}`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-          <input
-            aria-label="Otro motivo de rechazo"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            maxLength={300}
-            placeholder="Otro motivo…"
-            className="w-full px-3 py-2 rounded-lg border border-border bg-card font-body text-sm"
-          />
-          <div className="flex justify-end gap-2">
-            <button onClick={() => setRechazando(false)} className="px-3 py-1.5 rounded-lg border border-border font-body text-sm text-muted-foreground hover:text-foreground">
-              Cancelar
-            </button>
-            <button onClick={rechazar} disabled={decidir.isPending} className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-body text-sm font-semibold disabled:opacity-50">
-              Confirmar rechazo
-            </button>
-          </div>
-        </div>
       ) : (
-        <div className="flex gap-2">
-          <button
-            onClick={() => decidir.mutate({ id: s.id, perfilId, estado: "aceptada", motivo: null })}
-            disabled={decidir.isPending}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 text-white font-body text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50"
-          >
-            <Check className="w-4 h-4" /> Aprobar
-          </button>
-          <button
-            onClick={() => setRechazando(true)}
-            disabled={decidir.isPending}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-rose-200 text-rose-700 font-body text-sm font-semibold hover:bg-rose-50 disabled:opacity-50"
-          >
-            <X className="w-4 h-4" /> Rechazar
-          </button>
-        </div>
+        <DecidirSugerencia id={s.id} perfilId={perfilId} />
       )}
     </div>
   );

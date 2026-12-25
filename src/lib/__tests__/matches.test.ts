@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avisoInforme, avisoNuevoMatch, avisoPersona, embudoMatches, nuevoMatchManual, parejasPorAprobar, pasosMatch } from "@/lib/matches";
+import { avisoInforme, avisoNuevoMatch, avisoPersona, embudoMatches, nuevoMatchManual, parejasPorAprobar, pasosMatch, conNombres, grupoAfinidad } from "@/lib/matches";
 import type { MatchEstado } from "@/types/admin";
 
 describe("embudoMatches", () => {
@@ -76,4 +76,16 @@ describe("pasosMatch y avisoInforme", () => {
     expect(avisoInforme("Ana Ruiz")).toMatch(/^Hola, Ana:[\s\S]*PDF/);
     expect(avisoInforme("Ana Ruiz")).not.toContain("http");
   });
+});
+
+it("conNombres pone el nombre de cada uno y no toca lo demás", () => {
+  const a = { nombre_completo: "Laura Ejemplo" }, b = { nombre_completo: "Carlos Prueba" };
+  expect(conNombres("Cumple lo que A prefiere en mascotas", a, b)).toBe("Cumple lo que Laura prefiere en mascotas");
+  expect(conNombres("Sin dato para comprobar lo que pide B: tabaco", a, b)).toBe("Sin dato para comprobar lo que pide Carlos: tabaco");
+  expect(conNombres("A los dos les gusta viajar", a, b)).toBe("A los dos les gusta viajar");
+  expect(conNombres("lo que A prefiere", null, b)).toBe("lo que A prefiere");
+});
+
+it("grupoAfinidad reparte por porcentaje", () => {
+  expect([100, 80, 79, 60, 59, 0].map((n) => grupoAfinidad(n).id)).toEqual(["mucho", "mucho", "bien", "bien", "dudas", "dudas"]);
 });

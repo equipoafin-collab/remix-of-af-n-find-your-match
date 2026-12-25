@@ -87,3 +87,19 @@ export function pasosMatch(m: { avisado_a_at: string | null; avisado_b_at: strin
   const seConocen = !!m.fecha_cita || citasAnteriores(m).length > 0;
   return { avisados: seConocen ? 2 : [m.avisado_a_at, m.avisado_b_at].filter(Boolean).length, informe: !!m.informe_enviado_at };
 }
+
+type ConNombre = { nombre_completo: string } | null | undefined;
+/** Los motivos del matching llaman A al cliente y B al candidato («lo que A prefiere», «lo que pide B»): aquí, por su nombre. */
+export const conNombres = (texto: string, a: ConNombre, b: ConNombre) =>
+  texto.replace(/(lo que (?:pide )?)([AB])(?=\s|:|$)/g, (todo, antes, letra) => {
+    const nombre = (letra === "A" ? a : b)?.nombre_completo.trim().split(/\s+/)[0];
+    return nombre ? antes + nombre : todo;
+  });
+
+/** Los tres grupos de Compatibilidades, por su porcentaje. */
+export const GRUPOS_AFINIDAD = [
+  { id: "mucho", titulo: "Encajan mucho", desde: 80 },
+  { id: "bien", titulo: "Encajan bien", desde: 60 },
+  { id: "dudas", titulo: "Con dudas", desde: 0 },
+] as const;
+export const grupoAfinidad = (score: number) => GRUPOS_AFINIDAD.find((g) => score >= g.desde) ?? GRUPOS_AFINIDAD[2];

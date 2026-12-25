@@ -43,7 +43,7 @@ export function innegociablesDe(p: PersonaInnegociable): Innegociable[] {
 export const cumpleInnegociables = (quien: PersonaInnegociable, otro: PersonaInnegociable) =>
   innegociablesDe(quien).map((i) => {
     const valor = valorDe(otro, i.clave);
-    return { id: i.id, etiqueta: i.etiqueta, texto: i.texto, cumple: valor === null ? null : i.acepta(valor) };
+    return { id: i.id, clave: i.clave, etiqueta: i.etiqueta, texto: i.texto, cumple: valor === null ? null : i.acepta(valor) };
   });
 
 /** Lo que se respeta siempre, lo pida o no: a quién busca, la edad y la zona. */
