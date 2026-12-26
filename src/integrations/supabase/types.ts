@@ -350,6 +350,62 @@ export type Database = {
         }
         Relationships: []
       }
+      emails_enviados: {
+        Row: {
+          created_at: string
+          enviado_at: string | null
+          error: string | null
+          estado: string
+          id: string
+          match_id: string
+          perfil_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enviado_at?: string | null
+          error?: string | null
+          estado?: string
+          id?: string
+          match_id: string
+          perfil_id: string
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          enviado_at?: string | null
+          error?: string | null
+          estado?: string
+          id?: string
+          match_id?: string
+          perfil_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emails_enviados_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emails_enviados_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emails_enviados_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: false
+            referencedRelation: "v_clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       encuesta_envios: {
         Row: {
           created_at: string
@@ -728,6 +784,9 @@ export type Database = {
       }
       matches: {
         Row: {
+          avisado_a_at: string | null
+          avisado_b_at: string | null
+          citas_anteriores: NonNullable<Json>
           created_at: string
           estado: Database["public"]["Enums"]["match_estado"]
           fecha_cita: string | null
@@ -739,6 +798,8 @@ export type Database = {
           id: string
           informe: Json | null
           informe_enviado_at: string | null
+          llamado_a_at: string | null
+          llamado_b_at: string | null
           lugar: string | null
           motivos_cliente: string[]
           perfil_a: string
@@ -755,6 +816,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avisado_a_at?: string | null
+          avisado_b_at?: string | null
+          citas_anteriores?: NonNullable<Json>
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
           fecha_cita?: string | null
@@ -766,6 +830,8 @@ export type Database = {
           id?: string
           informe?: Json | null
           informe_enviado_at?: string | null
+          llamado_a_at?: string | null
+          llamado_b_at?: string | null
           lugar?: string | null
           motivos_cliente?: string[]
           perfil_a: string
@@ -781,6 +847,9 @@ export type Database = {
           valoracion_b?: number | null
         }
         Update: {
+          avisado_a_at?: string | null
+          avisado_b_at?: string | null
+          citas_anteriores?: NonNullable<Json>
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
           fecha_cita?: string | null
@@ -792,6 +861,8 @@ export type Database = {
           id?: string
           informe?: Json | null
           informe_enviado_at?: string | null
+          llamado_a_at?: string | null
+          llamado_b_at?: string | null
           lugar?: string | null
           motivos_cliente?: string[]
           perfil_a?: string
@@ -1902,6 +1973,7 @@ export type Database = {
         Args: { _franja: string; _match_id: string }
         Returns: undefined
       }
+      aceptar_repetir_cita: { Args: { _match_id: string }; Returns: undefined }
       actualizar_mi_perfil: { Args: { _cambios: Json }; Returns: string[] }
       anotar_lectura: {
         Args: { _accion: string; _perfil_ids: string[] }
@@ -2105,6 +2177,9 @@ export type Database = {
       match_para_agendar: {
         Args: { _match_id: string; _perfil_id: string }
         Returns: {
+          avisado_a_at: string | null
+          avisado_b_at: string | null
+          citas_anteriores: NonNullable<Json>
           created_at: string
           estado: Database["public"]["Enums"]["match_estado"]
           fecha_cita: string | null
@@ -2116,6 +2191,8 @@ export type Database = {
           id: string
           informe: Json | null
           informe_enviado_at: string | null
+          llamado_a_at: string | null
+          llamado_b_at: string | null
           lugar: string | null
           motivos_cliente: string[]
           perfil_a: string

@@ -85,6 +85,34 @@
       "when": 1797962031240,
       "tag": "0011_reto_semanal_tres_preguntas",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798286787151,
+      "tag": "0012_repetir_cita",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798286796127,
+      "tag": "0013_avisos_y_llamadas_match",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798286804893,
+      "tag": "0014_correos_match",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798286814218,
+      "tag": "0015_no_repiten",
+      "breakpoints": true
     }
   ]
 }
