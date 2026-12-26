@@ -4,7 +4,7 @@ import { Check, CreditCard, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { crearPagoWeb, usePrecios, type PlanWeb } from "@/hooks/cliente/pagoWeb";
-import { RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
+import { PAGOS_ACTIVOS, RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
 
 const PLANES: { id: PlanWeb; nombre: string; incluye: string[] }[] = [
   {
@@ -41,6 +41,7 @@ const ElegirPlan = ({ inicial, onVolver }: { inicial: PlanWeb | null; onVolver: 
     onError: (e) => toast({ title: "No se ha podido abrir el pago", description: e.message, variant: "destructive" }),
   });
 
+  if (!PAGOS_ACTIVOS) return (<div className="space-y-5 text-center"><p className="font-body text-sm text-muted-foreground">Antes de contratar hablamos contigo: te explicamos los planes y resolvemos tus dudas, gratis y sin compromiso.</p><a href={RESERVA_DESCUBRIMIENTO} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center rounded-full bg-foreground px-6 font-body text-sm text-background">Reservar mi llamada gratis</a></div>);
   if (precios.isPending) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto" aria-label="Cargando" />;
   if (precios.isError) {
     return (

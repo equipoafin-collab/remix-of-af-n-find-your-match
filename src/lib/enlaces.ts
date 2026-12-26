@@ -1,6 +1,7 @@
 // T10.3 · Direcciones externas en un solo sitio: las citas de cal.com (cuenta equipo-afin).
 
 /** Sesión de descubrimiento, gratis: Precios, final del test DISC y "aún no hemos hablado contigo" al elegir plan. */
+export const PAGOS_ACTIVOS: boolean = false; // true cuando Stripe pase a modo real
 export const RESERVA_DESCUBRIMIENTO = "https://cal.com/equipo-afin/descubrimiento";
 
 /**

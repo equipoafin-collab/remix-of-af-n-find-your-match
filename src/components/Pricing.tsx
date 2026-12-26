@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
+import { PAGOS_ACTIVOS, RESERVA_DESCUBRIMIENTO } from "@/lib/enlaces";
 import { PRECIOS_PUBLICOS } from "@/lib/preciosPublicos";
 import { Etiqueta, Frase, Rotulador, Seccion, Titular, VerMas } from "@/components/Seccion";
 
@@ -56,8 +56,8 @@ const PlanEscondido = ({ plan }: { plan: (typeof plans)[number] }) => {
             </li>
           ))}
         </ul>
-        <button onClick={() => navigate(`/perfil?plan=${plan.name.toLowerCase()}`)} className="afin-postit afin-postit-naranja afin-postit-quieto afin-postit-3 min-h-14 w-full px-5 pb-2 pt-4 text-2xl">
-          {plan.cta}
+        <button onClick={() => { if (PAGOS_ACTIVOS) navigate(`/perfil?plan=${plan.name.toLowerCase()}`); else window.open(RESERVA_DESCUBRIMIENTO, "_blank", "noopener"); }} className="afin-postit afin-postit-naranja afin-postit-quieto afin-postit-3 min-h-14 w-full px-5 pb-2 pt-4 text-2xl">
+          {PAGOS_ACTIVOS ? plan.cta : "Reservar llamada gratis"}
         </button>
         <button type="button" onClick={() => setAbierto(false)} className="mx-auto mt-4 min-h-11 font-body text-sm underline decoration-dotted underline-offset-4">
           Ocultar precio
