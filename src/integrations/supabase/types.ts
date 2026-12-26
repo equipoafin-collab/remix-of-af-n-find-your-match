@@ -350,74 +350,6 @@ export type Database = {
         }
         Relationships: []
       }
-      emails_enviados: {
-        Row: {
-          a_mano: boolean
-          cita: number
-          created_at: string
-          enviado_at: string | null
-          error: string | null
-          estado: string
-          fecha_sesion: string | null
-          id: string
-          match_id: string | null
-          perfil_id: string
-          sesion_id: string | null
-          tipo: string
-        }
-        ComputedFields: never
-        Insert: {
-          a_mano?: boolean
-          cita?: number
-          created_at?: string
-          enviado_at?: string | null
-          error?: string | null
-          estado?: string
-          id?: string
-          fecha_sesion?: string | null
-          match_id?: string | null
-          perfil_id: string
-          sesion_id?: string | null
-          tipo: string
-        }
-        Update: {
-          a_mano?: boolean
-          cita?: number
-          created_at?: string
-          enviado_at?: string | null
-          error?: string | null
-          estado?: string
-          id?: string
-          fecha_sesion?: string | null
-          match_id?: string | null
-          perfil_id?: string
-          sesion_id?: string | null
-          tipo?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "emails_enviados_match_id_fkey"
-            columns: ["match_id"]
-            isOneToOne: false
-            referencedRelation: "matches"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "emails_enviados_perfil_id_fkey"
-            columns: ["perfil_id"]
-            isOneToOne: false
-            referencedRelation: "perfiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "emails_enviados_sesion_id_fkey"
-            columns: ["sesion_id"]
-            isOneToOne: false
-            referencedRelation: "sesiones"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       encuesta_envios: {
         Row: {
           created_at: string
@@ -796,9 +728,6 @@ export type Database = {
       }
       matches: {
         Row: {
-          avisado_a_at: string | null
-          avisado_b_at: string | null
-          citas_anteriores: Json
           created_at: string
           estado: Database["public"]["Enums"]["match_estado"]
           fecha_cita: string | null
@@ -810,8 +739,6 @@ export type Database = {
           id: string
           informe: Json | null
           informe_enviado_at: string | null
-          llamado_a_at: string | null
-          llamado_b_at: string | null
           lugar: string | null
           motivos_cliente: string[]
           perfil_a: string
@@ -828,9 +755,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          avisado_a_at?: string | null
-          avisado_b_at?: string | null
-          citas_anteriores?: Json
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
           fecha_cita?: string | null
@@ -842,8 +766,6 @@ export type Database = {
           id?: string
           informe?: Json | null
           informe_enviado_at?: string | null
-          llamado_a_at?: string | null
-          llamado_b_at?: string | null
           lugar?: string | null
           motivos_cliente?: string[]
           perfil_a: string
@@ -859,9 +781,6 @@ export type Database = {
           valoracion_b?: number | null
         }
         Update: {
-          avisado_a_at?: string | null
-          avisado_b_at?: string | null
-          citas_anteriores?: Json
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
           fecha_cita?: string | null
@@ -873,8 +792,6 @@ export type Database = {
           id?: string
           informe?: Json | null
           informe_enviado_at?: string | null
-          llamado_a_at?: string | null
-          llamado_b_at?: string | null
           lugar?: string | null
           motivos_cliente?: string[]
           perfil_a?: string
@@ -1726,46 +1643,6 @@ export type Database = {
         }
         Relationships: []
       }
-      resumenes_generales: {
-        Row: {
-          huella: string
-          perfil_id: string
-          resumen: Json
-          revisado: boolean
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          huella: string
-          perfil_id: string
-          resumen: Json
-          revisado?: boolean
-          updated_at?: string
-        }
-        Update: {
-          huella?: string
-          perfil_id?: string
-          resumen?: Json
-          revisado?: boolean
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "resumenes_generales_perfil_id_fkey"
-            columns: ["perfil_id"]
-            isOneToOne: true
-            referencedRelation: "perfiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "resumenes_generales_perfil_id_fkey"
-            columns: ["perfil_id"]
-            isOneToOne: true
-            referencedRelation: "v_clientes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       sesiones: {
         Row: {
           created_at: string
@@ -2021,7 +1898,6 @@ export type Database = {
       }
     }
     Functions: {
-      aceptar_repetir_cita: { Args: { _match_id: string }; Returns: undefined }
       aceptar_cita: {
         Args: { _franja: string; _match_id: string }
         Returns: undefined
@@ -2202,22 +2078,6 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      leer_resumen_general: {
-        Args: { _perfil_id: string }
-        Returns: {
-          huella: string
-          perfil_id: string
-          resumen: Json
-          revisado: boolean
-          updated_at: string
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "resumenes_generales"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
       leer_sesiones: {
         Args: { _perfil_id: string }
         Returns: {
@@ -2256,8 +2116,6 @@ export type Database = {
           id: string
           informe: Json | null
           informe_enviado_at: string | null
-          llamado_a_at: string | null
-          llamado_b_at: string | null
           lugar: string | null
           motivos_cliente: string[]
           perfil_a: string
