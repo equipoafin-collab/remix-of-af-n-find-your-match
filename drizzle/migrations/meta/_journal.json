@@ -113,6 +113,20 @@
       "when": 1798286814218,
       "tag": "0015_no_repiten",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798286885645,
+      "tag": "0016_historial_correos",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798286894616,
+      "tag": "0017_resumen_general",
+      "breakpoints": true
     }
   ]
 }

@@ -352,34 +352,46 @@ export type Database = {
       }
       emails_enviados: {
         Row: {
+          a_mano: boolean
+          cita: number
           created_at: string
           enviado_at: string | null
           error: string | null
           estado: string
+          fecha_sesion: string | null
           id: string
-          match_id: string
+          match_id: string | null
           perfil_id: string
+          sesion_id: string | null
           tipo: string
         }
         ComputedFields: never
         Insert: {
+          a_mano?: boolean
+          cita?: number
           created_at?: string
           enviado_at?: string | null
           error?: string | null
           estado?: string
+          fecha_sesion?: string | null
           id?: string
-          match_id: string
+          match_id?: string | null
           perfil_id: string
+          sesion_id?: string | null
           tipo: string
         }
         Update: {
+          a_mano?: boolean
+          cita?: number
           created_at?: string
           enviado_at?: string | null
           error?: string | null
           estado?: string
+          fecha_sesion?: string | null
           id?: string
-          match_id?: string
+          match_id?: string | null
           perfil_id?: string
+          sesion_id?: string | null
           tipo?: string
         }
         Relationships: [
@@ -402,6 +414,13 @@ export type Database = {
             columns: ["perfil_id"]
             isOneToOne: false
             referencedRelation: "v_clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emails_enviados_sesion_id_fkey"
+            columns: ["sesion_id"]
+            isOneToOne: false
+            referencedRelation: "sesiones"
             referencedColumns: ["id"]
           },
         ]
@@ -1698,6 +1717,46 @@ export type Database = {
           },
         ]
       }
+      resumenes_generales: {
+        Row: {
+          huella: string
+          perfil_id: string
+          resumen: NonNullable<Json>
+          revisado: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          huella: string
+          perfil_id: string
+          resumen: NonNullable<Json>
+          revisado?: boolean
+          updated_at?: string
+        }
+        Update: {
+          huella?: string
+          perfil_id?: string
+          resumen?: NonNullable<Json>
+          revisado?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resumenes_generales_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: true
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resumenes_generales_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: true
+            referencedRelation: "v_clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       secretos_internos: {
         Row: {
           clave: string
@@ -2146,6 +2205,22 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "notas_privadas"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      leer_resumen_general: {
+        Args: { _perfil_id: string }
+        Returns: {
+          huella: string
+          perfil_id: string
+          resumen: NonNullable<Json>
+          revisado: boolean
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "resumenes_generales"
           isOneToOne: false
           isSetofReturn: true
         }
