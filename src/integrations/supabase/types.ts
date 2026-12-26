@@ -373,8 +373,8 @@ export type Database = {
           enviado_at?: string | null
           error?: string | null
           estado?: string
-          id?: string
           fecha_sesion?: string | null
+          id?: string
           match_id?: string | null
           perfil_id: string
           sesion_id?: string | null
@@ -387,8 +387,8 @@ export type Database = {
           enviado_at?: string | null
           error?: string | null
           estado?: string
-          id?: string
           fecha_sesion?: string | null
+          id?: string
           match_id?: string | null
           perfil_id?: string
           sesion_id?: string | null
@@ -407,6 +407,13 @@ export type Database = {
             columns: ["perfil_id"]
             isOneToOne: false
             referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emails_enviados_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: false
+            referencedRelation: "v_clientes"
             referencedColumns: ["id"]
           },
           {
@@ -798,7 +805,7 @@ export type Database = {
         Row: {
           avisado_a_at: string | null
           avisado_b_at: string | null
-          citas_anteriores: Json
+          citas_anteriores: NonNullable<Json>
           created_at: string
           estado: Database["public"]["Enums"]["match_estado"]
           fecha_cita: string | null
@@ -830,7 +837,7 @@ export type Database = {
         Insert: {
           avisado_a_at?: string | null
           avisado_b_at?: string | null
-          citas_anteriores?: Json
+          citas_anteriores?: NonNullable<Json>
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
           fecha_cita?: string | null
@@ -861,7 +868,7 @@ export type Database = {
         Update: {
           avisado_a_at?: string | null
           avisado_b_at?: string | null
-          citas_anteriores?: Json
+          citas_anteriores?: NonNullable<Json>
           created_at?: string
           estado?: Database["public"]["Enums"]["match_estado"]
           fecha_cita?: string | null
@@ -1710,27 +1717,11 @@ export type Database = {
           },
         ]
       }
-      secretos_internos: {
-        Row: {
-          clave: string
-          valor: string
-        }
-        ComputedFields: never
-        Insert: {
-          clave: string
-          valor: string
-        }
-        Update: {
-          clave?: string
-          valor?: string
-        }
-        Relationships: []
-      }
       resumenes_generales: {
         Row: {
           huella: string
           perfil_id: string
-          resumen: Json
+          resumen: NonNullable<Json>
           revisado: boolean
           updated_at: string
         }
@@ -1738,14 +1729,14 @@ export type Database = {
         Insert: {
           huella: string
           perfil_id: string
-          resumen: Json
+          resumen: NonNullable<Json>
           revisado?: boolean
           updated_at?: string
         }
         Update: {
           huella?: string
           perfil_id?: string
-          resumen?: Json
+          resumen?: NonNullable<Json>
           revisado?: boolean
           updated_at?: string
         }
@@ -1765,6 +1756,22 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      secretos_internos: {
+        Row: {
+          clave: string
+          valor: string
+        }
+        ComputedFields: never
+        Insert: {
+          clave: string
+          valor: string
+        }
+        Update: {
+          clave?: string
+          valor?: string
+        }
+        Relationships: []
       }
       sesiones: {
         Row: {
@@ -2021,11 +2028,11 @@ export type Database = {
       }
     }
     Functions: {
-      aceptar_repetir_cita: { Args: { _match_id: string }; Returns: undefined }
       aceptar_cita: {
         Args: { _franja: string; _match_id: string }
         Returns: undefined
       }
+      aceptar_repetir_cita: { Args: { _match_id: string }; Returns: undefined }
       actualizar_mi_perfil: { Args: { _cambios: Json }; Returns: string[] }
       anotar_lectura: {
         Args: { _accion: string; _perfil_ids: string[] }
@@ -2207,7 +2214,7 @@ export type Database = {
         Returns: {
           huella: string
           perfil_id: string
-          resumen: Json
+          resumen: NonNullable<Json>
           revisado: boolean
           updated_at: string
         }[]
@@ -2245,6 +2252,9 @@ export type Database = {
       match_para_agendar: {
         Args: { _match_id: string; _perfil_id: string }
         Returns: {
+          avisado_a_at: string | null
+          avisado_b_at: string | null
+          citas_anteriores: NonNullable<Json>
           created_at: string
           estado: Database["public"]["Enums"]["match_estado"]
           fecha_cita: string | null

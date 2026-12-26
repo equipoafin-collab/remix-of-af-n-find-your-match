@@ -51,3 +51,5 @@
 - [ ] Pendiente de decidir: llevar las secciones de colores y el rotulador también a la página del reto, «Mi perfil», la demo y las legales (ahora conservan el fondo oscuro con post-its).
 - [x] Actualizar únicamente los precios a 119/199 €/mes (IVA incluido) y el cobro de tres meses a 357/597 €; portada y elegir plan comprobados en móvil/ordenador, servidor y pruebas de Stripe comprobados; pagos y clientes intactos.
 - [ ] Cuatro preguntas y revisión del juego: detenido por petición de no tocar el juego; falta concretar cuatro por partida o cuatro nuevas.
+- [ ] Cuestionario largo tras el pago con tarjeta: en pausa por petición de la usuaria; solo se revisó, sin cambios.
+- [x] Aplicar las 6 migraciones de 20261224120000 a 20261225130000 y desplegar enviar-correos-match, enviar-correo-sesion, compatibility-report, procesar-cola-matching y resumen-sesion, sin enviar correos ni publicar.
