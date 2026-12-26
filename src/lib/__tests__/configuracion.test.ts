@@ -7,7 +7,7 @@ describe("construirConfiguracion", () => {
   });
 
   it("mantiene las tarifas de respaldo y el pago único de tres meses", () => {
-    expect(CONFIGURACION_POR_DEFECTO.precio_plan).toEqual({ esencial: 119, premium: 199 });
+    expect(CONFIGURACION_POR_DEFECTO.precio_plan).toEqual({ esencial: 99, premium: 169 });
     expect(CONFIGURACION_POR_DEFECTO.meses_plan).toBe(3);
   });
 

@@ -24,7 +24,7 @@ export interface Configuracion {
 /** Valores de respaldo si falta alguna fila; las tarifas vigentes se configuran explícitamente. */
 export const CONFIGURACION_POR_DEFECTO: Configuracion = {
   sesiones_por_plan: { esencial: 1, premium: 2 },
-  precio_plan: { esencial: 119, premium: 199 },
+  precio_plan: { esencial: 99, premium: 169 },
   meses_plan: 3,
   umbral_pocas_sesiones: 1,
   dias_sin_seguimiento: 21,
